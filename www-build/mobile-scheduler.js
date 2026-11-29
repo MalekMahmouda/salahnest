@@ -56,6 +56,26 @@ const isAndroid = () => {
   try { return typeof Capacitor !== 'undefined' && Capacitor.isNativePlatform(); } catch (e) { return false; }
 };
 
+/* v1.7.0: native adhan alarm layer (AdhanAlarm plugin, registered in
+   MainActivity). When present, the prayer-time adhan fires from an exact
+   AlarmManager alarm into a mediaPlayback foreground service that plays the
+   recording in full — Salatuk-style architecture — instead of relying on a
+   notification channel sound that Android 14+ exact-alarm denial and OEM
+   battery savers can delay or silence. Absent (older builds, web, tests),
+   everything below falls back to the notification-channel path unchanged. */
+const NativeAdhan = () => {
+  try {
+    if (!isAndroid()) return null;
+    const p = Capacitor.Plugins && Capacitor.Plugins.AdhanAlarm;
+    return p && typeof p.schedule === 'function' ? p : null;
+  } catch (e) { return null; }
+};
+
+const clampVol = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 1;
+};
+
 /* Pre-alert minutes — mirrors desktop parseNotifMin: 0 is valid (alert at the
    prayer instant), invalid → default 10, out-of-range → clamped. */
 function parsePreMin(v) {
@@ -95,6 +115,10 @@ function saveOurIds(ids) {
   try { localStorage.setItem(IDS_KEY, JSON.stringify(ids)); } catch (e) { /* non-fatal */ }
 }
 async function cancelOurs() {
+  const nativeAdhan = NativeAdhan();
+  if (nativeAdhan) {
+    try { await nativeAdhan.cancelAll(); } catch (e) { /* keep going */ }
+  }
   const ids = loadOurIds();
   if (!ids.length) return;
   // A failed cancellation must retain IDs and abort replacement, not leave
@@ -143,8 +167,9 @@ async function reschedule(cfg) {
   // would still play the default sound for a per-prayer mute.
   await LocalNotifications.createChannel({ id: 'prayer-silent', name: 'Silent prayer reminders', importance: 2, visibility: 1, vibration: false });
   let adhanChannel = null;
+  const baseType = ADHAN_TYPES.includes(cfg.adhanType) ? cfg.adhanType : 'alafasy';
   if (cfg.adhanEnabled === true) {
-    const type = ADHAN_TYPES.includes(cfg.adhanType) ? cfg.adhanType : 'alafasy';
+    const type = baseType;
     adhanChannel = CH_PREFIX + type;
     try {
       await LocalNotifications.createChannel({
@@ -161,6 +186,12 @@ async function reschedule(cfg) {
   }
 
   const notifications = [];
+  // v1.7.0: adhan items go to the native exact-alarm layer when it exists;
+  // nativeFallback keeps the same items as notifications in case the native
+  // schedule call itself fails (fallback = pre-1.7.0 channel-sound behavior).
+  const nativeAdhan = NativeAdhan();
+  const nativeAlarms = [];
+  const nativeFallback = [];
   // "Today" in the LOCATION's timezone when known (device-local otherwise).
   const locToday = E.zonedToday(cfg.tz || '', new Date());
   for (let dayOffset = 0; dayOffset < DAYS && notifications.length < MAX_NOTIFS; dayOffset++) {
@@ -183,14 +214,30 @@ async function reschedule(cfg) {
       // is on AND this prayer is unmuted; otherwise the plain channel.
       const playAdhan = cfg.adhanEnabled === true && !muted;
       const channelId = adhanChannel && playAdhan ? adhanChannel : (muted || cfg.beep === false ? 'prayer-silent' : 'prayer');
-      if (cfg.notif || playAdhan) notifications.push({
-        id: notifId(scheduleKey(p, y, m, d, 'adhan')),
-        schedule: { at: new Date(atMs), allowWhileIdle: true },
-        title: p + (cfg.lang === 'ar' ? ' — ' + PRAYER_AR[p] : ''),
-        body: cfg.lang === 'ar' ? `حان الآن وقت صلاة ${PRAYER_AR[p]}` : `It is time for ${p}`,
-        channelId,
-        extra: { kind: 'adhan', prayer: p, playAdhan },
-      });
+      if (cfg.notif || playAdhan) {
+        const item = {
+          id: notifId(scheduleKey(p, y, m, d, 'adhan')),
+          schedule: { at: new Date(atMs), allowWhileIdle: true },
+          title: p + (cfg.lang === 'ar' ? ' — ' + PRAYER_AR[p] : ''),
+          body: cfg.lang === 'ar' ? `حان الآن وقت صلاة ${PRAYER_AR[p]}` : `It is time for ${p}`,
+          channelId,
+          extra: { kind: 'adhan', prayer: p, playAdhan },
+        };
+        if (playAdhan && nativeAdhan) {
+          // Per-prayer reciter profile wins over the global reciter, same
+          // precedence as the in-app/browser player.
+          const prof = cfg.adhanProfiles && cfg.adhanProfiles[p];
+          const prType = ADHAN_TYPES.includes(prof && prof.reciter) ? prof.reciter : baseType;
+          nativeAlarms.push({
+            id: item.id, at: atMs, prayer: p, title: item.title, body: item.body,
+            sound: prType, vol: clampVol(cfg.adhanVol),
+            stopLabel: cfg.lang === 'ar' ? 'إيقاف' : 'Stop',
+          });
+          nativeFallback.push(item);
+        } else {
+          notifications.push(item);
+        }
+      }
 
       const pre = parsePreMin((cfg.preMin && cfg.preMin[p] != null) ? cfg.preMin[p] : cfg.notifMin);
       if (cfg.notif && pre > 0) {
@@ -217,6 +264,19 @@ async function reschedule(cfg) {
       // Persist BEFORE scheduling: even a partial native failure remains cancellable.
       ids.push(...batch.map((n) => n.id)); saveOurIds(ids);
       await LocalNotifications.schedule({ notifications: batch });
+    }
+    if (nativeAdhan && nativeAlarms.length) {
+      try {
+        await nativeAdhan.schedule({ alarms: nativeAlarms });
+      } catch (e) {
+        // Native layer failed — never lose the adhan: fall back to the
+        // notification-channel sound for these prayer-time alerts.
+        for (let i = 0; i < nativeFallback.length; i += BATCH) {
+          const batch = nativeFallback.slice(i, i + BATCH);
+          ids.push(...batch.map((n) => n.id)); saveOurIds(ids);
+          await LocalNotifications.schedule({ notifications: batch });
+        }
+      }
     }
   } catch (e) {
     console.warn('mobile schedule failed:', e && e.message);
