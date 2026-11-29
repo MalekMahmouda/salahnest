@@ -24,6 +24,30 @@
 
         </activity>
 
+        <!-- v1.7.0: native adhan alarm layer (Salatuk-style architecture).
+             An exact AlarmManager alarm wakes AdhanReceiver, which starts the
+             mediaPlayback foreground service that plays the adhan recording in
+             full. AdhanBootReceiver re-arms persisted alarms after reboot or
+             app update. -->
+        <service
+            android:name=".AdhanService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <receiver
+            android:name=".AdhanReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".AdhanBootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -48,6 +72,21 @@
     <!-- Qibla alignment haptic: navigator.vibrate() in the Android WebView
          requires VIBRATE; without it the API silently no-ops. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- v1.7.0: reliable adhan at the exact prayer time.
+         USE_EXACT_ALARM: prayer times are the app's core alarm function; on
+         Android 13+ this grants exact alarms at install, where the older
+         SCHEDULE_EXACT_ALARM (merged from the local-notifications plugin) is
+         denied by default for new installs on Android 14+.
+         FOREGROUND_SERVICE(_MEDIA_PLAYBACK): the adhan plays from a
+         mediaPlayback foreground service so it sounds in full even with the
+         app closed or the device idle.
+         USE_FULL_SCREEN_INTENT: the adhan alert can open over the lock screen
+         (degrades to a normal heads-up notification if the user revokes it). -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <!-- Added by @capacitor/local-notifications (see its plugin manifest):
          POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED, WAKE_LOCK -->
