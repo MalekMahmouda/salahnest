@@ -1,5 +1,31 @@
 # Changes — SalahNest
 
+## 1.7.0 — Android: reliable adhan at the exact prayer time
+
+The adhan no longer depends on a notification channel sound. On Android 14+,
+new installs are denied exact alarms by default, so channel-based adhan could
+arrive late or silently — the reported "no sound at prayer time".
+
+- The adhan now fires from an exact `AlarmManager` alarm into a mediaPlayback
+  foreground service (`AdhanService`) that plays the chosen reciter's recording
+  in full through MediaPlayer on the alarm stream, with a wake lock — the same
+  architecture standalone prayer apps use. It sounds with the app closed, the
+  screen off, or the device idle.
+- New `AdhanAlarm` native bridge: the shared JS scheduler passes the same
+  engine-computed instants down as exact alarms (14-day horizon, per-prayer
+  reciter and volume honored). If the native layer is absent or fails, the
+  app falls back to the previous notification-channel adhan.
+- Alarms persist and are re-armed after reboot or app update
+  (`AdhanBootReceiver`); times that passed while the phone was off stay silent.
+- The adhan alert is a full-screen notification with a Stop action (degrades
+  to a normal heads-up if full-screen intent is not granted).
+- New permissions: `USE_EXACT_ALARM` (granted at install on Android 13+;
+  prayer times are the app's core alarm function),
+  `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK`,
+  `USE_FULL_SCREEN_INTENT`. Notification permission is still requested in-app
+  from the azan switch.
+- Android `versionCode` is `18`, `versionName` `1.7.0`; desktop stays 1.6.8.
+
 ## 1.6.8 — KFGQPC Hafs Quran typography and refreshed installers
 
 - The Quran reader now requests the documented KFGQPC Hafs (Uthmanic Hafs) font from Quran Foundation when Read mode opens. It uses a no-store request and an in-memory font face only; no QF font or new Quran dataset is bundled. Quran Foundation is credited in the reader and Settings.
