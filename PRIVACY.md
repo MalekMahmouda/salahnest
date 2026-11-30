@@ -14,7 +14,7 @@ SalahNest stores your settings locally on your device only: your location coordi
 
 Your location is used on your device to calculate prayer times and the Qibla direction. It is not sent to the developer.
 
-In one fallback case, when the app's built-in data cannot provide prayer times for a date, the app requests them from the AlAdhan API (`api.aladhan.com`) using your coordinates. That request goes directly from your device to AlAdhan and is covered by [AlAdhan's own privacy policy](https://aladhan.com/privacy-policy).
+In one fallback case, when the app's built-in data cannot provide prayer times for a date, the app requests them from the AlAdhan API (`api.aladhan.com`) using your coordinates. That request goes directly from your device to AlAdhan and is covered by AlAdhan's own terms and privacy notes at [aladhan.com](https://aladhan.com).
 
 ## Third-party content
 
