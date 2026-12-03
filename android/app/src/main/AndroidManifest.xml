@@ -43,6 +43,19 @@
             android:name=".AdhanReceiver"
             android:exported="false" />
 
+        <!-- Home-screen widget: next prayer name and time, fed by the
+             PrayerWidget plugin and flipped by its own exact alarm. -->
+        <receiver
+            android:name=".PrayerWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_prayer_info" />
+        </receiver>
+
         <receiver
             android:name=".AdhanBootReceiver"
             android:enabled="true"
