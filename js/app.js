@@ -417,6 +417,7 @@ function renderMHomeCards() {
   if (window.renderRamadan) renderRamadan('ramadanCardM');
   if (window.renderDailyCard) renderDailyCard('dailyCardM');
   if (window.renderHistory) renderHistory('histChipsM');
+  if (window.renderContinueReading) window.renderContinueReading();
 }
 
 if (PT) {
