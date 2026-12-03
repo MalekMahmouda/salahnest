@@ -71,6 +71,50 @@ const NativeAdhan = () => {
   } catch (e) { return null; }
 };
 
+/* Home-screen widget (PrayerWidget plugin): the day's upcoming prayer
+   instants go to native prefs so the widget card can show and flip to the
+   next prayer without opening the app. Independent of notification settings. */
+const NativeWidget = () => {
+  try {
+    if (!isAndroid()) return null;
+    const p = Capacitor.Plugins && Capacitor.Plugins.PrayerWidget;
+    return p && typeof p.sync === 'function' ? p : null;
+  } catch (e) { return null; }
+};
+
+async function syncWidget(cfg) {
+  const w = NativeWidget();
+  if (!w) return;
+  try {
+    if (!cfg || cfg.lat == null || cfg.lon == null) { await w.clear(); return; }
+    const E = window.PT_ENGINE, deps = window.__ptAdhan;
+    if (!E || !deps) return; // engine pending — a later reschedule retries
+    const locToday = E.zonedToday(cfg.tz || '', new Date());
+    const items = [];
+    // Today + tomorrow so the card still has a next prayer after Isha.
+    for (let off = 0; off < 2; off++) {
+      const cur = new Date(locToday.y, locToday.m - 1, locToday.d + off);
+      const inst = dayInstants(cfg, cur.getFullYear(), cur.getMonth() + 1, cur.getDate());
+      if (!inst) continue;
+      for (const p of PRAYERS) {
+        const at = inst[p];
+        if (!Number.isFinite(at) || at <= Date.now()) continue;
+        items.push({
+          key: p,
+          label: cfg.lang === 'ar' ? PRAYER_AR[p] : p,
+          time: new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !cfg.h24 }),
+          at,
+        });
+      }
+    }
+    await w.sync({
+      prayers: items,
+      emptyTitle: 'SalahNest',
+      emptyHint: cfg.lang === 'ar' ? 'افتح التطبيق للتحديث' : 'Open the app to refresh',
+    });
+  } catch (e) { /* widget sync is best-effort */ }
+}
+
 const clampVol = (v) => {
   const n = Number(v);
   return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 1;
@@ -129,9 +173,11 @@ async function cancelOurs() {
 
 /* ── Core reschedule ── */
 async function reschedule(cfg) {
-  if (!cfg || cfg.lat == null || cfg.lon == null || !Number.isFinite(Number(cfg.lat)) || !Number.isFinite(Number(cfg.lon))) { await cancelOurs(); return; }
+  if (!cfg || cfg.lat == null || cfg.lon == null || !Number.isFinite(Number(cfg.lat)) || !Number.isFinite(Number(cfg.lon))) { await cancelOurs(); await syncWidget(cfg); return; }
   const E = window.PT_ENGINE, deps = window.__ptAdhan;
   if (!E || !deps) return; // engine not loaded yet — the next setConfig/reschedule retries
+
+  await syncWidget(cfg);
 
   const wantNotifications = (!!cfg.notif || cfg.adhanEnabled === true) && isAndroid();
 

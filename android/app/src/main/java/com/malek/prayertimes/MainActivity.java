@@ -14,6 +14,8 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(BgAudioPlugin.class);
     // Offline Quran audio downloads.
     registerPlugin(OfflineAudioPlugin.class);
+    // Home-screen next-prayer widget.
+    registerPlugin(PrayerWidgetPlugin.class);
     super.onCreate(savedInstanceState);
   }
 

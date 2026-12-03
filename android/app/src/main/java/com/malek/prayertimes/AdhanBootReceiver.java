@@ -17,6 +17,9 @@ public class AdhanBootReceiver extends BroadcastReceiver {
             || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
             || "android.intent.action.QUICKBOOT_POWERON".equals(action)) {
             new AlarmScheduler(context).rearmFuture();
+            // Widget flip alarms do not survive a reboot either; re-render
+            // from the persisted payload and re-arm the next tick.
+            PrayerWidgetProvider.refresh(context);
         }
     }
 }
