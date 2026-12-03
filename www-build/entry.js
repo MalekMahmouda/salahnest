@@ -69,3 +69,51 @@ if (Capacitor.isNativePlatform()) {
   // with true-north-referenced alpha (js/compass.js consumes it). A dedicated
   // native plugin can replace this later — see docs/TESTING.md.
 }
+
+// Background Quran / radio audio (Android): while any non-adhan <audio> or
+// <video> element plays, run the native media foreground service so Android
+// keeps playback going with the screen off or the app in the background.
+if (Capacitor.isNativePlatform()) {
+  try {
+    const Bg = Capacitor.Plugins && Capacitor.Plugins.BgAudio;
+    if (Bg && typeof Bg.start === 'function') {
+      const SKIP = new Set(['adhanAudio', 'beepAudio']);
+      const seen = new WeakSet();
+      let current = null;
+      const lang = () => (document.documentElement.lang || '').slice(0, 2);
+      const labels = () => (lang() === 'ar'
+        ? { pauseLabel: 'إيقاف مؤقت', playLabel: 'تشغيل', stopLabel: 'إيقاف' }
+        : { pauseLabel: 'Pause', playLabel: 'Play', stopLabel: 'Stop' });
+      const describe = (el) => {
+        const ar = lang() === 'ar';
+        if (el.id === 'radioAudio') return { title: ar ? 'إذاعة القرآن' : 'Quran radio', text: 'SalahNest' };
+        return { title: ar ? 'القرآن الكريم' : 'Quran', text: 'SalahNest' };
+      };
+      const show = (el, playing) => {
+        try { Bg.start({ ...describe(el), ...labels(), playing }); } catch (e) { /* ignore */ }
+      };
+      const attach = (el) => {
+        if (seen.has(el) || SKIP.has(el.id)) return;
+        seen.add(el);
+        el.addEventListener('play', () => { current = el; show(el, true); });
+        el.addEventListener('playing', () => { current = el; show(el, true); });
+        el.addEventListener('pause', () => {
+          if (current !== el) return;
+          // ended fires pause first; a finished track hands over to the next
+          // one via play(), which restarts the notification.
+          show(el, false);
+        });
+        el.addEventListener('ended', () => { if (current === el) { current = null; try { Bg.stop(); } catch (e) { /* ignore */ } } });
+      };
+      const origPlay = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () { attach(this); return origPlay.apply(this, arguments); };
+      Bg.addListener('action', (e) => {
+        const el = current;
+        if (!el) { try { Bg.stop(); } catch (x) { /* ignore */ } return; }
+        if (e.action === 'pause') el.pause();
+        else if (e.action === 'play') el.play().catch(() => {});
+        else if (e.action === 'stop') { el.pause(); current = null; try { Bg.stop(); } catch (x) { /* ignore */ } }
+      });
+    }
+  } catch (e) { /* plugin unavailable: keep default behavior */ }
+}

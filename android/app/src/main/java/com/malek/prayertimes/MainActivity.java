@@ -1,6 +1,7 @@
 package com.malek.prayertimes;
 
 import android.os.Bundle;
+import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -9,6 +10,30 @@ public class MainActivity extends BridgeActivity {
   public void onCreate(Bundle savedInstanceState) {
     // Native adhan alarm layer: must be registered before the bridge loads.
     registerPlugin(AdhanAlarmPlugin.class);
+    // Background Quran / radio audio (foreground media service).
+    registerPlugin(BgAudioPlugin.class);
     super.onCreate(savedInstanceState);
+  }
+
+  @Override
+  public void onPause() {
+    super.onPause();
+    keepAudioRunning();
+  }
+
+  @Override
+  public void onStop() {
+    super.onStop();
+    keepAudioRunning();
+  }
+
+  /** While Quran or radio is playing, do not let the WebView pause with the activity. */
+  private void keepAudioRunning() {
+    if (!BgAudioPlugin.active || getBridge() == null) return;
+    WebView wv = getBridge().getWebView();
+    if (wv != null) {
+      wv.onResume();
+      wv.resumeTimers();
+    }
   }
 }
