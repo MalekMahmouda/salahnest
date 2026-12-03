@@ -484,6 +484,7 @@ function hijriDayNum(date) {
 function load() {
   try {
     const s = localStorage.getItem('pts'); if (s) S.cfg = deepMerge(defaultCfg(), JSON.parse(s));
+    if (s && S.cfg.methodAutoDone === undefined) S.cfg.methodAutoDone = true; // existing installs keep their method
     const l = localStorage.getItem('ptl');
     if (l) {
       const d = JSON.parse(l), lat = Number(d.lat), lon = Number(d.lon);
@@ -796,6 +797,31 @@ async function fetchByCity(city, country, userInitiated = false) {
   renderAll(); closeLocModal();
   if (userInitiated) animateLocationArrival();
   showToast(t('toast.locSet'));
+}
+
+/* ═══ REGION DEFAULT METHOD ═══
+   First detected location only: pick the calculation method used locally.
+   Never overrides a method the user chose, and existing installs are left alone. */
+const REGION_METHOD = (() => {
+  const m = {};
+  const set = (ids, v) => ids.split(' ').forEach((c) => { m[c] = v; });
+  set('SA', '4'); set('AE OM BH', '8'); set('KW', '9'); set('QA', '10'); set('EG', '5');
+  set('PK IN BD AF', '1'); set('US CA MX', '2');
+  set('GB IE FR DE ES PT IT NL BE LU CH AT SE NO DK FI PL CZ GR RO BG HU HR RS BA AL', '3');
+  return m;
+})();
+function autoMethodForCountry(code) {
+  try {
+    if (S.cfg.methodAutoDone || !code) return;
+    const id = REGION_METHOD[String(code).toUpperCase()];
+    S.cfg.methodAutoDone = true;
+    if (id && id !== S.cfg.method) {
+      S.cfg.method = id;
+      if (typeof saveCfg === 'function') saveCfg();
+      if (S.lat != null && typeof fetchTimes === 'function') fetchTimes(S.lat, S.lon);
+      if (typeof $ === 'function' && $('setMethod')) $('setMethod').value = id;
+    } else if (typeof saveCfg === 'function') saveCfg();
+  } catch (e) { /* best effort */ }
 }
 
 /* ═══ OFFLINE SCHEDULE (platform adapter: main process on desktop, adhan lib on mobile/browser) ═══ */
@@ -1162,6 +1188,7 @@ async function revGeo(lat, lon) {
       const d = await r.json();
       const city = (d.address && (d.address.city || d.address.town || d.address.village || d.address.municipality || d.address.hamlet)) || '';
       const country = (d.address && d.address.country) || '';
+      autoMethodForCountry(d.address && d.address.country_code);
       if (city || country) {
         c[key] = { city, country, t: Date.now() };
         try { localStorage.setItem('ptrevgeo', JSON.stringify(c)); } catch (e) { /* full */ }
