@@ -12,6 +12,8 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(AdhanAlarmPlugin.class);
     // Background Quran / radio audio (foreground media service).
     registerPlugin(BgAudioPlugin.class);
+    // Offline Quran audio downloads.
+    registerPlugin(OfflineAudioPlugin.class);
     super.onCreate(savedInstanceState);
   }
 
