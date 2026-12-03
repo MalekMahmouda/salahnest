@@ -534,7 +534,7 @@ window.renderSettings = function renderSettings() {
 function wireSettings() {
   $('setLang').onchange = (e) => { S.lang = e.target.value; localStorage.setItem('ptlg', S.lang); applyLang(); pushCfg(); };
   $('setTheme').onchange = (e) => { PTMotion.themeChange(() => { applyTheme(e.target.value); saveCfg(); }); };
-  $('setMethod').onchange = (e) => { S.cfg.method = e.target.value; saveCfg(); if (S.lat != null) fetchTimes(S.lat, S.lon); };
+  $('setMethod').onchange = (e) => { S.cfg.method = e.target.value; S.cfg.methodAutoDone = true; saveCfg(); if (S.lat != null) fetchTimes(S.lat, S.lon); };
   $('setMadhab').onchange = (e) => { S.cfg.madhab = e.target.value; saveCfg(); refreshTodaySchedule(); };
   $('btnClearCache').onclick = async () => {
     if (!confirm(t('set.cacheConfirm'))) return;
