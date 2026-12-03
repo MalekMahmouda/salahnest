@@ -117,3 +117,65 @@ if (Capacitor.isNativePlatform()) {
     }
   } catch (e) { /* plugin unavailable: keep default behavior */ }
 }
+
+// Offline surahs (Android): native download of Quran audio into app storage.
+// js/pages.js uses window.ptOffline when present: a download button on each
+// surah row, and local playback when the file exists.
+if (Capacitor.isNativePlatform()) {
+  try {
+    const Off = Capacitor.Plugins && Capacitor.Plugins.OfflineAudio;
+    if (Off && typeof Off.download === 'function') {
+      const have = new Set();
+      const busy = new Map(); // key -> percent (0-100)
+      let dir = '';
+      const listeners = new Set();
+      const changed = () => { listeners.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } }); try { window.dispatchEvent(new Event('ptoffline-change')); } catch (e) { /* ignore */ } };
+      const keyOf = (n, rec) => `${String(rec).replace(/[^A-Za-z0-9._-]/g, '_')}_${n}`;
+      const refresh = () => Off.list().then((r) => {
+        dir = r.dir || '';
+        have.clear();
+        (r.keys || []).forEach((k) => have.add(k));
+        changed();
+      }).catch(() => {});
+      Off.addListener('progress', (p) => {
+        if (!p || !busy.has(p.key)) return;
+        busy.set(p.key, p.total > 0 ? Math.min(99, Math.round((p.loaded / p.total) * 100)) : 0);
+        changed();
+      });
+      window.ptOffline = {
+        onChange(fn) { listeners.add(fn); },
+        state(n, rec) {
+          const k = keyOf(n, rec);
+          if (busy.has(k)) return { s: 'busy', pct: busy.get(k) };
+          return { s: have.has(k) ? 'done' : 'none' };
+        },
+        localUrl(n, rec) {
+          const k = keyOf(n, rec);
+          if (!dir || !have.has(k)) return null;
+          return Capacitor.convertFileSrc(`file://${dir}/${k}.mp3`);
+        },
+        async download(n, rec, url) {
+          const k = keyOf(n, rec);
+          if (busy.has(k)) return false;
+          busy.set(k, 0); changed();
+          try {
+            await Off.download({ url, key: k });
+            have.add(k);
+            return true;
+          } catch (e) {
+            return false;
+          } finally {
+            busy.delete(k); changed();
+          }
+        },
+        cancel(n, rec) { try { Off.cancel({ key: keyOf(n, rec) }); } catch (e) { /* ignore */ } },
+        async remove(n, rec) {
+          const k = keyOf(n, rec);
+          try { await Off.remove({ key: k }); } catch (e) { /* ignore */ }
+          have.delete(k); changed();
+        },
+      };
+      refresh();
+    }
+  } catch (e) { /* plugin unavailable: streaming only */ }
+}
