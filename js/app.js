@@ -31,7 +31,7 @@ const S = {
   cfg: {
     theme: 'islamic', method: '4', madhab: 'shafi',
     notif: false, adhan: false, beep: true, h24: false,
-    notifMin: 10, adhanType: 'alafasy', adhanVol: 1,
+    notifMin: 10, iqamaMin: 0, adhanType: 'alafasy', adhanVol: 1,
     reciter: 'ar.alafasy',
     adhanPerPrayer: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true },
     offsets: { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 },
@@ -70,6 +70,7 @@ function pushCfg() {
       lat: S.lat, lon: S.lon, method: S.cfg.method,
       madhab: S.cfg.madhab, offsets: S.cfg.offsets,
       notifMin: S.cfg.notifMin, notif: S.cfg.notif, beep: S.cfg.beep,
+      iqamaMin: S.cfg.iqamaMin,
       adhanEnabled, adhan: adhanEnabled, adhanPerPrayer: S.cfg.adhanPerPrayer,
       adhanType: S.cfg.adhanType, adhanVol: S.cfg.adhanVol,
       lang: S.lang,
@@ -506,6 +507,8 @@ function load() {
     // Normalize numeric settings (old saves may hold 0 that was mis-stored, or junk)
     const nm = Number(S.cfg.notifMin);
     S.cfg.notifMin = Number.isFinite(nm) ? Math.min(120, Math.max(0, Math.round(nm))) : 10;
+    const im = Number(S.cfg.iqamaMin);
+    S.cfg.iqamaMin = Number.isFinite(im) ? Math.min(60, Math.max(0, Math.round(im))) : 0;
     const av = Number(S.cfg.adhanVol);
     S.cfg.adhanVol = Number.isFinite(av) ? Math.min(1, Math.max(0, av)) : 1;
   } catch (e) { /* fresh start */ }
@@ -1475,6 +1478,7 @@ function applyLang() {
   $('slNotif').textContent = t('set.notif');
   $('slNotifS').textContent = t('set.notifS');
   $('slMinBefore').textContent = t('set.minutesBefore');
+  const slIqama = $('slIqama'); if (slIqama) slIqama.textContent = t('set.iqamaAfter');
   $('slBeep').textContent = t('set.beep');
   $('slAdhan').textContent = t('set.adhanSound');
   $('slReciter').textContent = t('set.reciter');

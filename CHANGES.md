@@ -1,5 +1,24 @@
 # Changes — SalahNest
 
+## 1.8.0 — Android: home-screen widget, background and offline audio, Continue reading
+
+Four feature PRs landed on Android (versionCode 22):
+
+- **Home-screen widget** — a next-prayer card on the Android home screen,
+  updated by exact alarms and re-armed after reboot, fed from the same
+  engine-computed times as the app.
+- **Background audio** — Quran and radio playback now keep playing with the
+  screen off or another app in front, through a mediaPlayback foreground
+  service; the WebView stays alive during playback.
+- **Offline surahs** — reciter surahs can be downloaded inside the app and
+  played back with no internet (native download bridge + local playback).
+- **Continue reading** — the Quran reader remembers the reading position and
+  surfaces a Continue reading card with a reading streak on the home page.
+- On first GPS/city fix the app now picks the calculation method common to
+  the detected country; changing the method manually marks it as user-chosen.
+
+Android `versionCode` is `22`, `versionName` `1.8.0`; desktop stays 1.6.8.
+
 ## 1.7.0 — Android: reliable adhan at the exact prayer time
 
 The adhan no longer depends on a notification channel sound. On Android 14+,

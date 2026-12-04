@@ -151,6 +151,17 @@ if (!isPrimary) {
     notify('SalahNest', body, () => showMainWindow('prayers'));
   }
 
+  function fireIqama({ prayer, minutes, lang }) {
+    azlog('iqama event', { prayer, minutes, lang });
+    const ar = lang === 'ar';
+    const nm = ar ? PRAYER_AR[prayer] : prayer;
+    const title = ar ? `حان وقت إقامة صلاة ${nm}` : `Iqama time for ${prayer}`;
+    const body = ar
+      ? `مضى ${minutes} دقيقة على الأذان`
+      : `${minutes} minute${minutes === 1 ? '' : 's'} since the adhan`;
+    notify(title, body, () => showMainWindow('prayers'));
+  }
+
   function firePrayerTime({ prayer, time, lang }) {
     azlog('prayer-time event', { prayer, time, lang });
     const ar = lang === 'ar';
@@ -527,6 +538,7 @@ if (!isPrimary) {
     });
 
     scheduler.bus.on('pre-alert', firePreAlert);
+    scheduler.bus.on('iqama', fireIqama);
     scheduler.bus.on('prayer-time', firePrayerTime);
     scheduler.bus.on('adhan', fireAdhanEvent);
     scheduler.bus.on('times-updated', (info) => { updateTray(info); broadcastInfo(); });
