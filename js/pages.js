@@ -496,6 +496,7 @@ window.renderSettings = function renderSettings() {
   syncSettingsSwitch('tgWidget', S.cfg.widget);
   syncSettingsSwitch('tgMini', S.cfg.mini);
   $('nbVal').textContent = S.cfg.notifMin;
+  const iqVal = $('iqVal'); if (iqVal) iqVal.textContent = S.cfg.iqamaMin;
 
   // Offsets
   $('offsetRows').innerHTML = PRAYERS.map((p) => `
@@ -626,6 +627,10 @@ function wireSettings() {
   // notifMin = 0 is VALID (alert exactly at prayer time) — stepper range 0…60.
   $('nbMinus').onclick = () => { S.cfg.notifMin = Math.max(0, (parseInt(S.cfg.notifMin, 10) || 0) - 5); saveCfg(); renderSettings(); };
   $('nbPlus').onclick = () => { S.cfg.notifMin = Math.min(60, (parseInt(S.cfg.notifMin, 10) || 0) + 5); saveCfg(); renderSettings(); };
+  // iqamaMin = 0 is OFF (no iqama reminder) — stepper range 0…60, desktop only.
+  const iqMinus = $('iqMinus'), iqPlus = $('iqPlus');
+  if (iqMinus) iqMinus.onclick = () => { S.cfg.iqamaMin = Math.max(0, (parseInt(S.cfg.iqamaMin, 10) || 0) - 5); saveCfg(); renderSettings(); };
+  if (iqPlus) iqPlus.onclick = () => { S.cfg.iqamaMin = Math.min(60, (parseInt(S.cfg.iqamaMin, 10) || 0) + 5); saveCfg(); renderSettings(); };
   $('setVol').oninput = (e) => { S.cfg.adhanVol = parseFloat(e.target.value); saveCfg(); };
   $('setAdhanType').onchange = (e) => { S.cfg.adhanType = e.target.value; saveCfg(); };
   $('setReciterSel').onchange = (e) => { S.cfg.reciter = e.target.value; saveCfg(); if (qrIdx >= 0) qrLoadAndPlay(qrIdx); };
