@@ -57,7 +57,7 @@ function createScheduler(opts = {}) {
   // decision lands in azan-debug.log EVEN IN PACKAGED BUILDS (the old dlog
   // lines are dev-only and invisible in production). Tests inject a capture.
   const log = typeof opts.log === 'function' ? opts.log : () => {};
-  // Events: 'pre-alert', 'prayer-time', 'adhan', 'times-updated'
+  // Events: 'pre-alert', 'prayer-time', 'adhan', 'iqama', 'times-updated'
   const bus = new EventEmitter();
 
   const state = {
@@ -299,6 +299,23 @@ function createScheduler(opts = {}) {
           state.firedPrayerKeys.add(preKey);
           dlog(`Pre-alert: ${prayer} (T−${preMin} min)`);
           bus.emit('pre-alert', { prayer, minutes: preMin, lang: cfg.lang || 'en', dayKey });
+        }
+      }
+
+      // ── Iqama reminder (separate namespace; desktop notifications only —
+      // Android's native alarm layer does not schedule iqama yet, and the
+      // renderer hides the setting off-desktop). 0 = off.
+      const iqamaMin = parseNotifMin(cfg.iqamaMin, { def: 0, min: 0, max: 60 });
+      const iqAt = atMs + iqamaMin * 60000;
+      // Same freshness cap as the adhan: after a long sleep gap a stale
+      // iqama reminder stays silent rather than firing hours late.
+      const iqEligible = iqamaMin > 0 && iqAt >= windowStart && iqAt <= now && (now - iqAt) <= RECOVERY_MAX_MS;
+      if (cfg.notif && iqEligible) {
+        const iqKey = `${dayKey}:${prayer}:iqama`;
+        if (!state.firedPrayerKeys.has(iqKey)) {
+          state.firedPrayerKeys.add(iqKey);
+          dlog(`Iqama reminder: ${prayer} (T+${iqamaMin} min)`);
+          bus.emit('iqama', { prayer, minutes: iqamaMin, lang: cfg.lang || 'en', dayKey });
         }
       }
 

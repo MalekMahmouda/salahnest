@@ -7,8 +7,8 @@ A native Windows desktop & Android Islamic companion built with Electron — pra
 > 🇸🇦 العربية: [README.ar.md](README.ar.md)
 🌐 **Web app:** https://malekmahmouda.github.io/salahnest/ — installable PWA; its cached app shell is available offline after a successful service-worker install. Network-backed features such as city search and Quran audio still need internet.
 📥 **Downloads:** the production-signed Android APK and Windows installer are published in [GitHub Releases](https://github.com/MalekMahmouda/salahnest/releases). The Windows installer is not Authenticode-signed.
-**Versions:** desktop `1.6.8`; Android `1.7.0` (version code `18`); web/PWA has no separate product version. See [version sources](docs/VERSIONS.md).
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Web-blue) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Desktop](https://img.shields.io/badge/desktop-1.6.8-green) ![Android](https://img.shields.io/badge/Android-1.7.0-green)
+**Versions:** desktop `1.6.8`; Android `1.8.0` (version code `22`); web/PWA has no separate product version. See [version sources](docs/VERSIONS.md).
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Web-blue) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Desktop](https://img.shields.io/badge/desktop-1.6.8-green) ![Android](https://img.shields.io/badge/Android-1.8.0-green)
 
 ## Why SalahNest?
 
@@ -31,7 +31,7 @@ Feedback is welcome: [open an issue](https://github.com/MalekMahmouda/salahnest/
 
 **Islamic content**
 - 📖 Quran reader — existing Tanzil Uthmani text + Sahih International translation (114 surahs / 6,236 ayahs), offline search (Arabic + English), bookmarks with notes, font/spacing controls; KFGQPC Hafs loads online on demand with installed Arabic fallback offline
-- 🎧 Audio player — 5 reciters; playback continues while you navigate the app (desktop keeps playing in the tray; Android pauses when the app is backgrounded — a lock-screen service is not implemented yet)
+- 🎧 Audio player — 5 reciters; playback continues while you navigate the app (desktop keeps playing in the tray; Android keeps playing in the background through a media service, and reciter surahs can be downloaded for offline listening)
 - 📿 Dhikr library — morning/evening/after-prayer/sleep/general collections, favorites, counter with targets and progress
 - 🌙 99 Names of Allah with search
 - 🕌 Qibla compass with bearing and distance to the Kaaba
