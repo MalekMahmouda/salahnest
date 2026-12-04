@@ -1454,6 +1454,8 @@ function applyLang() {
   $('shGeneral').textContent = t('set.general');
   $('shCalc').textContent = t('set.calc');
   $('shNotif').textContent = t('set.notif');
+  const shTajw = $('shTajw');
+  if (shTajw) { shTajw.textContent = t('set.tajwSec'); $('slTajw').textContent = t('set.tajw'); $('slTajwS').textContent = t('set.tajwS'); }
   $('shAdhan').textContent = t('set.adhanSec');
   $('shDesktop').textContent = t('set.desktop');
   $('shData').textContent = t('set.data');
