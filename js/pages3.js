@@ -109,6 +109,7 @@ window.renderDhikrLibrary = function renderDhikrLibrary() {
         <div style="font-family:var(--font-ar);font-size:18px;font-weight:700;line-height:1.7" dir="rtl">${it.ar}</div>
         <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px">${S.lang === 'ar' ? it.ar : it.en}</div>
         ${it.tr ? `<div style="font-size:11px;color:var(--text-muted);font-style:italic">${it.tr} · ${t('dhikr.target')}: ${it.count}</div>` : ''}
+        ${it.src ? `<div style="font-size:10.5px;color:var(--gold-ink);margin-top:3px">${S.lang === 'ar' ? it.src.ar : it.src.en}</div>` : ''}
       </div>
       <button class="btn sm" data-count="${it.id}" title="Count">${ICONS.plus}${prog > 0 ? prog : ''}</button>
       <button class="icon-btn" data-fav="${it.id}" title="Favorite" aria-pressed="${fav}" style="${fav ? 'color:var(--gold)' : ''}">${fav ? ICONS.starFill : ICONS.star}</button>
@@ -389,7 +390,8 @@ window.renderDailyCard = function renderDailyCard(elId) {
     const item = all[doy % all.length];
     html = `<div style="font-size:11px;color:var(--gold);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">${S.lang === 'ar' ? 'ذكر' : 'Dhikr'}</div>
       <div style="font-family:var(--font-ar);font-size:20px;line-height:1.9" dir="rtl">${item.ar}</div>
-      <div style="font-size:12.5px;color:var(--text-muted);margin-top:6px">${escHtml(item.en)}</div>`;
+      <div style="font-size:12.5px;color:var(--text-muted);margin-top:6px">${escHtml(item.en)}</div>
+      ${item.src ? `<div style="font-size:10.5px;color:var(--gold-ink);margin-top:4px">${S.lang === 'ar' ? item.src.ar : item.src.en}</div>` : ''}`;
   }
   el.innerHTML = `<div class="card" style="text-align:center">${html}</div>`;
 };
