@@ -90,6 +90,9 @@
     <!-- Qibla alignment haptic: navigator.vibrate() in the Android WebView
          requires VIBRATE; without it the API silently no-ops. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Recitation check (تسميع): microphone, audio processed on-device only -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <!-- v1.7.0: reliable adhan at the exact prayer time.
          USE_EXACT_ALARM: prayer times are the app's core alarm function; on

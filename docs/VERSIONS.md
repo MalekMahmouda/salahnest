@@ -1,11 +1,11 @@
 # SalahNest version sources
 
-Desktop and Android were released together for v1.6.8. Android has since moved ahead (1.8.0, version code 22); desktop stays at 1.6.8.
+Desktop and Android were released together for v1.6.8. Android is at 1.9.0 (version code 23) and desktop at 1.7.0, both released together as v1.9.0.
 
 | Build | Current source value | Source of truth | Notes |
 | --- | --- | --- | --- |
-| Windows desktop | `1.6.8` | `package.json` (`version`) | x64 NSIS installer; not Authenticode-signed. |
-| Android | `1.8.0` / version code `22` | `android/app/build.gradle` (`versionName` / `versionCode`) | Production-signed sideload APK; not submitted to Google Play. |
+| Windows desktop | `1.7.0` | `package.json` (`version`) | x64 NSIS installer; not Authenticode-signed. |
+| Android | `1.9.0` / version code `23` | `android/app/build.gradle` (`versionName` / `versionCode`) | Production-signed sideload APK; not submitted to Google Play. |
 | Web / PWA | No separate product version | Built from the web sources by `npm run web` | Published from the separate `gh-pages` branch; the site retains the `/salahnest/` path. |
 | Desktop runtime | Electron `45.2.3` | `package.json` (`devDependencies.electron`) | Node.js `22.12.0` or newer is required for development and packaging; CI uses Node.js 24. |
 

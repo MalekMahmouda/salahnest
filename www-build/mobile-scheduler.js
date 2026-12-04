@@ -44,7 +44,7 @@ const PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 const PRAYER_AR = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
 
 const DAYS = 14;                // schedule horizon (days) — v1.4.0: no 7-day notification cliff
-const MAX_NOTIFS = 150;         // hard cap: 5 prayers × 14 days × 2 + margin (< ~500-alarm OS budget)
+const MAX_NOTIFS = 215;         // hard cap: 5 prayers × 14 days × 3 (adhan, pre, iqama) + margin (< ~500-alarm OS budget)
 const BATCH = 40;               // per schedule() call (Android-safe)
 const DEBOUNCE_MS = 500;
 const IDS_KEY = 'ptm-notif-ids'; // persisted list of OUR pending notification IDs
@@ -285,6 +285,23 @@ async function reschedule(cfg) {
         }
       }
 
+      // Iqama reminder: N minutes after the adhan (0 = off), same notification
+      // channel as pre-alerts. Mirrors main/scheduler.js on desktop.
+      const iq = Number(cfg.iqamaMin);
+      if (cfg.notif && Number.isFinite(iq) && iq > 0) {
+        const iqAt = atMs + Math.min(60, Math.round(iq)) * 60000;
+        if (iqAt > Date.now()) {
+          notifications.push({
+            id: notifId(scheduleKey(p, y, m, d, 'iqama')),
+            schedule: { at: new Date(iqAt), allowWhileIdle: true },
+            title: p + (cfg.lang === 'ar' ? ' — ' + PRAYER_AR[p] : ''),
+            body: cfg.lang === 'ar' ? `إقامة صلاة ${PRAYER_AR[p]}` : `Iqama for ${p}`,
+            channelId: cfg.beep === false ? 'prayer-silent' : 'prayer',
+            extra: { kind: 'iqama', prayer: p, playAdhan: false },
+          });
+        }
+      }
+
       const pre = parsePreMin((cfg.preMin && cfg.preMin[p] != null) ? cfg.preMin[p] : cfg.notifMin);
       if (cfg.notif && pre > 0) {
         const preAt = atMs - pre * 60000;
@@ -357,7 +374,7 @@ window.ptMobile = {
       cfg && cfg.notif, cfg && cfg.beep, cfg && cfg.lang, cfg && cfg.tz, tz,
       // v1.4.0: the adhan switch + reciter choose the notification channel,
       // so they must invalidate the signature like every other sound input.
-      cfg && cfg.adhanEnabled, cfg && cfg.adhanType]);
+      cfg && cfg.adhanEnabled, cfg && cfg.adhanType, cfg && cfg.iqamaMin]);
     if (sig === lastSig) return;
     lastSig = sig;
     requestSchedule(cfg);

@@ -8,8 +8,8 @@
 
 📥 **التنزيلات:** ملف Android موقّع للإنتاج ومثبّت ويندوز في [إصدارات GitHub](https://github.com/MalekMahmouda/salahnest/releases). مثبّت ويندوز غير موقّع بشهادة Authenticode.
 
-**الإصدارات:** سطح المكتب `1.6.8`؛ Android `1.8.0` (رمز الإصدار `22`)؛ ولا يوجد إصدار منتج مستقل للويب/PWA. راجع [مصادر الأرقام](docs/VERSIONS.md).
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Web-blue) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Desktop](https://img.shields.io/badge/desktop-1.6.8-green) ![Android](https://img.shields.io/badge/Android-1.8.0-green)
+**الإصدارات:** سطح المكتب `1.7.0`؛ Android `1.9.0` (رمز الإصدار `23`)؛ ولا يوجد إصدار منتج مستقل للويب/PWA. راجع [مصادر الأرقام](docs/VERSIONS.md).
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Web-blue) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Desktop](https://img.shields.io/badge/desktop-1.7.0-green) ![Android](https://img.shields.io/badge/Android-1.9.0-green)
 
 > 🇬🇧 English readme: [README.md](README.md)
 
@@ -63,7 +63,7 @@ npm start
 ### بناء مثبّت ويندوز
 
 ```bash
-npm run package:installer   # → dist/SalahNest-Setup-1.6.8.exe
+npm run package:installer   # → dist/SalahNest-Setup-1.7.0.exe
 npm run release             # → مجلد release/ مع بصمات SHA-256
 ```
 
