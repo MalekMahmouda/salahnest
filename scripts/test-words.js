@@ -1,0 +1,10 @@
+'use strict';
+const assert = require('assert');
+global.window = {}; global.document = {}; global.indexedDB = {};
+require('../js/words.js');
+const v = (k, n) => ({ verse_key: k, words: [...Array(n)].map((_, i) => ({ char_type_name: 'word', text_uthmani: 'w' + i, translation: { text: 'm' + i }, transliteration: { text: 't' + i } })).concat([{ char_type_name: 'end', text_uthmani: '١' }]) });
+const c = window.PTWords.compact({ verses: [v('1:1', 4), v('1:2', 2)] });
+assert.strictEqual(c.length, 2); assert.strictEqual(c[0].length, 4); assert.deepStrictEqual(c[1][1], ['w1', 'm1', 't1']);
+assert.throws(() => window.PTWords.compact({ verses: [v('1:2', 2)] }), /missing ayah/);
+assert.throws(() => window.PTWords.compact({}), /bad word/);
+console.log('word pack checks passed (4)');

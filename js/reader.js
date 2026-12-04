@@ -107,6 +107,8 @@ function openVpop(surahN, ayahN, x, y) {
   vpopEl.innerHTML = `
     <button data-act="bm"><span class="ii">${ICONS.bookmark}</span> ${marked ? (L ? 'محفوظة — إزالة' : 'Marked — remove') : (L ? 'حفظ' : 'Bookmark')}</button>
     <button data-act="note"><span class="ii">${ICONS.pencil}</span> ${L ? 'ملاحظة' : 'Note'}</button>
+    <button data-act="words">🔤 ${L ? 'كلمة بكلمة' : 'Word by word'}</button>
+    <button data-act="tafsir">📖 ${L ? 'تفسير' : 'Tafsir'}</button>
     <button data-act="copy">⧉ ${L ? 'نسخ' : 'Copy'}</button>`;
   document.body.appendChild(vpopEl);
   const r = vpopEl.getBoundingClientRect();
@@ -144,6 +146,12 @@ function openVpop(surahN, ayahN, x, y) {
           },
         });
         closeVpop();
+      } else if (act === 'words') {
+        closeVpop();
+        if (window.PTWords) PTWords.open(surahN, ayahN);
+      } else if (act === 'tafsir') {
+        closeVpop();
+        if (window.PTTafsir) PTTafsir.open(surahN, ayahN);
       } else if (act === 'copy') {
         const sur = QURAN_DATA && QURAN_DATA.surahs[surahN - 1];
         const ay = sur && sur.ayahs[ayahN - 1];
@@ -189,6 +197,8 @@ window.quranOpenReader = function quranOpenReader(surahN, ayahN) {
         <span>${sur.en} · ${sur.tr}</span>
         <span>${sur.ayahs.length} ${t('quran.verses')}</span>
         <button class="msh-play" id="mshPlay"><span data-icon="play"></span> ${L ? 'استماع' : 'Listen'}</button>
+        <button class="msh-play" id="mshPage">📄 ${L ? 'صفحة المصحف' : 'Mushaf page'}</button>
+        <button class="msh-play" id="mshRecite">🎙 ${L ? 'تسميع' : 'Recite'}</button>
       </div>
     </div>`;
 
@@ -216,6 +226,10 @@ window.quranOpenReader = function quranOpenReader(surahN, ayahN) {
   // Listen button → existing per-surah player
   const play = $('mshPlay');
   if (play) play.onclick = () => { if (window.qrLoadAndPlay) qrLoadAndPlay(surahN - 1); };
+  const pageBtn = $('mshPage');
+  if (pageBtn) pageBtn.onclick = () => { if (window.PTMushaf) PTMushaf.open(surahN, ayahN || 1); };
+  const recite = $('mshRecite');
+  if (recite) recite.onclick = () => { if (window.PTRecitationUI) PTRecitationUI.open(surahN, ayahN || 1); };
 
   // Tap any verse → popover with actions
   rd.querySelectorAll('.ayah-inline').forEach((el) => {

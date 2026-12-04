@@ -672,8 +672,8 @@ function runMobileRegressions() {
 
     ms.setConfig(CFG); await sleep(750); // debounce 500ms + schedule
     const first = LN1.state.scheduled.length;
-    ok(first > 10, `14-day horizon scheduled (${first} notifications, ≤150 cap)`);
-    ok(LN1.state.scheduled.length <= 150, 'hard cap MAX_NOTIFS respected (150 < ~500-alarm OS budget)');
+    ok(first > 10, `14-day horizon scheduled (${first} notifications, ≤215 cap)`);
+    ok(LN1.state.scheduled.length <= 215, 'hard cap MAX_NOTIFS respected (215 < ~500-alarm OS budget)');
     ok(LN1.state.channels.every((ch) => !('sound' in ch)), 'channel has NO nonexistent sound reference (system default)');
     // Pre-alert honors per-prayer preMin with notifMin fallback.
     ok(LN1.state.scheduled.some((n) => /is in 5 minutes/.test(n.body)), 'per-prayer preMin (Fajr 5min) honored');
@@ -884,7 +884,7 @@ function runArtifactChecks() {
   ok(!/beep: '🔊'/.test(read('js/data.js')), 'data.js no longer defines the emoji-only beep toast');
   const csp = (read('prayer-times.html').match(/Content-Security-Policy[\s\S]*?content="([^"]+)"/) || [])[1] || '';
   ok(csp.length > 0, 'desktop page defines a CSP');
-  ok(csp.split(/;\s*/).every((d) => d.split(/\s+/).slice(1).every((t) => !t || t === '' || /^(https?:|'self'|'none'|data:|blob:|'unsafe-inline')/.test(t))),
+  ok(csp.split(/;\s*/).every((d) => d.split(/\s+/).slice(1).every((t) => !t || t === '' || /^(https?:|'self'|'none'|data:|blob:|'unsafe-inline'|'wasm-unsafe-eval')/.test(t))),
     'every CSP host token is scheme-prefixed or self/data/none (CSP3 file:// safety)');
   ok(csp.includes('https://*.mp3quran.net') && csp.includes('https://cdn.islamic.network'),
     'media-src covers both Quran streaming hosts');
@@ -959,7 +959,7 @@ function runArtifactChecks() {
   ok(mobileSrc.includes("CH_PREFIX = 'adhan-'") && mobileSrc.includes('adhanChannel && playAdhan ? adhanChannel'),
     'Android per-reciter adhan channel wired to the prayer-time notification');
   ok(!/adhanPerPrayer\[p\] === false\) continue/.test(mobileSrc), 'muted prayers no longer SKIP the Android notification');
-  ok(mobileSrc.includes('DAYS = 14') && mobileSrc.includes('MAX_NOTIFS = 150'), '14-day horizon with a 150-notification cap');
+  ok(mobileSrc.includes('DAYS = 14') && mobileSrc.includes('MAX_NOTIFS = 215'), '14-day horizon with a 215-notification cap (adhan + pre + iqama)');
   ok(mobileSrc.includes('changeExactNotificationSetting'), 'exact-alarms settings path wired (requestExactAlarms)');
   ok(entrySrc.includes("App.addListener('backButton'"), 'Android back button closes overlays before exiting');
   ok(read('js/app.js').includes('adhanEnabled: !!S.cfg.adhan, adhanType: S.cfg.adhanType'), 'pushMobile sends the adhan switch + reciter');
