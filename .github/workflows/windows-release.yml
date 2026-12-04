@@ -28,7 +28,7 @@ jobs:
       - name: Fetch on-device recitation runtime (free, from npm via jsDelivr)
         run: node scripts/fetch-asr-vendor.js
       - name: Build installer
-        run: npm run package:installer
+        run: npm run package:installer -- --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - name: Checksum
