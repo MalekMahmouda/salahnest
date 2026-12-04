@@ -278,5 +278,5 @@
     $('recSkip').onclick = () => { st.a++; nextAyah(st); };
   }
 
-  window.PTRecitationUI = { open, close, modelId: MODEL_ID, loadAsr, _mistakes: loadMist };
+  window.PTRecitationUI = { ensureStyle: injectStyle, open, close, modelId: MODEL_ID, loadAsr, _mistakes: loadMist };
 })();
