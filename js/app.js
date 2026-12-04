@@ -31,7 +31,7 @@ const S = {
   cfg: {
     theme: 'islamic', method: '4', madhab: 'shafi',
     notif: false, adhan: false, beep: true, h24: false,
-    notifMin: 10, adhanType: 'alafasy', adhanVol: 1,
+    notifMin: 10, iqamaMin: 0, adhanType: 'alafasy', adhanVol: 1,
     reciter: 'ar.alafasy',
     adhanPerPrayer: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true },
     offsets: { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 },
@@ -70,6 +70,7 @@ function pushCfg() {
       lat: S.lat, lon: S.lon, method: S.cfg.method,
       madhab: S.cfg.madhab, offsets: S.cfg.offsets,
       notifMin: S.cfg.notifMin, notif: S.cfg.notif, beep: S.cfg.beep,
+      iqamaMin: S.cfg.iqamaMin,
       adhanEnabled, adhan: adhanEnabled, adhanPerPrayer: S.cfg.adhanPerPrayer,
       adhanType: S.cfg.adhanType, adhanVol: S.cfg.adhanVol,
       lang: S.lang,
@@ -268,7 +269,7 @@ function pushMobile() {
   try {
     window.ptMobile.setConfig({
       lat: S.lat, lon: S.lon, method: S.cfg.method, madhab: S.cfg.madhab,
-      offsets: S.cfg.offsets, preMin: S.cfg.preMin, notifMin: S.cfg.notifMin,
+      offsets: S.cfg.offsets, preMin: S.cfg.preMin, notifMin: S.cfg.notifMin, iqamaMin: S.cfg.iqamaMin,
       adhanPerPrayer: S.cfg.adhanPerPrayer, notif: S.cfg.notif, lang: S.lang,
       tz: resolveTz(),
       // v1.4.0: the adhan switch + reciter pick the Android notification
@@ -288,6 +289,13 @@ function pushWebAlerts() {
   });
 }
 window.addEventListener('load', () => { pushMobile(); pushWebAlerts(); });
+
+/* Iqama reminder exists on desktop and Android (native scheduler) only; the
+   plain-web alert engine has no iqama, so hide the row there. */
+window.addEventListener('DOMContentLoaded', () => {
+  const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (!IS_DESKTOP && !native) document.querySelectorAll('.only-iqama').forEach((el) => { el.hidden = true; });
+});
 
 /* ═══ ANDROID: mobile UI + hide desktop-only settings once DOM is up ═══ */
 window.addEventListener('DOMContentLoaded', () => {
@@ -417,6 +425,7 @@ function renderMHomeCards() {
   if (window.renderRamadan) renderRamadan('ramadanCardM');
   if (window.renderDailyCard) renderDailyCard('dailyCardM');
   if (window.renderHistory) renderHistory('histChipsM');
+  if (window.renderContinueReading) window.renderContinueReading();
 }
 
 if (PT) {
@@ -484,6 +493,7 @@ function hijriDayNum(date) {
 function load() {
   try {
     const s = localStorage.getItem('pts'); if (s) S.cfg = deepMerge(defaultCfg(), JSON.parse(s));
+    if (s && S.cfg.methodAutoDone === undefined) S.cfg.methodAutoDone = true; // existing installs keep their method
     const l = localStorage.getItem('ptl');
     if (l) {
       const d = JSON.parse(l), lat = Number(d.lat), lon = Number(d.lon);
@@ -504,6 +514,8 @@ function load() {
     // Normalize numeric settings (old saves may hold 0 that was mis-stored, or junk)
     const nm = Number(S.cfg.notifMin);
     S.cfg.notifMin = Number.isFinite(nm) ? Math.min(120, Math.max(0, Math.round(nm))) : 10;
+    const im = Number(S.cfg.iqamaMin);
+    S.cfg.iqamaMin = Number.isFinite(im) ? Math.min(60, Math.max(0, Math.round(im))) : 0;
     const av = Number(S.cfg.adhanVol);
     S.cfg.adhanVol = Number.isFinite(av) ? Math.min(1, Math.max(0, av)) : 1;
   } catch (e) { /* fresh start */ }
@@ -796,6 +808,31 @@ async function fetchByCity(city, country, userInitiated = false) {
   renderAll(); closeLocModal();
   if (userInitiated) animateLocationArrival();
   showToast(t('toast.locSet'));
+}
+
+/* ═══ REGION DEFAULT METHOD ═══
+   First detected location only: pick the calculation method used locally.
+   Never overrides a method the user chose, and existing installs are left alone. */
+const REGION_METHOD = (() => {
+  const m = {};
+  const set = (ids, v) => ids.split(' ').forEach((c) => { m[c] = v; });
+  set('SA', '4'); set('AE OM BH', '8'); set('KW', '9'); set('QA', '10'); set('EG', '5');
+  set('PK IN BD AF', '1'); set('US CA MX', '2');
+  set('GB IE FR DE ES PT IT NL BE LU CH AT SE NO DK FI PL CZ GR RO BG HU HR RS BA AL', '3');
+  return m;
+})();
+function autoMethodForCountry(code) {
+  try {
+    if (S.cfg.methodAutoDone || !code) return;
+    const id = REGION_METHOD[String(code).toUpperCase()];
+    S.cfg.methodAutoDone = true;
+    if (id && id !== S.cfg.method) {
+      S.cfg.method = id;
+      if (typeof saveCfg === 'function') saveCfg();
+      if (S.lat != null && typeof fetchTimes === 'function') fetchTimes(S.lat, S.lon);
+      if (typeof $ === 'function' && $('setMethod')) $('setMethod').value = id;
+    } else if (typeof saveCfg === 'function') saveCfg();
+  } catch (e) { /* best effort */ }
 }
 
 /* ═══ OFFLINE SCHEDULE (platform adapter: main process on desktop, adhan lib on mobile/browser) ═══ */
@@ -1162,6 +1199,7 @@ async function revGeo(lat, lon) {
       const d = await r.json();
       const city = (d.address && (d.address.city || d.address.town || d.address.village || d.address.municipality || d.address.hamlet)) || '';
       const country = (d.address && d.address.country) || '';
+      autoMethodForCountry(d.address && d.address.country_code);
       if (city || country) {
         c[key] = { city, country, t: Date.now() };
         try { localStorage.setItem('ptrevgeo', JSON.stringify(c)); } catch (e) { /* full */ }
@@ -1447,6 +1485,7 @@ function applyLang() {
   $('slNotif').textContent = t('set.notif');
   $('slNotifS').textContent = t('set.notifS');
   $('slMinBefore').textContent = t('set.minutesBefore');
+  const slIqama = $('slIqama'); if (slIqama) slIqama.textContent = t('set.iqamaAfter');
   $('slBeep').textContent = t('set.beep');
   $('slAdhan').textContent = t('set.adhanSound');
   $('slReciter').textContent = t('set.reciter');

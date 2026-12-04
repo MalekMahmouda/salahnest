@@ -186,7 +186,7 @@ const T = {
       adhanSec: 'Adhan', reciter: 'Reciter', volume: 'Volume', adhanStyle: 'Adhan style', perPrayer: 'Per-prayer Adhan', defaultMuadhdhin: 'Default muadhdhin', androidAdhanNote: 'On Android, the adhan plays as the prayer notification sound. Turning off a prayer’s adhan makes its notification silent; the alert still arrives.', androidPerPrayerNote: 'Off means a silent notification; the prayer-time alert still arrives.', overlay: 'Fullscreen Adhan overlay', testAdhan: 'Test Adhan',
       desktop: 'Desktop', sww: 'Start with Windows', swwS: 'Launch automatically at login', ctt: 'Close to Tray', cttS: 'Keep running in the system tray when closed', testNotif: 'Test Notification',
       location: 'Location', gps: 'Use GPS / Current Location', searchCity: 'Search city', city: 'City', country: 'Country', setLoc: 'Search & Set Location', cancel: 'Cancel', coords: 'Coordinates',
-      notif: 'Prayer Alerts', notifS: 'Notify before each prayer', minutesBefore: 'Minutes before', beep: 'Pre-prayer beep', adhanSound: 'Play adhan at prayer time',
+      notif: 'Prayer Alerts', notifS: 'Notify before each prayer', minutesBefore: 'Minutes before', iqamaAfter: 'Iqama reminder (min after adhan)', beep: 'Pre-prayer beep', adhanSound: 'Play adhan at prayer time',
       adjust: 'Time Adjustments (min)', dataNote: 'All data is stored locally on this device. No account, no analytics.', localData: 'data stored locally',
       credits: 'Quran text: Tanzil (quran-uthmani) · Translation: Saheeh International · Quran font: KFGQPC Hafs by Quran Foundation (online; installed Arabic fallback offline) · Adhan recordings: courtesy of AlAdhan.com · Prayer engine: adhan-js',
       about: 'About', developer: 'Developed by Malek Mahmoud', dua: 'يرجى الدعاء ليا ولوالدي',
@@ -199,7 +199,7 @@ const T = {
       androidT: 'Android app',
       androidBtn: 'Download APK for Android',
       androidPending: 'Android download unavailable',
-      windowsT: 'Windows x64 installer', windowsMeta: 'Version 1.6.8', windowsBtn: 'Download installer',
+      windowsT: 'Windows x64 installer', windowsMeta: 'Version 1.7.0', windowsBtn: 'Download installer',
       setupHubT: 'SalahNest + Dhikr Capsule Setup Hub',
       setupHubMeta: 'Windows · Unsigned pre-release candidate 1.2.3',
       setupHubBtn: 'Download Setup Hub', setupHubShaLabel: 'SHA-256:',
@@ -295,7 +295,7 @@ const T = {
       adhanSec: 'الأذان', reciter: 'المؤذن', volume: 'مستوى الصوت', adhanStyle: 'نمط الأذان', perPrayer: 'الأذان لكل صلاة', defaultMuadhdhin: 'المؤذن الافتراضي', androidAdhanNote: 'على أندرويد، يعمل الأذان كنغمة لتنبيه الصلاة. إيقاف أذان صلاة يجعل تنبيهها صامتًا، لكن الإشعار يظل يصل.', androidPerPrayerNote: 'إيقاف الأذان يجعل الإشعار صامتًا؛ يظل تنبيه وقت الصلاة يصل.', overlay: 'شاشة كاملة للأذان', testAdhan: 'تجربة الأذان',
       desktop: 'سطح المكتب', sww: 'البدء مع ويندوز', swwS: 'تشغيل تلقائي عند تسجيل الدخول', ctt: 'التصغير إلى شريط المهام', cttS: 'يستمر بالعمل في شريط المهام عند الإغلاق', testNotif: 'تنبيه تجريبي',
       location: 'الموقع', gps: 'استخدام الموقع الحالي (GPS)', searchCity: 'بحث عن مدينة', city: 'المدينة', country: 'الدولة', setLoc: 'بحث وتحديد الموقع', cancel: 'إلغاء', coords: 'الإحداثيات',
-      notif: 'تنبيهات الصلاة', notifS: 'إشعار قبل كل صلاة', minutesBefore: 'دقائق قبل', beep: 'تنبيه قبل الصلاة', adhanSound: 'تشغيل الأذان عند وقت الصلاة',
+      notif: 'تنبيهات الصلاة', notifS: 'إشعار قبل كل صلاة', minutesBefore: 'دقائق قبل', iqamaAfter: 'تنبيه الإقامة (دقائق بعد الأذان)', beep: 'تنبيه قبل الصلاة', adhanSound: 'تشغيل الأذان عند وقت الصلاة',
       adjust: 'تعديل الأوقات (د)', dataNote: 'جميع البيانات محفوظة محلياً على هذا الجهاز. لا حسابات ولا تحليلات.', localData: 'البيانات محفوظة محلياً',
       credits: 'النص القرآني: تنزيل (قرآن عثماني) · الترجمة: سعد الدولعة (صحيح إنترناشونال) · خط KFGQPC Hafs من Quran Foundation (عبر الإنترنت؛ والخطوط العربية المثبتة تعمل دون اتصال) · تسجيلات الأذان: من AlAdhan.com · محرك المواقيت: adhan-js',
       about: 'حول التطبيق', developer: 'تطوير: Malek Mahmoud', dua: 'يرجى الدعاء ليا ولوالدي',
@@ -307,7 +307,7 @@ const T = {
       androidT: 'تطبيق أندرويد',
       androidBtn: 'تحميل ملف APK لأندرويد',
       androidPending: 'تنزيل تطبيق أندرويد غير متاح حاليًا',
-      windowsT: 'مثبّت Windows x64', windowsMeta: 'الإصدار 1.6.8', windowsBtn: 'تحميل المثبّت',
+      windowsT: 'مثبّت Windows x64', windowsMeta: 'الإصدار 1.7.0', windowsBtn: 'تحميل المثبّت',
       setupHubT: 'مركز تثبيت SalahNest وكبسولة الذكر',
       setupHubMeta: 'Windows · نسخة مرشّحة غير موقّعة قبل الإصدار 1.2.3',
       setupHubBtn: 'تحميل مركز التثبيت', setupHubShaLabel: 'بصمة SHA-256:',
@@ -598,40 +598,40 @@ const DHIKR_PRESETS = [
 ];
 
 // Widely-transmitted adhkar collections (texts as commonly published; counts = common practice).
-// No source citations are claimed. Transliteration only where standard.
+// Sources follow the standard Hisn al-Muslim attributions. Transliteration only where standard.
 const DHIKR_LIBRARY = [
-  { id: 'morning', en: 'Morning', ar: 'الأذكار', items: [
-    { id: 'm1', ar: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ', en: 'We have entered the morning and the dominion belongs to Allah', tr: 'Asbahna wa asbah al-mulk lillah', count: 1 },
-    { id: 'm2', ar: 'اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا', en: 'O Allah, by You we enter the morning and the evening', tr: 'Allahumma bika asbahna wa bika amsayna', count: 1 },
-    { id: 'm3', ar: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', en: 'Glory be to Allah and praise Him', tr: 'SubhanAllahi wa bihamdih', count: 100 },
-    { id: 'm4', ar: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ', en: 'In the name of Allah, with whose name nothing can cause harm', tr: 'Bismillah illadhi la yadurru…', count: 3 },
-    { id: 'm5', ar: 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', en: 'I seek Allah\'s forgiveness and turn to Him', tr: 'Astaghfirullah wa atubu ilayh', count: 100 },
+  { id: 'morning', en: 'Morning', ar: 'أذكار الصباح', items: [
+    { id: 'm1', ar: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ', en: 'We have entered the morning and the dominion belongs to Allah', tr: 'Asbahna wa asbah al-mulk lillah', count: 1, src: { ar: 'رواه مسلم', en: 'Narrated by Muslim' } },
+    { id: 'm2', ar: 'اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا', en: 'O Allah, by You we enter the morning and the evening', tr: 'Allahumma bika asbahna wa bika amsayna', count: 1, src: { ar: 'رواه أبو داود والترمذي', en: 'Narrated by Abu Dawud & al-Tirmidhi' } },
+    { id: 'm3', ar: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', en: 'Glory be to Allah and praise Him', tr: 'SubhanAllahi wa bihamdih', count: 100, src: { ar: 'رواه البخاري', en: 'Narrated by al-Bukhari' } },
+    { id: 'm4', ar: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ', en: 'In the name of Allah, with whose name nothing can cause harm', tr: 'Bismillah illadhi la yadurru…', count: 3, src: { ar: 'رواه أبو داود والترمذي', en: 'Narrated by Abu Dawud & al-Tirmidhi' } },
+    { id: 'm5', ar: 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', en: 'I seek Allah\'s forgiveness and turn to Him', tr: 'Astaghfirullah wa atubu ilayh', count: 100, src: { ar: 'رواه البخاري', en: 'Narrated by al-Bukhari' } },
   ]},
-  { id: 'evening', en: 'Evening', ar: 'الأذكار', items: [
-    { id: 'e1', ar: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ', en: 'We have entered the evening and the dominion belongs to Allah', tr: 'Amsayna wa amsa al-mulk lillah', count: 1 },
-    { id: 'e2', ar: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ', en: 'O Allah, I ask You for wellbeing', tr: 'Allahumma inni as\'aluka al-\'afiyah', count: 1 },
-    { id: 'e3', ar: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', en: 'I seek refuge in the perfect words of Allah from the evil of what He created', tr: 'A\'udhu bikalimatillah at-tammat…', count: 3 },
-    { id: 'e4', ar: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', en: 'Glory be to Allah and praise Him', tr: 'SubhanAllahi wa bihamdih', count: 100 },
+  { id: 'evening', en: 'Evening', ar: 'أذكار المساء', items: [
+    { id: 'e1', ar: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ', en: 'We have entered the evening and the dominion belongs to Allah', tr: 'Amsayna wa amsa al-mulk lillah', count: 1, src: { ar: 'رواه مسلم', en: 'Narrated by Muslim' } },
+    { id: 'e2', ar: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ', en: 'O Allah, I ask You for wellbeing', tr: 'Allahumma inni as\'aluka al-\'afiyah', count: 1, src: { ar: 'رواه أبو داود وابن ماجه', en: 'Narrated by Abu Dawud & Ibn Majah' } },
+    { id: 'e3', ar: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', en: 'I seek refuge in the perfect words of Allah from the evil of what He created', tr: 'A\'udhu bikalimatillah at-tammat…', count: 3, src: { ar: 'رواه مسلم', en: 'Narrated by Muslim' } },
+    { id: 'e4', ar: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', en: 'Glory be to Allah and praise Him', tr: 'SubhanAllahi wa bihamdih', count: 100, src: { ar: 'رواه البخاري', en: 'Narrated by al-Bukhari' } },
   ]},
-  { id: 'afterprayer', en: 'After Prayer', ar: 'أذكار الصلاة', items: [
-    { id: 'a1', ar: 'أَسْتَغْفِرُ اللَّهَ', en: 'I seek Allah\'s forgiveness', tr: 'Astaghfirullah', count: 3 },
-    { id: 'a2', ar: 'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ', en: 'O Allah, You are Peace and from You comes peace', tr: 'Allahumma anta as-salam…', count: 1 },
-    { id: 'a3', ar: 'سُبْحَانَ اللَّهِ', en: 'Glory be to Allah', tr: 'SubhanAllah', count: 33 },
-    { id: 'a4', ar: 'الْحَمْدُ لِلَّهِ', en: 'All praise is for Allah', tr: 'Alhamdulillah', count: 33 },
-    { id: 'a5', ar: 'اللَّهُ أَكْبَر', en: 'Allah is the Greatest', tr: 'Allahu Akbar', count: 33 },
-    { id: 'a6', ar: 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ', en: 'There is no god but Allah alone, without partner', tr: 'La ilaha illallahu wahdahu la sharika lah', count: 1 },
+  { id: 'afterprayer', en: 'After Prayer', ar: 'أذكار بعد الصلاة', items: [
+    { id: 'a1', ar: 'أَسْتَغْفِرُ اللَّهَ', en: 'I seek Allah\'s forgiveness', tr: 'Astaghfirullah', count: 3, src: { ar: 'رواه مسلم', en: 'Narrated by Muslim' } },
+    { id: 'a2', ar: 'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ', en: 'O Allah, You are Peace and from You comes peace', tr: 'Allahumma anta as-salam…', count: 1, src: { ar: 'رواه مسلم', en: 'Narrated by Muslim' } },
+    { id: 'a3', ar: 'سُبْحَانَ اللَّهِ', en: 'Glory be to Allah', tr: 'SubhanAllah', count: 33, src: { ar: 'رواه مسلم', en: 'Narrated by Muslim' } },
+    { id: 'a4', ar: 'الْحَمْدُ لِلَّهِ', en: 'All praise is for Allah', tr: 'Alhamdulillah', count: 33, src: { ar: 'رواه مسلم', en: 'Narrated by Muslim' } },
+    { id: 'a5', ar: 'اللَّهُ أَكْبَر', en: 'Allah is the Greatest', tr: 'Allahu Akbar', count: 33, src: { ar: 'رواه مسلم', en: 'Narrated by Muslim' } },
+    { id: 'a6', ar: 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ', en: 'There is no god but Allah alone, without partner', tr: 'La ilaha illallahu wahdahu la sharika lah', count: 1, src: { ar: 'رواه مسلم', en: 'Narrated by Muslim' } },
   ]},
   { id: 'sleep', en: 'Sleep', ar: 'أذكار النوم', items: [
-    { id: 's1', ar: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', en: 'In Your name, O Allah, I die and I live', tr: 'Bismika Allahumma amutu wa ahya', count: 1 },
-    { id: 's2', ar: 'اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ', en: 'O Allah, I submit myself to You', tr: 'Allahumma aslamtu nafsi ilayk', count: 1 },
-    { id: 's3', ar: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ … (recite the three Quls)', en: 'Recite the three Quls (Al-Ikhlas, Al-Falaq, An-Nas)', tr: 'The three protective surahs', count: 3 },
-    { id: 's4', ar: 'سُبْحَانَ اللَّهِ ۝ الْحَمْدُ لِلَّهِ ۝ اللَّهُ أَكْبَرُ', en: '33× SubhanAllah, 33× Alhamdulillah, 34× Allahu Akbar', tr: 'Tasbih before sleep', count: 100 },
+    { id: 's1', ar: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', en: 'In Your name, O Allah, I die and I live', tr: 'Bismika Allahumma amutu wa ahya', count: 1, src: { ar: 'رواه البخاري', en: 'Narrated by al-Bukhari' } },
+    { id: 's2', ar: 'اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ', en: 'O Allah, I submit myself to You', tr: 'Allahumma aslamtu nafsi ilayk', count: 1, src: { ar: 'رواه البخاري ومسلم', en: 'Narrated by al-Bukhari & Muslim' } },
+    { id: 's3', ar: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ … (recite the three Quls)', en: 'Recite the three Quls (Al-Ikhlas, Al-Falaq, An-Nas)', tr: 'The three protective surahs', count: 3, src: { ar: 'رواه أبو داود والترمذي', en: 'Narrated by Abu Dawud & al-Tirmidhi' } },
+    { id: 's4', ar: 'سُبْحَانَ اللَّهِ ۝ الْحَمْدُ لِلَّهِ ۝ اللَّهُ أَكْبَرُ', en: '33× SubhanAllah, 33× Alhamdulillah, 34× Allahu Akbar', tr: 'Tasbih before sleep', count: 100, src: { ar: 'رواه البخاري ومسلم', en: 'Narrated by al-Bukhari & Muslim' } },
   ]},
   { id: 'general', en: 'General', ar: 'أذكار عامة', items: [
-    { id: 'g1', ar: 'سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ', en: 'Glory be to Allah, praise be to Allah, there is no god but Allah, Allah is Greatest', tr: 'The four elevated phrases', count: 33 },
-    { id: 'g2', ar: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', en: 'There is no power nor strength except by Allah', tr: 'La hawla wa la quwwata illa billah', count: 10 },
-    { id: 'g3', ar: 'حَسْبِيَ اللَّهُ وَنِعْمَ الْوَكِيلُ', en: 'Allah suffices me — what an excellent Trustee', tr: 'Hasbiyallahu wa ni\'ma al-wakil', count: 7 },
-    { id: 'g4', ar: 'رَبِّ زِدْنِي عِلْمًا', en: 'My Lord, increase me in knowledge', tr: 'Rabbi zidni \'ilma', count: 1 },
+    { id: 'g1', ar: 'سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ', en: 'Glory be to Allah, praise be to Allah, there is no god but Allah, Allah is Greatest', tr: 'The four elevated phrases', count: 33, src: { ar: 'رواه مسلم', en: 'Narrated by Muslim' } },
+    { id: 'g2', ar: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', en: 'There is no power nor strength except by Allah', tr: 'La hawla wa la quwwata illa billah', count: 10, src: { ar: 'رواه البخاري', en: 'Narrated by al-Bukhari' } },
+    { id: 'g3', ar: 'حَسْبِيَ اللَّهُ وَنِعْمَ الْوَكِيلُ', en: 'Allah suffices me — what an excellent Trustee', tr: 'Hasbiyallahu wa ni\'ma al-wakil', count: 7, src: { ar: 'رواه البخاري', en: 'Narrated by al-Bukhari' } },
+    { id: 'g4', ar: 'رَبِّ زِدْنِي عِلْمًا', en: 'My Lord, increase me in knowledge', tr: 'Rabbi zidni \'ilma', count: 1, src: { ar: 'القرآن الكريم — طه ١١٤', en: "Qur'an — Ta-Ha 20:114" } },
   ]},
 ];
 

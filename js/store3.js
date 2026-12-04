@@ -102,6 +102,11 @@ function validatePrefs(p) {
   if (p.readerTr === true || p.readerTr === false) out.readerTr = p.readerTr;
   if (isNum(p.lastSurah) && p.lastSurah >= 1 && p.lastSurah <= 114) out.lastSurah = Math.round(p.lastSurah);
   if (isNum(p.lastAyah) && p.lastAyah >= 1 && p.lastAyah <= 286) out.lastAyah = Math.round(p.lastAyah);
+  // days on which the reader was opened (YYYY-MM-DD), for the reading streak
+  if (Array.isArray(p.readDays)) {
+    const days = [...new Set(p.readDays.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-400);
+    out.readDays = days;
+  }
   // ramadan imsak estimate (NOT authoritative — UI must label it an estimate)
   if (p.ramadan && typeof p.ramadan === 'object') {
     out.ramadan = {

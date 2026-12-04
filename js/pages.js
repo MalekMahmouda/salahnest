@@ -161,6 +161,34 @@ function qrUrl(n, reciterId) {
   return String(r.url).replace('{n3}', String(n).padStart(3, '0')).replace('{n}', String(n));
 }
 
+/* Offline surahs (Android only: window.ptOffline comes from the native build) */
+function dlButton(n) {
+  if (!window.ptOffline) return '';
+  const L = S.lang === 'ar';
+  const st = window.ptOffline.state(n, S.cfg.reciter);
+  const label = st.s === 'done' ? (L ? 'محفوظة للاستماع بدون إنترنت، اضغط للحذف' : 'Saved for offline, tap to remove')
+    : st.s === 'busy' ? (L ? 'جارٍ التحميل، اضغط للإلغاء' : 'Downloading, tap to cancel')
+    : (L ? 'تحميل للاستماع بدون إنترنت' : 'Download for offline');
+  const txt = st.s === 'done' ? '✓' : st.s === 'busy' ? `${st.pct}%` : '↓';
+  return `<button type="button" class="icon-btn surah-dl" data-dl="${n}" title="${label}" aria-label="${label}" style="min-width:34px;height:30px;font-size:12px;margin-inline-start:8px">${txt}</button>`;
+}
+async function toggleSurahDownload(n) {
+  const o = window.ptOffline;
+  if (!o) return;
+  const st = o.state(n, S.cfg.reciter);
+  if (st.s === 'busy') { o.cancel(n, S.cfg.reciter); return; }
+  if (st.s === 'done') { await o.remove(n, S.cfg.reciter); return; }
+  const ok = await o.download(n, S.cfg.reciter, qrUrl(n, S.cfg.reciter));
+  if (!ok) showToast(S.lang === 'ar' ? 'تعذر التحميل' : 'Download failed');
+}
+{
+  let dlTimer = null;
+  window.addEventListener('ptoffline-change', () => {
+    clearTimeout(dlTimer);
+    dlTimer = setTimeout(() => { if (document.getElementById('surahList')) window.renderSurahList(); }, 150);
+  });
+}
+
 window.renderSurahList = function renderSurahList() {
   const q = $('qrSearch').value.toLowerCase().trim();
   const list = !q ? SURAHS : SURAHS.filter((s) =>
@@ -171,9 +199,13 @@ window.renderSurahList = function renderSurahList() {
       <div class="num">${s.n}</div>
       <div class="meta"><div class="ar">${s.ar}</div><div class="en">${s.en} · ${s.tr}</div></div>
       <div class="side"><span class="tag ${s.t === 'M' ? 'mc' : 'md'}">${s.t === 'M' ? t('quran.meccan') : t('quran.medinan')}</span>
-      <span class="vs">${s.v} ${t('quran.verses')}</span></div>
+      <span class="vs">${s.v} ${t('quran.verses')}</span>${dlButton(s.n)}</div>
     </div>`;
   }).join('') : `<div class="muted" style="padding:20px;text-align:center">${t('quran.noResults')}</div>`;
+  $('surahList').querySelectorAll('.surah-dl').forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); toggleSurahDownload(+b.dataset.dl); };
+    b.onkeydown = (e) => { e.stopPropagation(); };
+  });
   $('surahList').querySelectorAll('.surah-item').forEach((el) => {
     const openForReading = () => {
       const surah = SURAHS[+el.dataset.idx];
@@ -203,7 +235,9 @@ function qrLoadAndPlay(idx) {
   // endpoint (errored HDMI / unplugged Bluetooth) and "play" silently while
   // other apps use a working device.
   try { qrAudio.setSinkId('').catch(() => {}); } catch (e) { /* older Chromium */ }
-  qrAudio.src = qrUrl(s.n, S.cfg.reciter);
+  const localSrc = window.ptOffline ? window.ptOffline.localUrl(s.n, S.cfg.reciter) : null;
+  qrAudio.dataset.local = localSrc ? '1' : '0';
+  qrAudio.src = localSrc || qrUrl(s.n, S.cfg.reciter);
   qrAudio.load();
   // Autoplay policy may reject the first play(); the play/pause button state
   // stays consistent and the next user tap retries.
@@ -231,6 +265,13 @@ qrAudio.addEventListener('timeupdate', () => {
 qrAudio.addEventListener('durationchange', () => { $('plDur').textContent = fmtSecs(qrAudio.duration); });
 qrAudio.addEventListener('ended', () => { if (qrIdx < SURAHS.length - 1) qrLoadAndPlay(qrIdx + 1); else window.qrStop(); });
 qrAudio.addEventListener('error', () => {
+  // A saved file that fails to play falls back to streaming.
+  if (qrAudio.dataset.local === '1' && qrIdx >= 0) {
+    qrAudio.dataset.local = '0';
+    qrAudio.src = qrUrl(SURAHS[qrIdx].n, S.cfg.reciter);
+    qrAudio.play().catch(() => {});
+    return;
+  }
   // Reciter fallback: if a non-default reciter fails, retry with Alafasy once.
   if (S.cfg.reciter !== RECITERS[0].id && !qrFallbackTried && qrIdx >= 0) {
     qrFallbackTried = true;
@@ -455,6 +496,7 @@ window.renderSettings = function renderSettings() {
   syncSettingsSwitch('tgWidget', S.cfg.widget);
   syncSettingsSwitch('tgMini', S.cfg.mini);
   $('nbVal').textContent = S.cfg.notifMin;
+  const iqVal = $('iqVal'); if (iqVal) iqVal.textContent = S.cfg.iqamaMin;
 
   // Offsets
   $('offsetRows').innerHTML = PRAYERS.map((p) => `
@@ -534,7 +576,7 @@ window.renderSettings = function renderSettings() {
 function wireSettings() {
   $('setLang').onchange = (e) => { S.lang = e.target.value; localStorage.setItem('ptlg', S.lang); applyLang(); pushCfg(); };
   $('setTheme').onchange = (e) => { PTMotion.themeChange(() => { applyTheme(e.target.value); saveCfg(); }); };
-  $('setMethod').onchange = (e) => { S.cfg.method = e.target.value; saveCfg(); if (S.lat != null) fetchTimes(S.lat, S.lon); };
+  $('setMethod').onchange = (e) => { S.cfg.method = e.target.value; S.cfg.methodAutoDone = true; saveCfg(); if (S.lat != null) fetchTimes(S.lat, S.lon); };
   $('setMadhab').onchange = (e) => { S.cfg.madhab = e.target.value; saveCfg(); refreshTodaySchedule(); };
   $('btnClearCache').onclick = async () => {
     if (!confirm(t('set.cacheConfirm'))) return;
@@ -585,6 +627,10 @@ function wireSettings() {
   // notifMin = 0 is VALID (alert exactly at prayer time) — stepper range 0…60.
   $('nbMinus').onclick = () => { S.cfg.notifMin = Math.max(0, (parseInt(S.cfg.notifMin, 10) || 0) - 5); saveCfg(); renderSettings(); };
   $('nbPlus').onclick = () => { S.cfg.notifMin = Math.min(60, (parseInt(S.cfg.notifMin, 10) || 0) + 5); saveCfg(); renderSettings(); };
+  // iqamaMin = 0 is OFF (no iqama reminder) — stepper range 0…60, desktop only.
+  const iqMinus = $('iqMinus'), iqPlus = $('iqPlus');
+  if (iqMinus) iqMinus.onclick = () => { S.cfg.iqamaMin = Math.max(0, (parseInt(S.cfg.iqamaMin, 10) || 0) - 5); saveCfg(); renderSettings(); };
+  if (iqPlus) iqPlus.onclick = () => { S.cfg.iqamaMin = Math.min(60, (parseInt(S.cfg.iqamaMin, 10) || 0) + 5); saveCfg(); renderSettings(); };
   $('setVol').oninput = (e) => { S.cfg.adhanVol = parseFloat(e.target.value); saveCfg(); };
   $('setAdhanType').onchange = (e) => { S.cfg.adhanType = e.target.value; saveCfg(); };
   $('setReciterSel').onchange = (e) => { S.cfg.reciter = e.target.value; saveCfg(); if (qrIdx >= 0) qrLoadAndPlay(qrIdx); };

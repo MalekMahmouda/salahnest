@@ -107,6 +107,8 @@ function openVpop(surahN, ayahN, x, y) {
   vpopEl.innerHTML = `
     <button data-act="bm"><span class="ii">${ICONS.bookmark}</span> ${marked ? (L ? 'محفوظة — إزالة' : 'Marked — remove') : (L ? 'حفظ' : 'Bookmark')}</button>
     <button data-act="note"><span class="ii">${ICONS.pencil}</span> ${L ? 'ملاحظة' : 'Note'}</button>
+    <button data-act="words">🔤 ${L ? 'كلمة بكلمة' : 'Word by word'}</button>
+    <button data-act="tafsir">📖 ${L ? 'تفسير' : 'Tafsir'}</button>
     <button data-act="copy">⧉ ${L ? 'نسخ' : 'Copy'}</button>`;
   document.body.appendChild(vpopEl);
   const r = vpopEl.getBoundingClientRect();
@@ -144,6 +146,12 @@ function openVpop(surahN, ayahN, x, y) {
           },
         });
         closeVpop();
+      } else if (act === 'words') {
+        closeVpop();
+        if (window.PTWords) PTWords.open(surahN, ayahN);
+      } else if (act === 'tafsir') {
+        closeVpop();
+        if (window.PTTafsir) PTTafsir.open(surahN, ayahN);
       } else if (act === 'copy') {
         const sur = QURAN_DATA && QURAN_DATA.surahs[surahN - 1];
         const ay = sur && sur.ayahs[ayahN - 1];
@@ -163,7 +171,8 @@ window.quranOpenReader = function quranOpenReader(surahN, ayahN) {
   if (!sur) return;
   rdSurah = surahN;
   DB3.prefs.lastSurah = surahN;
-  if (ayahN) DB3.prefs.lastAyah = ayahN;
+  DB3.prefs.lastAyah = ayahN || 1;
+  markReadToday();
   save3();
 
   const rd = $('reader');
@@ -188,6 +197,8 @@ window.quranOpenReader = function quranOpenReader(surahN, ayahN) {
         <span>${sur.en} · ${sur.tr}</span>
         <span>${sur.ayahs.length} ${t('quran.verses')}</span>
         <button class="msh-play" id="mshPlay"><span data-icon="play"></span> ${L ? 'استماع' : 'Listen'}</button>
+        <button class="msh-play" id="mshPage">📄 ${L ? 'صفحة المصحف' : 'Mushaf page'}</button>
+        <button class="msh-play" id="mshRecite">🎙 ${L ? 'تسميع' : 'Recite'}</button>
       </div>
     </div>`;
 
@@ -215,6 +226,10 @@ window.quranOpenReader = function quranOpenReader(surahN, ayahN) {
   // Listen button → existing per-surah player
   const play = $('mshPlay');
   if (play) play.onclick = () => { if (window.qrLoadAndPlay) qrLoadAndPlay(surahN - 1); };
+  const pageBtn = $('mshPage');
+  if (pageBtn) pageBtn.onclick = () => { if (window.PTMushaf) PTMushaf.open(surahN, ayahN || 1); };
+  const recite = $('mshRecite');
+  if (recite) recite.onclick = () => { if (window.PTRecitationUI) PTRecitationUI.open(surahN, ayahN || 1); };
 
   // Tap any verse → popover with actions
   rd.querySelectorAll('.ayah-inline').forEach((el) => {
@@ -237,6 +252,8 @@ window.quranOpenReader = function quranOpenReader(surahN, ayahN) {
   // Switch to the Read tab only after the reader has content, so the tab's
   // "auto-open if empty" logic can't recurse back into this function.
   switchQTab('read');
+
+  trackReadingPosition(rd, surahN);
 
   // scroll to target ayah or last position
   const target = ayahN ? rd.querySelector(`#ayah-${surahN}-${ayahN}`) : null;
@@ -341,3 +358,72 @@ function quranSearch() {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); n.click(); }
   }));
 }
+
+
+/* ═══ CONTINUE READING + READING STREAK ═══ */
+function markReadToday() {
+  const key = localDateKey(new Date());
+  const days = Array.isArray(DB3.prefs.readDays) ? DB3.prefs.readDays : [];
+  if (!days.includes(key)) { days.push(key); DB3.prefs.readDays = days.slice(-400); }
+}
+
+// Remember the first verse near the top of the screen while reading.
+let rdObserver = null;
+let rdSaveTimer = null;
+function trackReadingPosition(rd, surahN) {
+  if (rdObserver) { rdObserver.disconnect(); rdObserver = null; }
+  if (typeof IntersectionObserver !== 'function') return;
+  const visible = new Set();
+  rdObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      const a = +e.target.dataset.a;
+      if (e.isIntersecting) visible.add(a); else visible.delete(a);
+    });
+    if (!visible.size || rdSurah !== surahN) return;
+    clearTimeout(rdSaveTimer);
+    rdSaveTimer = setTimeout(() => {
+      if (!visible.size || rdSurah !== surahN) return;
+      DB3.prefs.lastSurah = surahN;
+      DB3.prefs.lastAyah = Math.min(...visible);
+      save3();
+      if (window.renderContinueReading) window.renderContinueReading();
+    }, 800);
+  }, { rootMargin: '0px 0px -60% 0px' });
+  rd.querySelectorAll('.ayah-inline').forEach((el) => rdObserver.observe(el));
+}
+
+function readingStreak() {
+  const days = new Set(Array.isArray(DB3.prefs.readDays) ? DB3.prefs.readDays : []);
+  const d = new Date();
+  if (!days.has(localDateKey(d))) d.setDate(d.getDate() - 1); // today not read yet: streak may still be alive
+  let n = 0;
+  while (days.has(localDateKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+window.renderContinueReading = function renderContinueReading() {
+  const el = $('continueReadM');
+  if (!el || typeof DB3 === 'undefined') return;
+  const s = DB3.prefs.lastSurah;
+  const L = S.lang === 'ar';
+  const streak = readingStreak();
+  const sur = s ? SURAHS[s - 1] : null;
+  if (!sur && !streak) {
+    el.innerHTML = '';
+    return;
+  }
+  const a = DB3.prefs.lastAyah || 1;
+  const streakTxt = streak ? (L ? `${streak} يوم متتالي من القراءة` : `${streak}-day reading streak`) : '';
+  el.innerHTML = `<div class="card" style="display:flex;align-items:center;gap:12px;justify-content:space-between">
+    <div style="min-width:0">
+      <div class="muted" style="font-size:11.5px">${L ? 'تابع القراءة' : 'Continue reading'}</div>
+      <div style="font-weight:600">${sur ? `${L ? sur.ar : sur.en} · ${L ? 'آية' : 'ayah'} ${a}` : (L ? 'ابدأ القراءة' : 'Start reading')}</div>
+      ${streakTxt ? `<div class="muted" style="font-size:11.5px;margin-top:2px">${streakTxt}</div>` : ''}
+    </div>
+    <button class="btn sm primary" id="continueReadBtn" type="button">${L ? 'متابعة' : 'Continue'}</button>
+  </div>`;
+  $('continueReadBtn').onclick = () => {
+    gotoPage('quran');
+    window.quranOpenReader(sur ? s : 1, sur ? a : 1);
+  };
+};
