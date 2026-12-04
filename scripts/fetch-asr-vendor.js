@@ -4,6 +4,7 @@
  * Free, no account: files come from the public npm packages via jsDelivr.
  *   transformers.min.js      – @huggingface/transformers (Apache-2.0)
  *   ort-wasm-simd-threaded.* – onnxruntime-web WASM runtime (MIT)
+ *   ort.wasm.bundle.min.mjs  – standalone onnxruntime-web API for the tajweed model (MIT)
  * Run before `npm run www` / `npm run web` / `npm run apk`; builds without the
  * folder still work, the Recite button then says the runtime is not in the build.
  */
@@ -18,6 +19,7 @@ const FILES = [
   [`https://cdn.jsdelivr.net/npm/@huggingface/transformers@${TRANSFORMERS}/dist/transformers.min.js`, 'transformers.min.js'],
   [`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT}/dist/ort-wasm-simd-threaded.mjs`, 'ort-wasm-simd-threaded.mjs'],
   [`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT}/dist/ort-wasm-simd-threaded.wasm`, 'ort-wasm-simd-threaded.wasm'],
+  [`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT}/dist/ort.wasm.bundle.min.mjs`, 'ort.wasm.bundle.min.mjs'],
 ];
 
 function get(url, dest, redirects = 5) {
