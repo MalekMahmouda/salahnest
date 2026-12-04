@@ -1,0 +1,41 @@
+name: Deploy web app to GitHub Pages
+
+# Builds the static PWA (with the recitation runtime) and publishes it to the
+# gh-pages branch, which GitHub Pages serves. Manual only.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: gh-pages
+          path: site
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Fetch on-device recitation runtime (free, from npm via jsDelivr)
+        run: node scripts/fetch-asr-vendor.js
+      - run: npm run web
+      - name: Publish dist-web to gh-pages
+        run: |
+          set -e
+          find site -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r dist-web/. site/
+          touch site/.nojekyll
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "nothing to deploy" && exit 0
+          git commit -q -m "Deploy web build from ${GITHUB_SHA}"
+          git push origin HEAD:gh-pages
