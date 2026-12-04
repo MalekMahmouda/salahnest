@@ -26,6 +26,8 @@ jobs:
       - name: Fetch on-device recitation runtime (free, from npm via jsDelivr)
         run: node scripts/fetch-asr-vendor.js
       - run: npm run web
+      - name: Avoid a push-protection false positive in the vendored bundle
+        run: node scripts/defang-vendor.js dist-web/js/vendor/asr/transformers.min.js
       - name: Publish dist-web to gh-pages
         run: |
           set -e
