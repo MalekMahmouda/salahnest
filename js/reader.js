@@ -107,6 +107,7 @@ function openVpop(surahN, ayahN, x, y) {
   vpopEl.innerHTML = `
     <button data-act="bm"><span class="ii">${ICONS.bookmark}</span> ${marked ? (L ? 'محفوظة — إزالة' : 'Marked — remove') : (L ? 'حفظ' : 'Bookmark')}</button>
     <button data-act="note"><span class="ii">${ICONS.pencil}</span> ${L ? 'ملاحظة' : 'Note'}</button>
+    <button data-act="words">🔤 ${L ? 'كلمة بكلمة' : 'Word by word'}</button>
     <button data-act="tafsir">📖 ${L ? 'تفسير' : 'Tafsir'}</button>
     <button data-act="copy">⧉ ${L ? 'نسخ' : 'Copy'}</button>`;
   document.body.appendChild(vpopEl);
@@ -145,6 +146,9 @@ function openVpop(surahN, ayahN, x, y) {
           },
         });
         closeVpop();
+      } else if (act === 'words') {
+        closeVpop();
+        if (window.PTWords) PTWords.open(surahN, ayahN);
       } else if (act === 'tafsir') {
         closeVpop();
         if (window.PTTafsir) PTTafsir.open(surahN, ayahN);
