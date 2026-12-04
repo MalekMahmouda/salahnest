@@ -1,0 +1,57 @@
+name: Windows installer build
+
+# Manual only. Builds the unsigned NSIS installer on a GitHub Windows runner
+# and attaches it to the release tagged v<Android versionName> (the same
+# release that holds the APK). Free: public repo, GitHub-hosted runner.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the installer to"
+        type: string
+        default: "v1.9.0"
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Fetch on-device recitation runtime (free, from npm via jsDelivr)
+        run: node scripts/fetch-asr-vendor.js
+      - name: Build installer
+        run: npm run package:installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Checksum
+        shell: bash
+        run: |
+          cd dist
+          ls -la *.exe
+          sha256sum SalahNest-Setup-*.exe | tee SHA256SUMS-windows.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: SalahNest-Windows-installer
+          path: |
+            dist/SalahNest-Setup-*.exe
+            dist/SHA256SUMS-windows.txt
+          if-no-files-found: error
+          retention-days: 14
+      - name: Attach to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "SalahNest $TAG" --notes "Windows installer (unsigned) for SalahNest."
+          fi
+          gh release upload "$TAG" dist/SalahNest-Setup-*.exe dist/SHA256SUMS-windows.txt --repo "$GITHUB_REPOSITORY" --clobber
