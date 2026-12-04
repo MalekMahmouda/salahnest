@@ -189,6 +189,7 @@ window.quranOpenReader = function quranOpenReader(surahN, ayahN) {
         <span>${sur.en} · ${sur.tr}</span>
         <span>${sur.ayahs.length} ${t('quran.verses')}</span>
         <button class="msh-play" id="mshPlay"><span data-icon="play"></span> ${L ? 'استماع' : 'Listen'}</button>
+        <button class="msh-play" id="mshRecite">🎙 ${L ? 'تسميع' : 'Recite'}</button>
       </div>
     </div>`;
 
@@ -216,6 +217,8 @@ window.quranOpenReader = function quranOpenReader(surahN, ayahN) {
   // Listen button → existing per-surah player
   const play = $('mshPlay');
   if (play) play.onclick = () => { if (window.qrLoadAndPlay) qrLoadAndPlay(surahN - 1); };
+  const recite = $('mshRecite');
+  if (recite) recite.onclick = () => { if (window.PTRecitationUI) PTRecitationUI.open(surahN, ayahN || 1); };
 
   // Tap any verse → popover with actions
   rd.querySelectorAll('.ayah-inline').forEach((el) => {
