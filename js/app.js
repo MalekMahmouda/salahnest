@@ -971,6 +971,7 @@ function renderSunSection() {
   const ts = S.todaySchedule && S.todaySchedule.sun;
   const rows = [
     { i: ICONS.sunrise, k: 'sunrise', lbl: t('sunrise'), v: (ts && ts.sunrise) || (S.times && S.times.Sunrise ? fmt(timeStrToDate(S.times.Sunrise)) : '—') },
+    { i: ICONS.duha, k: 'duha', lbl: t('duha'), v: (ts && ts.duha) || '—' },
     { i: ICONS.sunset, k: 'sunset', lbl: t('sunset'), v: (ts && ts.sunset) || (S.times && S.times.Sunset ? fmt(timeStrToDate(S.times.Sunset)) : '—') },
     { i: ICONS.sun, k: 'dhuhr', lbl: t('solarNoon'), v: (ts && ts.dhuhr) || (S.times && S.times.Dhuhr ? fmt(timeStrToDate(S.times.Dhuhr)) : '—') },
     { i: ICONS.midnight, k: 'midnight', lbl: t('midnight'), v: ts && ts.midnight ? ts.midnight : '—' },
@@ -978,6 +979,18 @@ function renderSunSection() {
     { i: ICONS.lastThird, k: 'lastThird', lbl: t('lastThird'), v: ts && ts.lastThird ? ts.lastThird : '—' },
   ];
   el.innerHTML = rows.map((r) => `<div class="sun-cell"><div class="ic">${r.i}</div><div class="lbl">${r.lbl}</div><div class="tm">${r.v}</div></div>`).join('');
+  // Forbidden prayer windows (after Fajr → sunrise, zenith, after Asr → sunset).
+  const sr = (ts && ts.sunrise) || (S.times && S.times.Sunrise ? fmt(timeStrToDate(S.times.Sunrise)) : '');
+  const ss = (ts && ts.sunset) || (S.times && S.times.Sunset ? fmt(timeStrToDate(S.times.Sunset)) : '');
+  const zn = (ts && ts.dhuhr) || (S.times && S.times.Dhuhr ? fmt(timeStrToDate(S.times.Dhuhr)) : '');
+  const np = document.createElement('div');
+  np.className = 'sun-np';
+  if (sr && ss && zn) {
+    np.textContent = `${t('noPrayer')}: ${t('npFajr')} ${sr} · ${t('npZenith')} ${zn} · ${t('npAsr')} ${ss}`;
+  } else {
+    np.style.display = 'none';
+  }
+  el.appendChild(np);
   if (window.PTMotion) { try { PTMotion.updateSunArc(); } catch (e) { /* no times yet */ } }
 }
 
