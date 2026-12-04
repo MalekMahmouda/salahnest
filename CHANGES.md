@@ -1,5 +1,18 @@
 # Changes — SalahNest
 
+## 1.9.0 (Android) / 1.7.0 (desktop) — Recite & check, tafsir, word meanings, Mushaf pages
+
+All free, no accounts, no API keys. Everything below is new in this release.
+
+- **Recite & check (تسميع).** Recite an ayah and the app checks it word by word, on the device. Speech recognition is Tarteel's open Quran Whisper model (`tarteel-ai/whisper-base-ar-quran`, Apache-2.0) running through transformers.js and onnxruntime-web. Audio never leaves the device. The model (about 140 MB) downloads once from Hugging Face, then works offline. Modes: follow, from memory (words hidden), next ayah. A "My mistakes" list keeps weak words for practice. The matcher is lenient on purpose: a word the model only half heard is grey ("not heard clearly"), not a mistake. On 6 reciters x 24 ayat of correct recitation, 1.7% of words were falsely flagged red at normal speed (4.8% in loud noise); long ayat are the weak spot. It does not judge tajweed or madd length.
+- **Tafsir.** Tap an ayah, then Tafsir: Al-Tafsir Al-Muyassar, one 3 MB download, then offline.
+- **Word by word.** Tap an ayah, then Word by word: meanings and transliteration per word (Quran.com data, English), cached per surah for offline use.
+- **Mushaf pages.** A "Mushaf page" button in the reader opens the 604-page Madani layout, 15 lines per page, with tafsir, word meanings and recite on any ayah. Pages are cached after first view.
+- **Iqama reminder on Android.** The iqama notification (N minutes after the adhan) now works on Android too; the notification cap rose from 150 to 215.
+- Android permissions added: `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`. The CSP now allows `wasm-unsafe-eval`, `blob:` scripts and the Hugging Face, Quran.com and AlQuran Cloud hosts for the downloads above.
+- Not tested on a real Android phone or the Windows desktop app (file:// loading of the WASM runtime). The web app in Chrome is the verified path.
+- Android `versionCode` is `23`, `versionName` `1.9.0`; desktop is `1.7.0`.
+
 ## 1.8.0 — Android: home-screen widget, background and offline audio, Continue reading
 
 Four feature PRs landed on Android (versionCode 22):
