@@ -35,6 +35,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
+      - name: Fetch on-device recitation runtime (free, from npm via jsDelivr)
+        run: node scripts/fetch-asr-vendor.js
       - name: Write keystore and signing properties
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -63,6 +65,7 @@ jobs:
           rm "$APK"
           (cd android/app/build/outputs/apk/release && sha256sum "$NAME" | tee "$NAME.sha256")
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$(grep -oP 'versionCode \K[0-9]+' android/app/build.gradle)" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: SalahNest-Android-signed
@@ -79,7 +82,7 @@ jobs:
           cd android/app/build/outputs/apk/release
           gh release create "v${VERSION}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "SalahNest Android ${VERSION}" \
-            --notes "Android ${VERSION} (version code 17), package com.malek.prayertimes. Sideload APK, not on Google Play. Signed with the existing SalahNest release key, built from main by GitHub Actions. Verify the download with the SHA-256 file." \
+            --notes "Android ${VERSION} (version code ${VERSION_CODE}), package com.malek.prayertimes. Sideload APK, not on Google Play. Signed with the existing SalahNest release key, built from main by GitHub Actions. Verify the download with the SHA-256 file." \
             ./*.apk ./*.sha256
       - name: Remove keystore
         if: always()
