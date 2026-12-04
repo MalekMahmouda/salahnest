@@ -96,8 +96,8 @@ test('published Android release has localized metadata and the verified APK link
   const extras = read('js/extras.js');
   const data = read('js/data.js');
   const html = read('prayer-times.html');
-  assert.match(extras, /version: '1\.7\.0'/);
-  assert.match(extras, /apk: 'SalahNest-Android-1\.7\.0-production-signed\.apk'/);
+  assert.match(extras, /version: '1\.8\.0'/);
+  assert.match(extras, /apk: 'SalahNest-Android-1\.8\.0-production-signed\.apk'/);
   assert.match(extras, /mb: '[0-9]+\.[0-9]{2}'/);
   assert.match(extras, /available: true/);
   assert.match(extras, /elBtn\.href = PT_REPO \+ '\/releases\/download\/v' \+ PT_RELEASE\.version \+ '\/' \+ PT_RELEASE\.apk/);
