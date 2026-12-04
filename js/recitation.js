@@ -126,7 +126,7 @@
 .rec-btn:disabled{opacity:.5;cursor:default}
 .rec-ayah{font-family:'KFGQPC Hafs','Amiri',serif;font-size:28px;line-height:2.1;direction:rtl;text-align:center;margin:12px 0}
 .rec-w{padding:0 3px;border-radius:6px}
-.rec-w.ok{color:#1b8a4b}.rec-w.vowel{color:#b8860b;text-decoration:underline dotted}.rec-w.wrong{color:#c0392b;background:rgba(192,57,43,.12)}.rec-w.missed{color:#d97706;background:rgba(217,119,6,.14)}
+.rec-w.ok{color:#1b8a4b}.rec-w.vowel{color:#b8860b;text-decoration:underline dotted}.rec-w.wrong{color:#c0392b;background:rgba(192,57,43,.12)}.rec-w.unsure{color:#8a8a8a;text-decoration:underline dotted}.rec-w.missed{color:#d97706;background:rgba(217,119,6,.14)}
 .rec-w.hide{color:transparent;background:rgba(128,128,128,.25);user-select:none}
 .rec-prev{font-family:'KFGQPC Hafs','Amiri',serif;font-size:20px;direction:rtl;text-align:center;opacity:.65}
 .rec-meter{height:8px;border-radius:4px;background:rgba(128,128,128,.25);overflow:hidden;margin:8px 0}.rec-meter>i{display:block;height:100%;width:0;background:var(--accent,#1a7f5a);transition:width .08s}
@@ -261,16 +261,17 @@
     }
     $('recMsg').textContent = T('بسمعك…', 'Listening to your recitation…');
     let heard = '';
-    try { const asr = await loadAsr(); heard = (await asr(rec.samples, { chunk_length_s: 30 })).text || ''; }
+    try { const asr = await loadAsr(); for (const part of window.PTRecitation.splitAtSilence(rec.samples, 24)) heard += ' ' + ((await asr(part, {})).text || ''); }
     catch (e) { $('recMsg').textContent = T('حصل خطأ في التعرّف على الصوت.', 'Speech recognition failed.'); return; }
     const res = window.PTRecitation.align(exp, heard);
     $('recText').innerHTML = wordSpans(exp, res, false);
     logMistakes(st.s, st.a, res);
     const bad = res.words.filter((w) => w.status === 'wrong' || w.status === 'missed').length;
     const soft = res.words.filter((w) => w.status === 'vowel').length;
+    const unsure = res.words.filter((w) => w.status === 'unsure').length;
     if (!bad && res.extra.length === 0) clearMist(st.s, st.a);
     $('recMsg').innerHTML = (bad ? T(`${bad} كلمة محتاجة مراجعة (أحمر: غلط، برتقالي: ناقصة).`, `${bad} word(s) to review (red: wrong, orange: skipped).`)
-      : T('تلاوة سليمة ✓', 'Clean recitation ✓')) + (soft ? ' ' + T(`(${soft} تنبيه على التشكيل)`, `(${soft} vowel hint(s))`) : '') + (res.extra.length ? ' ' + T('وفيه كلمات زيادة.', 'Extra words were heard.') : '');
+      : T('تلاوة سليمة ✓', 'Clean recitation ✓')) + (soft ? ' ' + T(`(${soft} تنبيه على التشكيل)`, `(${soft} vowel hint(s))`) : '') + (unsure ? ' ' + T(`(${unsure} كلمة مسمعتهاش بوضوح، مش محسوبة غلط)`, `(${unsure} word(s) not heard clearly, not counted as mistakes)`) : '') + (res.extra.length ? ' ' + T('وفيه كلمات زيادة.', 'Extra words were heard.') : '');
     $('recMsg').title = heard;
     $('recStop').textContent = bad ? T('أعد الآية', 'Repeat ayah') : T('الآية اللي بعدها', 'Next ayah');
     $('recStop').onclick = () => { if (!bad) st.a++; nextAyah(st); };
