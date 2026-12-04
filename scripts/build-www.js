@@ -44,7 +44,7 @@ fs.mkdirSync(path.join(WWW, 'fonts'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'fonts'))) {
   if (f.endsWith('.woff2') || f.startsWith('OFL-') || f === 'OFL-README.md') cp(path.join(ROOT, 'fonts', f), path.join(WWW, 'fonts', f));
 }
-for (const f of ['early-locale.js', 'web-alerts.js', 'cache-clear.js', 'app.js', 'motion.js', 'pages.js', 'pages3.js', 'reader.js', 'store3.js', 'data.js', 'search-utils.js', 'platform.js', 'overlay.js', 'widget.js', 'compass.js', 'stats.js', 'extras.js']) {
+for (const f of ['early-locale.js', 'web-alerts.js', 'cache-clear.js', 'app.js', 'motion.js', 'pages.js', 'pages3.js', 'reader.js', 'store3.js', 'data.js', 'search-utils.js', 'platform.js', 'overlay.js', 'widget.js', 'compass.js', 'stats.js', 'extras.js', 'recitation.js']) {
   cp(path.join(ROOT, 'js', f), path.join(WWW, 'js', f));
 }
 for (const f of ['hls.min.js', 'HLS-LICENSE.txt']) {
@@ -52,6 +52,17 @@ for (const f of ['hls.min.js', 'HLS-LICENSE.txt']) {
 }
 // Shared calculation contract — same file the desktop scheduler requires.
 cp(path.join(ROOT, 'shared', 'pt-engine.js'), path.join(WWW, 'js', 'pt-engine.js'));
+cp(path.join(ROOT, 'shared', 'recitation-core.js'), path.join(WWW, 'js', 'recitation-core.js'));
+// On-device recitation AI runtime (transformers.js + onnxruntime-web WASM).
+// Large files are fetched, not committed: see scripts/fetch-asr-vendor.js.
+// Missing -> the Recite feature reports "not part of this build"; nothing else changes.
+{
+  const asrSrc = path.join(ROOT, 'js', 'vendor', 'asr');
+  if (fs.existsSync(asrSrc)) {
+    fs.mkdirSync(path.join(WWW, 'js', 'vendor', 'asr'), { recursive: true });
+    for (const f of fs.readdirSync(asrSrc)) cp(path.join(asrSrc, f), path.join(WWW, 'js', 'vendor', 'asr', f));
+  }
+}
 cp(path.join(ROOT, 'data', 'quran.json'), path.join(WWW, 'data', 'quran.json'));
 // v1.4.0: bundle the adhan recordings so Android/PWA Test Adhan plays the
 // LOCAL file offline (same recordings the desktop app and the Android
@@ -84,6 +95,10 @@ html = html.replace(/<script src="preload\.js"><\/script>\s*/g, '');
 html = html.replace(
   '<script src="shared/pt-engine.js"></script>',
   '<script src="js/pt-engine.js"></script>'
+);
+html = html.replace(
+  '<script src="shared/recitation-core.js"></script>',
+  '<script src="js/recitation-core.js"></script>'
 );
 
 // 3c. inject the mobile scheduler bundle just before </body>
