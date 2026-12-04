@@ -53,7 +53,7 @@ function makeApp(cfgOverrides = {}, startAtMs = null) {
   const logs = []; // boundary trace capture (v1.3.2)
   const s = createScheduler({ log: (m, d) => logs.push({ m, d }) });
   const events = [];
-  for (const ev of ['pre-alert', 'prayer-time', 'adhan', 'times-updated']) {
+  for (const ev of ['pre-alert', 'prayer-time', 'adhan', 'times-updated', 'iqama']) {
     s.bus.on(ev, (p) => events.push({ ev, ...p }));
   }
   // Fake clock anchored BEFORE today's prayers (00:05 local) unless told
@@ -419,6 +419,38 @@ section('12. Umm al-Qura: live scheduler uses 120 min in Ramadan, 90 otherwise')
       `${iso}: shared engine uses the verified ${minutes}-minute Maghrib-to-Isha interval`);
     ok(scheduled === fmt(reference.Isha), `${iso}: live scheduler Isha matches shared-engine result (${scheduled})`);
   }
+}
+
+/* ── 13. Iqama reminder (T+minutes after adhan, 0 = off) ───────────────── */
+section('13. Iqama reminder');
+{
+  // Off by default: no iqama events at all.
+  const off = makeApp();
+  const [fajr] = prayerDates(BASE_CFG, NOON);
+  off.now = fajr.getTime() + 20 * MIN; off.tick();
+  ok(off.count('iqama') === 0, 'iqamaMin unset/0 → no iqama reminder');
+
+  // On: fires once at T+iqamaMin, never before, never twice.
+  const app = makeApp({ iqamaMin: 15 });
+  app.now = fajr.getTime() + 5 * 1000; app.tick();
+  ok(app.count('iqama', 'Fajr') === 0, 'no iqama at adhan time');
+  app.now = fajr.getTime() + 10 * MIN; app.tick();
+  ok(app.count('iqama', 'Fajr') === 0, 'no iqama before T+15');
+  app.now = fajr.getTime() + 15 * MIN + 5 * 1000; app.tick();
+  ok(app.count('iqama', 'Fajr') === 1, 'iqama fires at T+15 (once)');
+  app.tick(); app.tick();
+  ok(app.count('iqama', 'Fajr') === 1, 'repeated ticks never duplicate iqama');
+  ok(app.count('prayer-time', 'Fajr') === 1, 'prayer-time notification unaffected by iqama');
+
+  // Notifications off → iqama stays silent too.
+  const silent = makeApp({ iqamaMin: 15, notif: false });
+  silent.now = fajr.getTime() + 16 * MIN; silent.tick();
+  ok(silent.count('iqama') === 0, 'notif=false silences the iqama reminder');
+
+  // A long gap (sleep past iqama time) does not replay a stale iqama.
+  const late = makeApp({ iqamaMin: 15 });
+  late.now = fajr.getTime() + 3 * 60 * MIN; late.s.notifyResumed();
+  ok(late.count('iqama', 'Fajr') === 0, 'iqama hours past its moment is not replayed');
 }
 
 /* ── Summary ───────────────────────────────────────────────────────────── */
