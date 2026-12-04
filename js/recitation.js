@@ -1,9 +1,9 @@
 'use strict';
 /* ═══ Recitation check (تسميع) — on-device, free, works offline after first download ═══
- * Speech-to-text runs IN THE APP: Whisper-tiny fine-tuned on Quran recitation
- * (tarteel-ai/whisper-tiny-ar-quran, ONNX build) executed by transformers.js /
+ * Speech-to-text runs IN THE APP: Whisper-base fine-tuned on Quran recitation
+ * (tarteel-ai/whisper-base-ar-quran, ONNX build) executed by transformers.js /
  * onnxruntime-web (WASM). No account, no API key, no server, no cost, audio never
- * leaves the device. The ~100 MB model downloads once from Hugging Face's CDN and
+ * leaves the device. The ~140 MB model downloads once from Hugging Face's CDN and
  * is cached by the browser (Cache API) so later sessions work without internet.
  * The word-level comparison lives in shared/recitation-core.js (unit tested).
  *
@@ -13,7 +13,7 @@
  * Machine-made: it can be wrong, and it does not judge tajweed or madd length.
  */
 (function () {
-  const MODEL_ID = 'omartariq612/tarteel-ai-whisper-tiny-ar-quran-onnx';
+  const MODEL_ID = 'eventhorizon0/tarteel-ai-onnx-whisper-base-ar-quran';
   const VENDOR = 'js/vendor/asr/';
   const MIST_KEY = 'ptrec-mistakes';
   const MAX_SEC = 30, SILENCE_SEC = 1.6, MIN_SPEECH_SEC = 0.5, RMS_ON = 0.012;
@@ -194,7 +194,7 @@
   async function startSession(st) {
     st.abort = new AbortController();
     body().innerHTML = `<h3>${T('تجهيز الذكاء الاصطناعي', 'Preparing the on-device AI')}</h3>
-      <div class="rec-msg" id="recMsg">${T('بنحمّل نموذج التلاوة (مرة واحدة فقط، حوالي ١٠٠ ميجا)…', 'Downloading the recitation model (one time, about 100 MB)…')}</div>
+      <div class="rec-msg" id="recMsg">${T('بنحمّل نموذج التلاوة (مرة واحدة فقط، حوالي ١٤٠ ميجا)…', 'Downloading the recitation model (one time, about 140 MB)…')}</div>
       <div class="rec-meter"><i id="recProg"></i></div><button class="rec-btn sec" id="recX2">${T('إلغاء', 'Cancel')}</button>`;
     document.getElementById('recX2').onclick = close;
     const files = {};
