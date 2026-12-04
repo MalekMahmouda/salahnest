@@ -18,7 +18,7 @@
 const PT_RELEASE = {
   version: '1.9.0',
   apk: 'SalahNest-Android-1.9.0-production-signed.apk',
-  mb: '52.30',
+  mb: '56.03',
   available: true,
 };
 const PT_REPO = 'https://github.com/MalekMahmouda/salahnest';
