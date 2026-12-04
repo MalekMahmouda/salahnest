@@ -66,6 +66,7 @@
         sunrise: f(day.sun.sunrise),
         sunset: f(day.sun.sunset),
         dhuhr: f(day.sun.dhuhr),
+        duha: f(day.sun.duha),
         midnight: f(day.sun.midnight),
         firstThird: f(day.sun.firstThird),
         lastThird: f(day.sun.lastThird),
