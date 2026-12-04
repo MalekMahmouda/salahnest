@@ -269,7 +269,7 @@ function pushMobile() {
   try {
     window.ptMobile.setConfig({
       lat: S.lat, lon: S.lon, method: S.cfg.method, madhab: S.cfg.madhab,
-      offsets: S.cfg.offsets, preMin: S.cfg.preMin, notifMin: S.cfg.notifMin,
+      offsets: S.cfg.offsets, preMin: S.cfg.preMin, notifMin: S.cfg.notifMin, iqamaMin: S.cfg.iqamaMin,
       adhanPerPrayer: S.cfg.adhanPerPrayer, notif: S.cfg.notif, lang: S.lang,
       tz: resolveTz(),
       // v1.4.0: the adhan switch + reciter pick the Android notification
@@ -289,6 +289,13 @@ function pushWebAlerts() {
   });
 }
 window.addEventListener('load', () => { pushMobile(); pushWebAlerts(); });
+
+/* Iqama reminder exists on desktop and Android (native scheduler) only; the
+   plain-web alert engine has no iqama, so hide the row there. */
+window.addEventListener('DOMContentLoaded', () => {
+  const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (!IS_DESKTOP && !native) document.querySelectorAll('.only-iqama').forEach((el) => { el.hidden = true; });
+});
 
 /* ═══ ANDROID: mobile UI + hide desktop-only settings once DOM is up ═══ */
 window.addEventListener('DOMContentLoaded', () => {
