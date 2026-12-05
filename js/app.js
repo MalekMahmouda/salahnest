@@ -1010,7 +1010,7 @@ function renderSunSection() {
   const np = document.createElement('div');
   np.className = 'sun-np';
   if (sr && ss && zn) {
-    np.textContent = `${t('noPrayer')}: ${t('npFajr')} ${sr} · ${t('npZenith')} ${zn} · ${t('npAsr')} ${ss}`;
+    np.textContent = `${t('noPrayer')}: ${t('npFajr')} (${sr}) · ${t('npZenith')} (${zn}) · ${t('npAsr')} (${ss})`;
   } else {
     np.style.display = 'none';
   }
