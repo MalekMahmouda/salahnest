@@ -15,6 +15,7 @@ public class AdhanReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (intent == null || !AlarmScheduler.ACTION_ADHAN.equals(intent.getAction())) return;
+        AutoSilent.maybeEngage(context); // no-op unless enabled + policy access granted
         Intent svc = new Intent(context, AdhanService.class);
         svc.setAction(AdhanService.ACTION_PLAY);
         svc.putExtras(intent);
