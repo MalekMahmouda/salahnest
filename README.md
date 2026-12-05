@@ -1,8 +1,8 @@
-# SalahNest · Prayer Times · أوقات الصلاة
+# SalahNest · Offline Islamic Prayer Times, Quran, Dhikr & Qibla App · أوقات الصلاة
 
 <p align="center"><img src="assets/salahnest-mark.png" alt="SalahNest logo" width="120"></p>
 
-A native Windows desktop & Android Islamic companion built with Electron — prayer times, Quran, Dhikr, Qibla, and more, with a fully offline-first core.
+**SalahNest** is an offline-first Islamic companion app for Windows (Electron), Android, and Web/PWA featuring prayer times, Quran, Dhikr, and Qibla tools. It is created and maintained by **Malek Mahmoud Eissa** ([@MalekMahmouda](https://github.com/MalekMahmouda)).
 
 > 🇸🇦 العربية: [README.ar.md](README.ar.md)
 🌐 **Web app:** https://malekmahmouda.github.io/salahnest/ — installable PWA; its cached app shell is available offline after a successful service-worker install. Network-backed features such as city search and Quran audio still need internet.
@@ -10,7 +10,7 @@ A native Windows desktop & Android Islamic companion built with Electron — pra
 **Versions:** desktop `1.7.0`; Android `1.10.0` (version code `24`); web/PWA has no separate product version. See [version sources](docs/VERSIONS.md).
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Web-blue) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Desktop](https://img.shields.io/badge/desktop-1.7.0-green) ![Android](https://img.shields.io/badge/Android-1.10.0-green)
 
-## Why SalahNest?
+## Why SalahNest? A free, private Islamic prayer times app
 
 - **Private by design.** No account, no ads, no analytics. Prayer times are computed on your device.
 - **Works offline.** The prayer engine, Qibla, adhkar and the Quran text with search do not need internet.
@@ -20,7 +20,7 @@ A native Windows desktop & Android Islamic companion built with Electron — pra
 
 Feedback is welcome: [open an issue](https://github.com/MalekMahmouda/salahnest/issues) or star the repo if SalahNest is useful to you.
 
-## Features
+## Features of the SalahNest Islamic app
 
 **Prayer engine (offline, no account, no telemetry)**
 - Prayer times computed locally via the [adhan](https://github.com/batoulapps/adhan-js) library — 8 calculation methods + Madhab (Shafi/Hanafi)
@@ -116,3 +116,12 @@ Desktop and Android keep local prayer calculations, scheduled alerts, bundled ad
 ## License
 
 Released under the ISC license (see `package.json`). Bundled adhan audio: courtesy of AlAdhan; Amiri fonts under the SIL Open Font License 1.1.
+
+## Author / Creator
+
+SalahNest is designed, built and maintained by **Malek Mahmoud Eissa**.
+
+- GitHub: [@MalekMahmouda](https://github.com/MalekMahmouda)
+- Project: [SalahNest](https://github.com/MalekMahmouda/salahnest) · [Web app](https://malekmahmouda.github.io/salahnest/) · [Project homepage](https://malekmahmouda.github.io/salahnest-homepage/)
+
+Copyright (c) 2026 Malek Mahmoud Eissa. Released under the ISC license.
