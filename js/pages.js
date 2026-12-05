@@ -489,6 +489,7 @@ window.renderSettings = function renderSettings() {
   syncSettingsSwitch('tgNotif', S.cfg.notif);
   updateAndroidNotifStatus();
   syncSettingsSwitch('tgBeep', S.cfg.beep);
+  syncSettingsSwitch('tgPulse', S.cfg.pulse !== false);
   syncSettingsSwitch('tgAdhan', S.cfg.adhan);
   syncSettingsSwitch('tgOverlay', S.cfg.desktop.overlay);
   syncSettingsSwitch('tgSww', S.cfg.desktop.startWithWindows);
@@ -612,6 +613,7 @@ function wireSettings() {
     S.cfg.notif = allowed; saveCfg(); renderSettings();
     if (!allowed) showToast(S.lang === 'ar' ? 'الإشعارات غير مسموحة — تحقق من أذونات النظام أو المتصفح' : 'Notifications not allowed — check system or browser permissions');
   };
+  { const tgP = $('tgPulse'); if (tgP) tgP.onclick = () => { S.cfg.pulse = S.cfg.pulse === false; saveCfg(); renderSettings(); }; }
   $('tgBeep').onclick = () => { S.cfg.beep = !S.cfg.beep; saveCfg(); renderSettings(); };
   $('tgAdhan').onclick = async () => {
     if (!S.cfg.adhan) {
