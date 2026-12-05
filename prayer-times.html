@@ -309,7 +309,8 @@
             <button class="icon-btn" id="rdFontPlus" title="Larger text">A+</button>
             <button class="icon-btn" id="rdLine" title="Line spacing">↕</button>
             <button class="icon-btn" id="rdTr" title="Translation"><span data-icon="globe"></span></button>
-            <button class="icon-btn" id="rdDark" title="Night mode">◑</button>
+            <button class="icon-btn" id="rdDark" title="Paper tone: normal / sepia / night">◑</button>
+            <button class="icon-btn" id="rdImm" title="Immersive reading (Esc to exit)" aria-pressed="false">⤢</button>
           </div>
           <div class="mushaf-wrap">
             <div class="mushaf">
@@ -555,6 +556,8 @@
               <select class="select" id="setLang"><option value="en">English</option><option value="ar">العربية</option></select></div>
             <div class="row"><span class="lbl" id="slTheme">Theme</span>
               <select class="select" id="setTheme"></select></div>
+            <div class="row"><span class="lbl" id="slAutoTheme">Auto theme (OLED from Maghrib to Fajr)</span>
+              <button class="toggle" id="tgAutoTheme" type="button" role="switch" aria-checked="false" aria-labelledby="slAutoTheme"></button></div>
             <div class="row"><span class="lbl" id="sl24">24-Hour Format</span>
               <button class="toggle" id="tg24" type="button" role="switch" aria-checked="false" aria-labelledby="sl24"></button></div>
           </div>
