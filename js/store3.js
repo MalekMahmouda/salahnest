@@ -99,6 +99,7 @@ function validatePrefs(p) {
   if (isNum(p.readerFont)) out.readerFont = Math.min(48, Math.max(16, p.readerFont));
   if (isNum(p.readerLine)) out.readerLine = Math.min(2.6, Math.max(1.3, p.readerLine));
   if (p.readerDark === true || p.readerDark === false) out.readerDark = p.readerDark;
+  if (p.readerTone === 'sepia' || p.readerTone === 'night' || p.readerTone === '') out.readerTone = p.readerTone;
   if (p.readerTr === true || p.readerTr === false) out.readerTr = p.readerTr;
   if (isNum(p.lastSurah) && p.lastSurah >= 1 && p.lastSurah <= 114) out.lastSurah = Math.round(p.lastSurah);
   if (isNum(p.lastAyah) && p.lastAyah >= 1 && p.lastAyah <= 286) out.lastAyah = Math.round(p.lastAyah);
