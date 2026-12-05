@@ -2,10 +2,32 @@
   "name": "prayertimes",
   "productName": "SalahNest",
   "version": "1.7.0",
-  "description": "Islamic desktop companion with prayer times, Quran, Dhikr and Qibla.",
+  "description": "SalahNest: an offline-first Islamic companion app for Windows (Electron), Android, and Web/PWA featuring prayer times, Quran, Dhikr, and Qibla tools.",
   "main": "main/main.js",
-  "author": "Malek Mahmoud",
+  "author": "Malek Mahmoud Eissa (https://github.com/MalekMahmouda)",
   "license": "ISC",
+  "homepage": "https://github.com/MalekMahmouda/salahnest#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MalekMahmouda/salahnest.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MalekMahmouda/salahnest/issues"
+  },
+  "keywords": [
+    "SalahNest",
+    "Islamic App",
+    "Malek Mahmoud Eissa",
+    "prayer times",
+    "Quran",
+    "Dhikr",
+    "Qibla",
+    "adhan",
+    "offline-first",
+    "Electron",
+    "Android",
+    "PWA"
+  ],
   "type": "commonjs",
   "scripts": {
     "start": "electron .",
@@ -26,7 +48,7 @@
   "build": {
     "appId": "com.malek.prayertimes",
     "productName": "SalahNest",
-    "copyright": "Copyright © 2026 Malek Mahmoud",
+    "copyright": "Copyright © 2026 Malek Mahmoud Eissa",
     "directories": {
       "output": "dist",
       "buildResources": "assets"
