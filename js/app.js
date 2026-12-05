@@ -31,7 +31,7 @@ const S = {
   cfg: {
     theme: 'islamic', method: '4', madhab: 'shafi',
     notif: false, adhan: false, beep: true, h24: false,
-    notifMin: 10, iqamaMin: 0, adhanType: 'alafasy', adhanVol: 1,
+    notifMin: 10, iqamaMin: 0, autoSilent: false, autoSilentMin: 20, adhanType: 'alafasy', adhanVol: 1,
     reciter: 'ar.alafasy',
     adhanPerPrayer: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true },
     offsets: { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 },
@@ -295,6 +295,8 @@ window.addEventListener('load', () => { pushMobile(); pushWebAlerts(); });
 window.addEventListener('DOMContentLoaded', () => {
   const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   if (!IS_DESKTOP && !native) document.querySelectorAll('.only-iqama').forEach((el) => { el.hidden = true; });
+  // Auto-silent needs the Android DND bridge; hide it on desktop and web.
+  if (!native) document.querySelectorAll('.only-autosilent').forEach((el) => { el.hidden = true; });
 });
 
 /* ═══ ANDROID: mobile UI + hide desktop-only settings once DOM is up ═══ */
@@ -516,6 +518,9 @@ function load() {
     S.cfg.notifMin = Number.isFinite(nm) ? Math.min(120, Math.max(0, Math.round(nm))) : 10;
     const im = Number(S.cfg.iqamaMin);
     S.cfg.iqamaMin = Number.isFinite(im) ? Math.min(60, Math.max(0, Math.round(im))) : 0;
+    const asm = Number(S.cfg.autoSilentMin);
+    S.cfg.autoSilentMin = Number.isFinite(asm) ? Math.min(120, Math.max(5, Math.round(asm))) : 20;
+    S.cfg.autoSilent = S.cfg.autoSilent === true;
     const av = Number(S.cfg.adhanVol);
     S.cfg.adhanVol = Number.isFinite(av) ? Math.min(1, Math.max(0, av)) : 1;
   } catch (e) { /* fresh start */ }
@@ -1027,8 +1032,34 @@ function tick() {
       }
     }
   }
+  updateIqamaTick();
   // Refresh card states (next/past) every 30s; full re-render keeps headers fresh.
   if (++tickN % 30 === 0) { renderDashboard(); renderMHome(); }
+}
+
+/* Live iqama countdown: after a prayer's adhan, count down to adhan+iqamaMin.
+   Off when iqamaMin is 0 (its setting doubles as the toggle). */
+function updateIqamaTick() {
+  const els = [$('heroIqama'), $('mIqama')].filter(Boolean);
+  if (!els.length) return;
+  const im = parseInt(S.cfg.iqamaMin, 10) || 0;
+  let show = null;
+  if (im > 0 && S.times) {
+    const now = instantNow();
+    const I = S.todaySchedule && S.todaySchedule.instants;
+    for (const p of PRAYERS) {
+      const at = (I && Number.isFinite(I[p])) ? new Date(I[p]) : adjTime(p, S.times[p]);
+      if (!at || isNaN(at)) continue;
+      const iqAt = at.getTime() + im * 60000;
+      if (now.getTime() >= at.getTime() && now.getTime() < iqAt) { show = { p, left: iqAt - now.getTime() }; break; }
+    }
+  }
+  for (const el of els) {
+    if (!show) { el.hidden = true; continue; }
+    el.hidden = false;
+    const name = S.lang === 'ar' ? AR_PRAYER[show.p] : show.p;
+    el.textContent = `${name} · ${t('iqamaIn')} ${fmtCountdown(show.left)}`;
+  }
 }
 
 /* ═══ QIBLA MATH (shared contract — shared/pt-engine.js) ═══ */
@@ -1501,6 +1532,9 @@ function applyLang() {
   $('slNotifS').textContent = t('set.notifS');
   $('slMinBefore').textContent = t('set.minutesBefore');
   const slIqama = $('slIqama'); if (slIqama) slIqama.textContent = t('set.iqamaAfter');
+  const slAs = $('slAutoSilent'); if (slAs) slAs.textContent = t('set.autoSilent');
+  const slAsS = $('slAutoSilentS'); if (slAsS) slAsS.textContent = t('set.autoSilentS');
+  const slAsM = $('slAutoSilentMin'); if (slAsM) slAsM.textContent = t('set.autoSilentMin');
   $('slBeep').textContent = t('set.beep');
   $('slAdhan').textContent = t('set.adhanSound');
   $('slReciter').textContent = t('set.reciter');
