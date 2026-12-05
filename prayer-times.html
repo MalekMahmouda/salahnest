@@ -80,6 +80,7 @@
           <div class="mh-time" id="mTime">—</div>
           <div class="mh-cd" id="mCd">--:--:--</div>
           <div class="mh-cd-lbl" id="mCdLbl">Starts in</div>
+          <div class="mh-iqama" id="mIqama" hidden></div>
         </div>
         <h2 class="sec-lbl" data-design-copy="schedule">Today’s prayer times</h2>
         <div class="mstrip" id="mStrip" role="list"></div>
@@ -135,6 +136,7 @@
               <div class="hero-cd-lbl" id="heroCdLbl">Starts in</div>
               <div class="hero-cd" id="heroCd">--:--:--</div>
               <div class="cd-units" aria-hidden="true"><span data-design-copy="hours">HOURS</span><span data-design-copy="minutes">MINUTES</span><span data-design-copy="seconds">SECONDS</span></div>
+              <div class="hero-iqama" id="heroIqama" hidden></div>
             </div>
           </div>
         </div>
@@ -573,6 +575,10 @@
               <div class="stepper"><button id="nbMinus">−</button><div class="val" id="nbVal">10</div><button id="nbPlus">+</button></div></div>
             <div class="row only-iqama"><span class="lbl" id="slIqama">Iqama reminder (min after adhan)</span>
               <div class="stepper"><button id="iqMinus">−</button><div class="val" id="iqVal">0</div><button id="iqPlus">+</button></div></div>
+            <div class="row only-autosilent"><div><span class="lbl" id="slAutoSilent">Auto-silent after adhan</span><div class="sub" id="slAutoSilentS">Silence the phone for a while after each adhan</div></div>
+              <button class="toggle" id="tgAutoSilent" type="button" role="switch" aria-checked="false" aria-labelledby="slAutoSilent"></button></div>
+            <div class="row only-autosilent"><span class="lbl" id="slAutoSilentMin">Silent duration (min)</span>
+              <div class="stepper"><button id="asMinus">−</button><div class="val" id="asVal">20</div><button id="asPlus">+</button></div></div>
             <div class="row"><span class="lbl" id="slBeep">Pre-prayer beep</span>
               <button class="toggle" id="tgBeep" type="button" role="switch" aria-checked="false" aria-labelledby="slBeep"></button></div>
             <div class="row"><span class="lbl" id="slAdhan">Play adhan at prayer time</span>
