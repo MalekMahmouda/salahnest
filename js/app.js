@@ -30,8 +30,8 @@ const S = {
   todaySchedule: null, // { timings, sun } from main-process scheduler (offline)
   cfg: {
     theme: 'islamic', method: '4', madhab: 'shafi',
-    notif: false, adhan: false, beep: true, h24: false,
-    notifMin: 10, iqamaMin: 0, adhanType: 'alafasy', adhanVol: 1,
+    notif: false, adhan: false, beep: true, pulse: true, autoTheme: false, h24: false,
+    notifMin: 10, iqamaMin: 0, autoSilent: false, autoSilentMin: 20, adhanType: 'alafasy', adhanVol: 1,
     reciter: 'ar.alafasy',
     adhanPerPrayer: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true },
     offsets: { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 },
@@ -295,6 +295,8 @@ window.addEventListener('load', () => { pushMobile(); pushWebAlerts(); });
 window.addEventListener('DOMContentLoaded', () => {
   const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   if (!IS_DESKTOP && !native) document.querySelectorAll('.only-iqama').forEach((el) => { el.hidden = true; });
+  // Auto-silent needs the Android DND bridge; hide it on desktop and web.
+  if (!native) document.querySelectorAll('.only-autosilent').forEach((el) => { el.hidden = true; });
 });
 
 /* ═══ ANDROID: mobile UI + hide desktop-only settings once DOM is up ═══ */
@@ -516,6 +518,9 @@ function load() {
     S.cfg.notifMin = Number.isFinite(nm) ? Math.min(120, Math.max(0, Math.round(nm))) : 10;
     const im = Number(S.cfg.iqamaMin);
     S.cfg.iqamaMin = Number.isFinite(im) ? Math.min(60, Math.max(0, Math.round(im))) : 0;
+    const asm = Number(S.cfg.autoSilentMin);
+    S.cfg.autoSilentMin = Number.isFinite(asm) ? Math.min(120, Math.max(5, Math.round(asm))) : 20;
+    S.cfg.autoSilent = S.cfg.autoSilent === true;
     const av = Number(S.cfg.adhanVol);
     S.cfg.adhanVol = Number.isFinite(av) ? Math.min(1, Math.max(0, av)) : 1;
   } catch (e) { /* fresh start */ }
@@ -581,6 +586,25 @@ function applyTheme(id) {
     const dark = th ? (th.dark !== false) : false;
     window.ptStatusBar(dark);
   }
+}
+/* Time-based theme (opt-in): OLED between Maghrib and Fajr, otherwise the
+   user's chosen theme (or Islamic when that one is dark). Never overwrites
+   the saved theme choice, so switching it off restores it exactly. */
+function autoThemeTick() {
+  if (!S.cfg.autoTheme) {
+    if (S._autoTheme) { S._autoTheme = null; applyTheme(S.cfg.theme); }
+    return;
+  }
+  const I = S.todaySchedule && S.todaySchedule.instants;
+  if (!I || !Number.isFinite(I.Maghrib) || !Number.isFinite(I.Fajr)) return;
+  const now = Date.now();
+  const night = now >= I.Maghrib || now < I.Fajr;
+  const base = S.cfg.theme;
+  const target = night ? 'oled' : (themeIsDark(base) ? 'islamic' : base);
+  if (S._autoTheme === target) return;
+  S._autoTheme = target;
+  applyTheme(target);
+  S.cfg.theme = base;
 }
 function buildSwatches() {
   const wrap = $('sbSwatches'); if (!wrap) return;
@@ -1027,8 +1051,38 @@ function tick() {
       }
     }
   }
+  // Gentle pulse on the countdown in the last 15 minutes (Settings toggle).
+  { const soon = S.cfg.pulse !== false && (info.next.at - instantNow()) < 15 * 60000;
+    for (const el of [$('heroCd'), mCd]) if (el) el.classList.toggle('cd-soon', soon); }
+  updateIqamaTick();
+  if (tickN % 30 === 0) autoThemeTick();
   // Refresh card states (next/past) every 30s; full re-render keeps headers fresh.
   if (++tickN % 30 === 0) { renderDashboard(); renderMHome(); }
+}
+
+/* Live iqama countdown: after a prayer's adhan, count down to adhan+iqamaMin.
+   Off when iqamaMin is 0 (its setting doubles as the toggle). */
+function updateIqamaTick() {
+  const els = [$('heroIqama'), $('mIqama')].filter(Boolean);
+  if (!els.length) return;
+  const im = parseInt(S.cfg.iqamaMin, 10) || 0;
+  let show = null;
+  if (im > 0 && S.times) {
+    const now = instantNow();
+    const I = S.todaySchedule && S.todaySchedule.instants;
+    for (const p of PRAYERS) {
+      const at = (I && Number.isFinite(I[p])) ? new Date(I[p]) : adjTime(p, S.times[p]);
+      if (!at || isNaN(at)) continue;
+      const iqAt = at.getTime() + im * 60000;
+      if (now.getTime() >= at.getTime() && now.getTime() < iqAt) { show = { p, left: iqAt - now.getTime() }; break; }
+    }
+  }
+  for (const el of els) {
+    if (!show) { el.hidden = true; continue; }
+    el.hidden = false;
+    const name = S.lang === 'ar' ? AR_PRAYER[show.p] : show.p;
+    el.textContent = `${name} · ${t('iqamaIn')} ${fmtCountdown(show.left)}`;
+  }
 }
 
 /* ═══ QIBLA MATH (shared contract — shared/pt-engine.js) ═══ */
@@ -1501,7 +1555,12 @@ function applyLang() {
   $('slNotifS').textContent = t('set.notifS');
   $('slMinBefore').textContent = t('set.minutesBefore');
   const slIqama = $('slIqama'); if (slIqama) slIqama.textContent = t('set.iqamaAfter');
+  const slAs = $('slAutoSilent'); if (slAs) slAs.textContent = t('set.autoSilent');
+  const slAsS = $('slAutoSilentS'); if (slAsS) slAsS.textContent = t('set.autoSilentS');
+  const slAsM = $('slAutoSilentMin'); if (slAsM) slAsM.textContent = t('set.autoSilentMin');
   $('slBeep').textContent = t('set.beep');
+  const slAt = $('slAutoTheme'); if (slAt) slAt.textContent = t('set.autoTheme');
+  const slPu = $('slPulse'); if (slPu) slPu.textContent = t('set.pulse');
   $('slAdhan').textContent = t('set.adhanSound');
   $('slReciter').textContent = t('set.reciter');
   $('slAdhanStyle').textContent = t('set.adhanStyle');

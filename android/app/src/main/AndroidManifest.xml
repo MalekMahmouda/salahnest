@@ -43,6 +43,19 @@
             android:name=".AdhanReceiver"
             android:exported="false" />
 
+        <!-- Lifts an auto-silent window on its alarm, and after a reboot or
+             app update so the phone never stays silenced. -->
+        <receiver
+            android:name=".AutoSilentRestoreReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.malek.prayertimes.AUTOSILENT_RESTORE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Home-screen widget: next prayer name and time, fed by the
              PrayerWidget plugin and flipped by its own exact alarm. -->
         <receiver

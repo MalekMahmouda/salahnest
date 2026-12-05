@@ -74,7 +74,8 @@ function rdPrefs() {
   return {
     font: p.readerFont || 26,
     line: p.readerLine || 2.05,
-    dark: p.readerDark === true,
+    tone: p.readerTone !== undefined ? p.readerTone : (p.readerDark === true ? 'night' : ''),
+    dark: p.readerTone !== undefined ? p.readerTone === 'night' : p.readerDark === true,
     tr: p.readerTr !== false, // default on
   };
 }
@@ -185,7 +186,7 @@ window.quranOpenReader = function quranOpenReader(surahN, ayahN) {
 
   // Mushaf page container + night mode + font vars
   const mushaf = rd.closest('.mushaf') || rd.parentElement;
-  if (mushaf) mushaf.classList.toggle('mnight', prefs.dark);
+  if (mushaf) { mushaf.classList.toggle('mnight', prefs.tone === 'night'); mushaf.classList.toggle('msepia', prefs.tone === 'sepia'); }
   rd.className = 'mushaf-page-inner';
   rd.style.setProperty('--rd-font', prefs.font + 'px');
   rd.style.setProperty('--rd-line', String(prefs.line));
@@ -309,8 +310,18 @@ window.wireQuranTabs = function wireQuranTabs() {
   $('rdFontPlus').onclick = () => { DB3.prefs.readerFont = Math.min(48, rdPrefs().font + 2); save3(); window.quranOpenReader(rdSurah, DB3.prefs.lastAyah); };
   $('rdFontMinus').onclick = () => { DB3.prefs.readerFont = Math.max(16, rdPrefs().font - 2); save3(); window.quranOpenReader(rdSurah, DB3.prefs.lastAyah); };
   $('rdLine').onclick = () => { const cur = rdPrefs().line; DB3.prefs.readerLine = cur >= 2.4 ? 1.4 : Math.round((cur + 0.2) * 10) / 10; save3(); window.quranOpenReader(rdSurah, DB3.prefs.lastAyah); };
-  $('rdDark').onclick = () => { DB3.prefs.readerDark = !rdPrefs().dark; save3(); window.quranOpenReader(rdSurah, DB3.prefs.lastAyah); };
+  $('rdDark').onclick = () => { const o = ['', 'sepia', 'night']; const c = rdPrefs().tone; DB3.prefs.readerTone = o[(o.indexOf(c) + 1) % 3]; DB3.prefs.readerDark = DB3.prefs.readerTone === 'night'; save3(); window.quranOpenReader(rdSurah, DB3.prefs.lastAyah); };
   const trBtn = $('rdTr');
+  const imBtn = $('rdImm');
+  const setImm = (on) => { document.body.classList.toggle('rd-immersive', on); if (imBtn) imBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+  if (imBtn) imBtn.onclick = () => setImm(!document.body.classList.contains('rd-immersive'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setImm(false); });
+  // Pinch-to-zoom the reader text (two fingers); saved on release.
+  { const rdEl = $('reader'); let d0 = 0, f0 = 0, cur = 0;
+    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    rdEl.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { d0 = dist(e.touches); f0 = rdPrefs().font; cur = f0; } }, { passive: true });
+    rdEl.addEventListener('touchmove', (e) => { if (e.touches.length === 2 && d0) { cur = Math.round(Math.min(48, Math.max(16, f0 * dist(e.touches) / d0))); rdEl.style.setProperty('--rd-font', cur + 'px'); } }, { passive: true });
+    rdEl.addEventListener('touchend', () => { if (d0 && cur && cur !== f0) { DB3.prefs.readerFont = cur; save3(); } d0 = 0; }, { passive: true }); }
   if (trBtn) trBtn.onclick = () => { DB3.prefs.readerTr = !rdPrefs().tr; save3(); window.quranOpenReader(rdSurah, DB3.prefs.lastAyah); };
   $('qsInput').oninput = () => {
     clearTimeout(qsTimer);

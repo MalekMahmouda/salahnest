@@ -16,6 +16,8 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(OfflineAudioPlugin.class);
     // Home-screen next-prayer widget.
     registerPlugin(PrayerWidgetPlugin.class);
+    // Auto-silent after adhan (DND window); JS configures, native persists.
+    registerPlugin(AutoSilentPlugin.class);
     super.onCreate(savedInstanceState);
   }
 

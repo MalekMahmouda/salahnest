@@ -489,6 +489,8 @@ window.renderSettings = function renderSettings() {
   syncSettingsSwitch('tgNotif', S.cfg.notif);
   updateAndroidNotifStatus();
   syncSettingsSwitch('tgBeep', S.cfg.beep);
+  syncSettingsSwitch('tgPulse', S.cfg.pulse !== false);
+  syncSettingsSwitch('tgAutoTheme', !!S.cfg.autoTheme);
   syncSettingsSwitch('tgAdhan', S.cfg.adhan);
   syncSettingsSwitch('tgOverlay', S.cfg.desktop.overlay);
   syncSettingsSwitch('tgSww', S.cfg.desktop.startWithWindows);
@@ -498,6 +500,8 @@ window.renderSettings = function renderSettings() {
   { const tgT = $('tgTajw'); if (tgT) syncSettingsSwitch('tgTajw', S.cfg.tajw); }
   $('nbVal').textContent = S.cfg.notifMin;
   const iqVal = $('iqVal'); if (iqVal) iqVal.textContent = S.cfg.iqamaMin;
+  syncSettingsSwitch('tgAutoSilent', S.cfg.autoSilent);
+  const asVal = $('asVal'); if (asVal) asVal.textContent = S.cfg.autoSilentMin;
 
   // Offsets
   $('offsetRows').innerHTML = PRAYERS.map((p) => `
@@ -610,6 +614,8 @@ function wireSettings() {
     S.cfg.notif = allowed; saveCfg(); renderSettings();
     if (!allowed) showToast(S.lang === 'ar' ? 'الإشعارات غير مسموحة — تحقق من أذونات النظام أو المتصفح' : 'Notifications not allowed — check system or browser permissions');
   };
+  { const tgA = $('tgAutoTheme'); if (tgA) tgA.onclick = () => { S.cfg.autoTheme = !S.cfg.autoTheme; S._autoTheme = null; saveCfg(); autoThemeTick(); renderSettings(); }; }
+  { const tgP = $('tgPulse'); if (tgP) tgP.onclick = () => { S.cfg.pulse = S.cfg.pulse === false; saveCfg(); renderSettings(); }; }
   $('tgBeep').onclick = () => { S.cfg.beep = !S.cfg.beep; saveCfg(); renderSettings(); };
   $('tgAdhan').onclick = async () => {
     if (!S.cfg.adhan) {
@@ -632,6 +638,32 @@ function wireSettings() {
   const iqMinus = $('iqMinus'), iqPlus = $('iqPlus');
   if (iqMinus) iqMinus.onclick = () => { S.cfg.iqamaMin = Math.max(0, (parseInt(S.cfg.iqamaMin, 10) || 0) - 5); saveCfg(); renderSettings(); };
   if (iqPlus) iqPlus.onclick = () => { S.cfg.iqamaMin = Math.min(60, (parseInt(S.cfg.iqamaMin, 10) || 0) + 5); saveCfg(); renderSettings(); };
+  // Auto-silent after adhan (Android DND). The toggle persists the intent;
+  // without Notification Policy Access the native side simply no-ops.
+  const autoSilentPush = async () => {
+    try {
+      const pl = window.Capacitor && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.AutoSilent;
+      if (pl && typeof pl.configure === 'function') await pl.configure({ enabled: !!S.cfg.autoSilent, durationMin: parseInt(S.cfg.autoSilentMin, 10) || 20 });
+    } catch (e) { /* older build without the plugin */ }
+  };
+  const tgAs = $('tgAutoSilent');
+  if (tgAs) tgAs.onclick = async () => {
+    S.cfg.autoSilent = !S.cfg.autoSilent;
+    saveCfg(); renderSettings(); autoSilentPush();
+    if (S.cfg.autoSilent) {
+      try {
+        const pl = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AutoSilent;
+        const st = pl && pl.isAccessGranted ? await pl.isAccessGranted() : null;
+        if (st && !st.granted) {
+          showToast(S.lang === 'ar' ? 'فعّل إذن عدم الإزعاج لصلاح نست من إعدادات النظام' : 'Allow Do-Not-Disturb access for SalahNest in system settings');
+          if (pl.requestAccess) pl.requestAccess();
+        }
+      } catch (e) { /* plugin missing */ }
+    }
+  };
+  const asMinus = $('asMinus'), asPlus = $('asPlus');
+  if (asMinus) asMinus.onclick = () => { S.cfg.autoSilentMin = Math.max(5, (parseInt(S.cfg.autoSilentMin, 10) || 20) - 5); saveCfg(); renderSettings(); autoSilentPush(); };
+  if (asPlus) asPlus.onclick = () => { S.cfg.autoSilentMin = Math.min(120, (parseInt(S.cfg.autoSilentMin, 10) || 20) + 5); saveCfg(); renderSettings(); autoSilentPush(); };
   $('setVol').oninput = (e) => { S.cfg.adhanVol = parseFloat(e.target.value); saveCfg(); };
   $('setAdhanType').onchange = (e) => { S.cfg.adhanType = e.target.value; saveCfg(); };
   $('setReciterSel').onchange = (e) => { S.cfg.reciter = e.target.value; saveCfg(); if (qrIdx >= 0) qrLoadAndPlay(qrIdx); };
