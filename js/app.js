@@ -30,7 +30,7 @@ const S = {
   todaySchedule: null, // { timings, sun } from main-process scheduler (offline)
   cfg: {
     theme: 'islamic', method: '4', madhab: 'shafi',
-    notif: false, adhan: false, beep: true, h24: false,
+    notif: false, adhan: false, beep: true, pulse: true, h24: false,
     notifMin: 10, iqamaMin: 0, autoSilent: false, autoSilentMin: 20, adhanType: 'alafasy', adhanVol: 1,
     reciter: 'ar.alafasy',
     adhanPerPrayer: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true },
@@ -1032,6 +1032,9 @@ function tick() {
       }
     }
   }
+  // Gentle pulse on the countdown in the last 15 minutes (Settings toggle).
+  { const soon = S.cfg.pulse !== false && (info.next.at - instantNow()) < 15 * 60000;
+    for (const el of [$('heroCd'), mCd]) if (el) el.classList.toggle('cd-soon', soon); }
   updateIqamaTick();
   // Refresh card states (next/past) every 30s; full re-render keeps headers fresh.
   if (++tickN % 30 === 0) { renderDashboard(); renderMHome(); }
@@ -1536,6 +1539,7 @@ function applyLang() {
   const slAsS = $('slAutoSilentS'); if (slAsS) slAsS.textContent = t('set.autoSilentS');
   const slAsM = $('slAutoSilentMin'); if (slAsM) slAsM.textContent = t('set.autoSilentMin');
   $('slBeep').textContent = t('set.beep');
+  const slPu = $('slPulse'); if (slPu) slPu.textContent = t('set.pulse');
   $('slAdhan').textContent = t('set.adhanSound');
   $('slReciter').textContent = t('set.reciter');
   $('slAdhanStyle').textContent = t('set.adhanStyle');
