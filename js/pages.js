@@ -495,6 +495,7 @@ window.renderSettings = function renderSettings() {
   syncSettingsSwitch('tgCtt', S.cfg.desktop.closeToTray);
   syncSettingsSwitch('tgWidget', S.cfg.widget);
   syncSettingsSwitch('tgMini', S.cfg.mini);
+  { const tgT = $('tgTajw'); if (tgT) syncSettingsSwitch('tgTajw', S.cfg.tajw); }
   $('nbVal').textContent = S.cfg.notifMin;
   const iqVal = $('iqVal'); if (iqVal) iqVal.textContent = S.cfg.iqamaMin;
 
@@ -645,6 +646,7 @@ function wireSettings() {
   });
   $('tgWidget').onclick = toggleWidgetSetting;
   $('tgMini').onclick = toggleMiniMode;
+  { const tgT = $('tgTajw'); if (tgT) tgT.onclick = () => { S.cfg.tajw = !S.cfg.tajw; saveCfg(); renderSettings(); }; }
   $('imsakMinus').onclick = () => { DB3.prefs.ramadan = DB3.prefs.ramadan || { imsakMode: 'fajrOffset', imsakOffset: 10 }; DB3.prefs.ramadan.imsakOffset = Math.max(0, DB3.prefs.ramadan.imsakOffset - 1); save3(); renderSettings(); };
   $('imsakPlus').onclick = () => { DB3.prefs.ramadan = DB3.prefs.ramadan || { imsakMode: 'fajrOffset', imsakOffset: 10 }; DB3.prefs.ramadan.imsakOffset = Math.min(30, DB3.prefs.ramadan.imsakOffset + 1); save3(); renderSettings(); };
   $('btnTestNotif').onclick = () => {

@@ -44,7 +44,7 @@ fs.mkdirSync(path.join(WWW, 'fonts'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'fonts'))) {
   if (f.endsWith('.woff2') || f.startsWith('OFL-') || f === 'OFL-README.md') cp(path.join(ROOT, 'fonts', f), path.join(WWW, 'fonts', f));
 }
-for (const f of ['early-locale.js', 'web-alerts.js', 'cache-clear.js', 'app.js', 'motion.js', 'pages.js', 'pages3.js', 'reader.js', 'store3.js', 'data.js', 'search-utils.js', 'platform.js', 'overlay.js', 'widget.js', 'compass.js', 'stats.js', 'extras.js', 'recitation.js', 'tafsir.js', 'words.js', 'mushaf.js']) {
+for (const f of ['early-locale.js', 'web-alerts.js', 'cache-clear.js', 'app.js', 'motion.js', 'pages.js', 'pages3.js', 'reader.js', 'store3.js', 'data.js', 'search-utils.js', 'platform.js', 'overlay.js', 'widget.js', 'compass.js', 'stats.js', 'extras.js', 'recitation.js', 'tajweed.js', 'tafsir.js', 'words.js', 'mushaf.js']) {
   cp(path.join(ROOT, 'js', f), path.join(WWW, 'js', f));
 }
 for (const f of ['hls.min.js', 'HLS-LICENSE.txt']) {
@@ -53,6 +53,9 @@ for (const f of ['hls.min.js', 'HLS-LICENSE.txt']) {
 // Shared calculation contract — same file the desktop scheduler requires.
 cp(path.join(ROOT, 'shared', 'pt-engine.js'), path.join(WWW, 'js', 'pt-engine.js'));
 cp(path.join(ROOT, 'shared', 'recitation-core.js'), path.join(WWW, 'js', 'recitation-core.js'));
+// Optional tajweed hints: rule engine + log-mel features (pure JS, shared with the tests).
+cp(path.join(ROOT, 'shared', 'tajweed-core.js'), path.join(WWW, 'js', 'tajweed-core.js'));
+cp(path.join(ROOT, 'shared', 'tajweed-mel.js'), path.join(WWW, 'js', 'tajweed-mel.js'));
 // On-device recitation AI runtime (transformers.js + onnxruntime-web WASM).
 // Large files are fetched, not committed: see scripts/fetch-asr-vendor.js.
 // Missing -> the Recite feature reports "not part of this build"; nothing else changes.
@@ -64,6 +67,14 @@ cp(path.join(ROOT, 'shared', 'recitation-core.js'), path.join(WWW, 'js', 'recita
   }
 }
 cp(path.join(ROOT, 'data', 'quran.json'), path.join(WWW, 'data', 'quran.json'));
+// Expected phonetic script per ayah for the optional tajweed hints (chunked, lazy-loaded).
+{
+  const tajSrc = path.join(ROOT, 'data', 'tajweed');
+  if (fs.existsSync(tajSrc)) {
+    fs.mkdirSync(path.join(WWW, 'data', 'tajweed'), { recursive: true });
+    for (const f of fs.readdirSync(tajSrc)) cp(path.join(tajSrc, f), path.join(WWW, 'data', 'tajweed', f));
+  }
+}
 // v1.4.0: bundle the adhan recordings so Android/PWA Test Adhan plays the
 // LOCAL file offline (same recordings the desktop app and the Android
 // notification channels ship).
@@ -99,6 +110,14 @@ html = html.replace(
 html = html.replace(
   '<script src="shared/recitation-core.js"></script>',
   '<script src="js/recitation-core.js"></script>'
+);
+html = html.replace(
+  '<script src="shared/tajweed-core.js"></script>',
+  '<script src="js/tajweed-core.js"></script>'
+);
+html = html.replace(
+  '<script src="shared/tajweed-mel.js"></script>',
+  '<script src="js/tajweed-mel.js"></script>'
 );
 
 // 3c. inject the mobile scheduler bundle just before </body>

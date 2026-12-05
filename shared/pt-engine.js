@@ -131,6 +131,7 @@
       sunrise: utc(pt.sunrise),
       sunset,
       dhuhr: utc(pt.dhuhr),
+      duha: utc(pt.sunrise) + 15 * 60000, // Ishraq/Duha opens ~15 min after sunrise
       midnight: sunset + night / 2,
       firstThird: sunset + night / 3,
       lastThird: sunset + night * (2 / 3),
