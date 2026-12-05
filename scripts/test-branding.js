@@ -96,8 +96,10 @@ test('published Android release has localized metadata and the verified APK link
   const extras = read('js/extras.js');
   const data = read('js/data.js');
   const html = read('prayer-times.html');
-  assert.match(extras, /version: '1\.9\.0'/);
-  assert.match(extras, /apk: 'SalahNest-Android-1\.9\.0-production-signed\.apk'/);
+  const V = (extras.match(/version: '([^']+)'/) || [])[1];
+  const VR = V.replace(/\./g, '\\.');
+  assert.match(extras, /version: '[0-9]+\.[0-9]+\.[0-9]+'/);
+  assert.match(extras, new RegExp("apk: 'SalahNest-Android-" + VR + "-production-signed\\.apk'"));
   assert.match(extras, /mb: '[0-9]+\.[0-9]{2}'/);
   assert.match(extras, /available: true/);
   assert.match(extras, /elBtn\.href = PT_REPO \+ '\/releases\/download\/v' \+ PT_RELEASE\.version \+ '\/' \+ PT_RELEASE\.apk/);
@@ -106,12 +108,12 @@ test('published Android release has localized metadata and the verified APK link
   assert.match(data, /androidBtn: 'تحميل ملف APK لأندرويد'/);
   assert.match(data, /sizePending: 'APK size unavailable'/);
   assert.match(data, /sizePending: 'حجم ملف APK غير متاح'/);
-  assert.match(html, /id="dlAndroidMeta">Version 1\.9\.0 · [0-9]+\.[0-9]{2} MB · Android 7\.0\+</);
-  assert.match(html, /id="dlAndroidBtn" href="https:\/\/github\.com\/MalekMahmouda\/salahnest\/releases\/download\/v1\.9\.0\/SalahNest-Android-1\.9\.0-production-signed\.apk"/);
+  assert.match(html, new RegExp('id="dlAndroidMeta">Version ' + VR + ' · [0-9]+\\.[0-9]{2} MB · Android 7\\.0\\+<'));
+  assert.match(html, new RegExp('id="dlAndroidBtn" href="https://github\\.com/MalekMahmouda/salahnest/releases/download/v' + VR + '/SalahNest-Android-' + VR + '-production-signed\\.apk"'));
   assert.match(html, /id="dlAndroidBtnT">Download APK for Android</);
   assert.doesNotMatch(html, /id="dlAndroidBtn"[^>]*(?:aria-disabled="true"|tabindex="-1")/);
   assert.match(html, /id="dlWindowsMeta">Version 1\.7\.0/);
-  assert.match(html, /id="dlWindowsBtn" href="https:\/\/github\.com\/MalekMahmouda\/salahnest\/releases\/download\/v1\.9\.0\/SalahNest-Setup-1\.7\.0\.exe"/);
+  assert.match(html, new RegExp('id="dlWindowsBtn" href="https://github\\.com/MalekMahmouda/salahnest/releases/download/v' + VR + '/SalahNest-Setup-1\\.7\\.0\\.exe"'));
   assert.doesNotMatch(html, /build pending|Final APK size pending/i);
   assert.doesNotMatch(data, /Android build pending|لم يكتمل بناء تطبيق أندرويد|Final APK size pending|سيُحدَّد حجم APK بعد اكتمال البناء/);
 });
