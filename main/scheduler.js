@@ -149,6 +149,7 @@ function createScheduler(opts = {}) {
         sunrise: fmtT(day.sun.sunrise),
         sunset: fmtT(day.sun.sunset),
         dhuhr: fmtT(day.sun.dhuhr),
+        duha: fmtT(day.sun.duha),
         midnight: fmtT(day.sun.midnight),
         firstThird: fmtT(day.sun.firstThird),
         lastThird: fmtT(day.sun.lastThird),

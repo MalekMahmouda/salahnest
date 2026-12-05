@@ -49,5 +49,7 @@ jobs:
         run: node scripts/test-location-animation.js
       - name: Quran font tests
         run: node scripts/test-quran-font.js
+      - name: Tajweed hints tests
+        run: node scripts/test-tajweed.js
       - name: npm audit (production deps only)
         run: npm audit --omit=dev
