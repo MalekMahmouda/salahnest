@@ -359,6 +359,9 @@ hr.sep{border:none;border-top:1px solid var(--border);margin:14px 0}
 .sun-cell .tm{font-size:15px;font-weight:750;margin-top:3px;font-variant-numeric:tabular-nums}
 .sun-np{grid-column:1/-1;text-align:center;font-size:11.5px;color:var(--text-muted);font-weight:600;margin-top:2px}
 .hero-iqama{margin-top:10px;font-size:14px;font-weight:650;color:var(--primary);font-variant-numeric:tabular-nums}
+.cd-soon{animation:cdPulse 2.4s ease-in-out infinite}
+@keyframes cdPulse{0%,100%{opacity:1}50%{opacity:.62}}
+@media(prefers-reduced-motion:reduce){.cd-soon{animation:none}}
 .mh-iqama{margin-top:8px;font-size:13px;font-weight:600;color:var(--primary);font-variant-numeric:tabular-nums}
 
 /* ── Glance (bento strip) ── */
@@ -918,3 +921,7 @@ h1,h2,h3,.card-h,.sec-lbl{text-wrap:balance}
   .dlb-item,.rb-st{border-color:var(--text)}
   .dlb-meta,.dlb-foot,.dl-lead,.rb-sub,.rb-status{color:var(--text)}
 }
+
+.mushaf.msepia{--paper:#f1e4c8;--paper2:#e8d8b5;--ink:#3b2a14;--ink-soft:#7a6244;background:radial-gradient(120% 90% at 50% 0%,var(--paper2) 0%,var(--paper) 58%)}
+.mushaf.mnight{--paper:#000;--paper2:#000;background:#000}
+body.rd-immersive .bnav,body.rd-immersive .topbar,body.rd-immersive .sb-nav,body.rd-immersive .mushaf-ctl .quran-tabs,body.rd-immersive .quran-font-status{display:none!important}
