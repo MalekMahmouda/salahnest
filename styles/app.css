@@ -358,6 +358,8 @@ hr.sep{border:none;border-top:1px solid var(--border);margin:14px 0}
 .sun-cell .lbl{font-size:10.5px;color:var(--text-muted);margin-top:6px;font-weight:600}
 .sun-cell .tm{font-size:15px;font-weight:750;margin-top:3px;font-variant-numeric:tabular-nums}
 .sun-np{grid-column:1/-1;text-align:center;font-size:11.5px;color:var(--text-muted);font-weight:600;margin-top:2px}
+.hero-iqama{margin-top:10px;font-size:14px;font-weight:650;color:var(--primary);font-variant-numeric:tabular-nums}
+.mh-iqama{margin-top:8px;font-size:13px;font-weight:600;color:var(--primary);font-variant-numeric:tabular-nums}
 
 /* ── Glance (bento strip) ── */
 .glance{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
