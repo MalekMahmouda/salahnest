@@ -105,6 +105,7 @@
           <div class="mh-time" id="mTime">—</div>
           <div class="mh-cd" id="mCd">--:--:--</div>
           <div class="mh-cd-lbl" id="mCdLbl">Starts in</div>
+          <div class="mh-iqama" id="mIqama" hidden></div>
         </div>
         <h2 class="sec-lbl" data-design-copy="schedule">Today’s prayer times</h2>
         <div class="mstrip" id="mStrip" role="list"></div>
@@ -160,6 +161,7 @@
               <div class="hero-cd-lbl" id="heroCdLbl">Starts in</div>
               <div class="hero-cd" id="heroCd">--:--:--</div>
               <div class="cd-units" aria-hidden="true"><span data-design-copy="hours">HOURS</span><span data-design-copy="minutes">MINUTES</span><span data-design-copy="seconds">SECONDS</span></div>
+              <div class="hero-iqama" id="heroIqama" hidden></div>
             </div>
           </div>
         </div>
@@ -332,7 +334,8 @@
             <button class="icon-btn" id="rdFontPlus" title="Larger text">A+</button>
             <button class="icon-btn" id="rdLine" title="Line spacing">↕</button>
             <button class="icon-btn" id="rdTr" title="Translation"><span data-icon="globe"></span></button>
-            <button class="icon-btn" id="rdDark" title="Night mode">◑</button>
+            <button class="icon-btn" id="rdDark" title="Paper tone: normal / sepia / night">◑</button>
+            <button class="icon-btn" id="rdImm" title="Immersive reading (Esc to exit)" aria-pressed="false">⤢</button>
           </div>
           <div class="mushaf-wrap">
             <div class="mushaf">
@@ -578,6 +581,8 @@
               <select class="select" id="setLang"><option value="en">English</option><option value="ar">العربية</option></select></div>
             <div class="row"><span class="lbl" id="slTheme">Theme</span>
               <select class="select" id="setTheme"></select></div>
+            <div class="row"><span class="lbl" id="slAutoTheme">Auto theme (OLED from Maghrib to Fajr)</span>
+              <button class="toggle" id="tgAutoTheme" type="button" role="switch" aria-checked="false" aria-labelledby="slAutoTheme"></button></div>
             <div class="row"><span class="lbl" id="sl24">24-Hour Format</span>
               <button class="toggle" id="tg24" type="button" role="switch" aria-checked="false" aria-labelledby="sl24"></button></div>
           </div>
@@ -598,10 +603,21 @@
               <div class="stepper"><button id="nbMinus">−</button><div class="val" id="nbVal">10</div><button id="nbPlus">+</button></div></div>
             <div class="row only-iqama"><span class="lbl" id="slIqama">Iqama reminder (min after adhan)</span>
               <div class="stepper"><button id="iqMinus">−</button><div class="val" id="iqVal">0</div><button id="iqPlus">+</button></div></div>
+            <div class="row only-autosilent"><div><span class="lbl" id="slAutoSilent">Auto-silent after adhan</span><div class="sub" id="slAutoSilentS">Silence the phone for a while after each adhan</div></div>
+              <button class="toggle" id="tgAutoSilent" type="button" role="switch" aria-checked="false" aria-labelledby="slAutoSilent"></button></div>
+            <div class="row only-autosilent"><span class="lbl" id="slAutoSilentMin">Silent duration (min)</span>
+              <div class="stepper"><button id="asMinus">−</button><div class="val" id="asVal">20</div><button id="asPlus">+</button></div></div>
+            <div class="row"><span class="lbl" id="slPulse">Pulse countdown in the last 15 min</span>
+              <button class="toggle" id="tgPulse" type="button" role="switch" aria-checked="false" aria-labelledby="slPulse"></button></div>
             <div class="row"><span class="lbl" id="slBeep">Pre-prayer beep</span>
               <button class="toggle" id="tgBeep" type="button" role="switch" aria-checked="false" aria-labelledby="slBeep"></button></div>
             <div class="row"><span class="lbl" id="slAdhan">Play adhan at prayer time</span>
               <button class="toggle" id="tgAdhan" type="button" role="switch" aria-checked="false" aria-labelledby="slAdhan"></button></div>
+          </div>
+
+          <div class="card set-card">             <div class="card-h"><span data-icon="book"></span><span id="shTajw">Recitation</span></div>
+            <div class="row"><div><span class="lbl" id="slTajw">Tajweed hints</span><div class="sub" id="slTajwS">Soft tajweed feedback after each recitation; one-time 23 MB on-device download, offline afterwards</div></div>
+              <button class="toggle" id="tgTajw" type="button" role="switch" aria-checked="false" aria-labelledby="slTajw"></button></div>
           </div>
 
           <div class="card set-card">             <div class="card-h"><span data-icon="mosque"></span><span id="shAdhan">Adhan</span></div>
@@ -874,7 +890,10 @@
 <script src="js/pages3.js"></script>
 <script src="js/reader.js"></script>
 <script src="js/recitation-core.js"></script>
+<script src="js/tajweed-mel.js"></script>
+<script src="js/tajweed-core.js"></script>
 <script src="js/recitation.js"></script>
+<script src="js/tajweed.js"></script>
 <script src="js/tafsir.js"></script>
 <script src="js/words.js"></script>
 <script src="js/mushaf.js"></script>

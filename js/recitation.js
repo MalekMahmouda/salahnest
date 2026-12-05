@@ -131,6 +131,14 @@
 .rec-prev{font-family:'KFGQPC Hafs','Amiri',serif;font-size:20px;direction:rtl;text-align:center;opacity:.65}
 .rec-meter{height:8px;border-radius:4px;background:rgba(128,128,128,.25);overflow:hidden;margin:8px 0}.rec-meter>i{display:block;height:100%;width:0;background:var(--accent,#1a7f5a);transition:width .08s}
 .rec-msg{font-size:14px;min-height:20px;margin:6px 0}
+.rec-taj{margin-top:10px;border-top:1px dashed rgba(128,128,128,.35);padding-top:8px;font-size:13.5px;text-align:start}
+.rec-taj.ok{opacity:.8}
+.rec-taj-h{font-weight:700;margin-bottom:4px}
+.rec-taj-item{margin:3px 0;line-height:1.7}
+.rec-taj-item .rec-taj-w{font-family:'KFGQPC Hafs','Amiri',serif;font-size:16px}
+.rec-taj-item.khafi{opacity:.85}
+.rec-taj-item.jali{color:#b8860b}
+.rec-taj-maddok{margin-top:6px;opacity:.7;font-size:12.5px}
 .rec-note{font-size:12px;opacity:.65;margin-top:10px}
 .rec-mis{font-size:14px;border-top:1px solid rgba(128,128,128,.25);padding:8px 0}`;
     document.head.appendChild(st);
@@ -171,7 +179,9 @@
       <div class="rec-row"><button class="rec-btn" id="recGo">${T('ابدأ التسميع', 'Start')}</button>
         <button class="rec-btn sec" id="recMis">${T('أخطائي', 'My mistakes')} (${loadMist().length})</button>
         <button class="rec-btn sec" id="recX">${T('إغلاق', 'Close')}</button></div>
-      <div class="rec-note">${T('آلي وممكن يغلط، ومبيحكمش على طول المد ولا أحكام التجويد. مش بديل عن شيخ.', 'Automatic and can be wrong. It does not judge madd length or tajweed rules. Not a substitute for a teacher.')}</div>`;
+      <div class="rec-note">${window.PTTajweed && PTTajweed.enabled()
+        ? T('آلي وممكن يغلط. تنبيهات التجويد تقديرية وعلى جنب، ومش بديل عن شيخ.', 'Automatic and can be wrong. Tajweed hints are soft estimates shown alongside, not a substitute for a teacher.')
+        : T('آلي وممكن يغلط، ومبيحكمش على طول المد ولا أحكام التجويد. مش بديل عن شيخ.', 'Automatic and can be wrong. It does not judge madd length or tajweed rules. Not a substitute for a teacher.')}</div>`;
     const $ = (id) => document.getElementById(id);
     $('recS').onchange = () => { st.s = +$('recS').value; st.a = 1; renderSetup(st); };
     $('recGo').onclick = () => { st.s = +$('recS').value; st.a = Math.max(1, Math.min(+$('recA').value || 1, QURAN_DATA.surahs[st.s - 1].ayahs.length)); st.mode = $('recM').value; startSession(st); };
@@ -273,6 +283,22 @@
     $('recMsg').innerHTML = (bad ? T(`${bad} كلمة محتاجة مراجعة (أحمر: غلط، برتقالي: ناقصة).`, `${bad} word(s) to review (red: wrong, orange: skipped).`)
       : T('تلاوة سليمة ✓', 'Clean recitation ✓')) + (soft ? ' ' + T(`(${soft} تنبيه على التشكيل)`, `(${soft} vowel hint(s))`) : '') + (unsure ? ' ' + T(`(${unsure} كلمة مسمعتهاش بوضوح، مش محسوبة غلط)`, `(${unsure} word(s) not heard clearly, not counted as mistakes)`) : '') + (res.extra.length ? ' ' + T('وفيه كلمات زيادة.', 'Extra words were heard.') : '');
     $('recMsg').title = heard;
+    if (window.PTTajweed && PTTajweed.enabled()) {
+      let taj = document.getElementById('recTaj');
+      if (!taj) { taj = document.createElement('div'); taj.id = 'recTaj'; $('recMsg').after(taj); }
+      taj.innerHTML = `<div class="rec-taj"><div class="rec-taj-h">${T('بنحلّل التجويد…', 'Analysing tajweed…')}</div></div>`;
+      PTTajweed.analyze(rec.samples, st.s, st.a, (l, tot) => {
+        if (!document.getElementById('recTaj')) return;
+        taj.innerHTML = `<div class="rec-taj"><div class="rec-taj-h">${T(`بنحمّل نموذج التجويد (مرة واحدة، حوالي ${PTTajweed.MODEL_MB} ميجا)…`, `Downloading the tajweed model (one time, about ${PTTajweed.MODEL_MB} MB)…`)} ${Math.round(l / tot * 100)}%</div></div>`;
+      }).then((words) => {
+        if (document.getElementById('recTaj')) taj.innerHTML = words ? PTTajweed.hintHtml(words) : '';
+      }).catch((e) => {
+        if (!document.getElementById('recTaj')) return;
+        taj.innerHTML = `<div class="rec-taj"><div class="rec-taj-h">${e && e.message === 'vendor-missing'
+          ? T('ملفات التجويد مش موجودة في النسخة دي.', 'The tajweed runtime files are not part of this build.')
+          : T('تعذّر تحليل التجويد دلوقتي (أول تنزيل محتاج إنترنت).', 'Tajweed analysis is unavailable right now (the first download needs internet).')}</div></div>`;
+      });
+    }
     $('recStop').textContent = bad ? T('أعد الآية', 'Repeat ayah') : T('الآية اللي بعدها', 'Next ayah');
     $('recStop').onclick = () => { if (!bad) st.a++; nextAyah(st); };
     $('recSkip').textContent = T('تخطي للتالية', 'Skip to next');
