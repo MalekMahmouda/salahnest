@@ -7,8 +7,8 @@
 > 🇸🇦 العربية: [README.ar.md](README.ar.md)
 🌐 **Web app:** https://malekmahmouda.github.io/salahnest/ — installable PWA; its cached app shell is available offline after a successful service-worker install. Network-backed features such as city search and Quran audio still need internet.
 📥 **Downloads:** the production-signed Android APK and Windows installer are published in [GitHub Releases](https://github.com/MalekMahmouda/salahnest/releases). The Windows installer is not Authenticode-signed.
-**Versions:** desktop `1.7.0`; Android `1.11.2` (version code `27`); web/PWA has no separate product version. See [version sources](docs/VERSIONS.md).
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Web-blue) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Desktop](https://img.shields.io/badge/desktop-1.7.0-green) ![Android](https://img.shields.io/badge/Android-1.11.2-green)
+**Versions:** desktop `1.7.0`; Android `1.11.3` (version code `28`); web/PWA has no separate product version. See [version sources](docs/VERSIONS.md).
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Web-blue) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Desktop](https://img.shields.io/badge/desktop-1.7.0-green) ![Android](https://img.shields.io/badge/Android-1.11.3-green)
 
 ## Why SalahNest? A free, private Islamic prayer times app
 
