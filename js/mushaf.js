@@ -82,6 +82,22 @@
 .mp-root .mp-band{flex:0 0 auto;height:2.2em;margin-top:10px;border:2px solid #7d5f33;border-radius:8px;background:var(--mp-orn),#f1e6c8;box-shadow:inset 0 0 0 2px #fcf9f1}
 .mp-root .mp-act{display:flex;gap:8px;justify-content:center;padding:8px;border-top:1px solid rgba(92,77,31,.3);background:#f4ecd6}
 .mp-root .mp-act button{background:rgba(92,77,31,.12);color:#231d10}
+.mp-root [hidden]{display:none!important}
+.mp-root .mp-book{position:relative}
+.mp-root .mp-two::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-1px);background:linear-gradient(to right,rgba(70,52,22,.38),rgba(255,255,255,.55));z-index:2;pointer-events:none}
+.mp-root .mp-two::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:9%;max-width:96px;transform:translateX(-50%);background:linear-gradient(to right,rgba(90,68,30,0),rgba(90,68,30,.10) 28%,rgba(60,44,18,.26) 49%,rgba(60,44,18,.26) 51%,rgba(90,68,30,.10) 72%,rgba(90,68,30,0));z-index:2;pointer-events:none}
+.mp-root .mp-book:not(.mp-two)::after{content:'';position:absolute;top:0;bottom:0;right:0;width:9%;background:linear-gradient(to left,rgba(60,44,18,.24),rgba(90,68,30,.08) 55%,rgba(90,68,30,0));z-index:2;pointer-events:none}
+.mp-root .mp-book.mp-flipping{overflow:visible!important;perspective:2400px;perspective-origin:50% 50%}
+.mp-root .mp-leaf,.mp-root .mp-under{position:absolute;pointer-events:none;box-sizing:border-box}
+.mp-root .mp-under{z-index:1;overflow:hidden}
+.mp-root .mp-leaf{z-index:4;transform-style:preserve-3d;will-change:transform}
+.mp-root .mp-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fcf9f1}
+.mp-root .mp-face.mp-bk{transform:rotateY(180deg)}
+.mp-root .mp-face>.mp-sheet,.mp-root .mp-under>.mp-sheet{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0}
+.mp-root .mp-shade,.mp-root .mp-cast{position:absolute;inset:0;pointer-events:none;opacity:0}
+.mp-root .mp-cast{z-index:3}
+@media (prefers-reduced-motion:reduce){.mp-root .mp-leaf,.mp-root .mp-cast{display:none}}
+
 .mp-root .mp-msg{text-align:center;padding:30px 12px;width:100%}
 .mp-root .mp-msg button{border:0;border-radius:10px;padding:8px 14px;margin:2px;background:#0b1611;color:#e9dfc8;font:inherit}
 .mp-root{--mp-orn:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><g fill='none' stroke='%23a98a55' stroke-width='.9'><circle cx='14' cy='14' r='3.2'/><path d='M14 3c3 3 3 6 0 8-3-2-3-5 0-8zM14 25c3-3 3-6 0-8-3 2-3 5 0 8zM3 14c3-3 6-3 8 0-2 3-5 3-8 0zM25 14c-3-3-6-3-8 0 2 3 5 3 8 0z'/><path d='M0 0q5 5 0 10M28 0q-5 5 0 10M0 28q5-5 0-10M28 28q-5-5 0-10'/></g><circle cx='14' cy='14' r='1.2' fill='%23a98a55'/></svg>")}
@@ -89,7 +105,7 @@
 body .mushaf.mp-inl,body .mushaf.mp-inl.mnight,body .mushaf.mp-inl.msepia,body.web-mode .mushaf.mp-inl{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
 .mushaf.mp-inl::before,.mushaf.mp-inl::after,.mushaf.mp-inl .mushaf-frame-t,.mushaf.mp-inl .mushaf-frame-b{display:none}
 .mushaf-wrap.mp-wide{max-width:1120px}
-.mushaf-ctl.mp-ctl{position:static!important}
+.mushaf-ctl.mp-ctl{display:none!important}
 body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .mushaf-ctl.mp-ctl #rdLine,body .mushaf-ctl.mp-ctl #rdTr,body .mushaf-ctl.mp-ctl #rdDark{display:none}
 .mp-root.mp-inline{display:block;background:transparent}
 .mp-inline .mp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;direction:rtl;margin:4px 0 12px;font-family:'Amiri',serif}
@@ -107,6 +123,42 @@ body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .m
 .mp-inline .mp-sheet:first-child{background:linear-gradient(to right,rgba(110,88,45,.17),rgba(110,88,45,.04) 9%,transparent 18%),#fcf9f1}
 .mp-inline .mp-sheet+.mp-sheet{background:linear-gradient(to left,rgba(110,88,45,.17),rgba(110,88,45,.04) 9%,transparent 18%),#fcf9f1;border-right:0}
 .mp-inline .mp-sheet:only-child{background:#fcf9f1}
+/* ═══ surahapp-style reading view (own CSS; colors and sizes measured from the reference) ═══ */
+.mp-inline{--sa-ink:#122b1a;--sa-card:#fff;--sa-sh:0 10px 40px rgba(29,51,36,.05)}
+.mp-inline .mp-seg{direction:rtl;display:flex;width:max-content;max-width:100%;margin:6px auto 22px;background:#efebe2;border-radius:28px;height:56px;padding:0;font-family:'Cairo','Tajawal',sans-serif}
+.mp-inline .mp-seg button{border:0;background:transparent;border-radius:28px;padding:0 20px;font:600 16px/56px 'Cairo','Tajawal',sans-serif;color:#888;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.mp-inline .mp-seg button.on{background:#fff;color:rgba(0,0,0,.87);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mp-inline .mp-tools{gap:6px;margin:0 0 8px}
+.mp-inline .mp-ib{border:0;background:transparent;border-radius:50%;width:40px;height:40px;padding:0;justify-content:center;color:#57534b}
+.mp-inline .mp-ib:hover{background:rgba(0,0,0,.06)}
+.mp-inline .mp-ib svg{width:24px;height:24px}
+.mp-inline .mp-ib span{display:none}
+.mp-inline .mp-nav{direction:rtl;display:flex;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto 14px;padding:0 8px;font:500 13px 'Cairo','Tajawal',sans-serif;color:#57534b}
+.mp-inline .mp-nav button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;opacity:.85;display:inline-flex;gap:4px;align-items:center}
+.mp-inline .mp-nav button[disabled]{opacity:.3;cursor:default}
+.mp-inline .mp-nav .mp-mid{display:inline-flex;gap:6px;align-items:center;color:#222}
+.mp-inline .mp-pg{background:transparent;border:0}
+.mp-inline .mp-pg input{font-size:13px;width:44px}
+.mp-inline .mp-info{margin:0 0 6px;font:500 12px 'Cairo','Tajawal',sans-serif;color:#7b7566}
+.mp-inline .mp-book{border-radius:0;border:1px solid #cfc9bc;background:#fffcf8;box-shadow:none}
+.mp-inline .mp-sheet{background-color:#fffcf8}
+.mp-inline .mp-tabs{margin:0 0 4px}
+.mp-inline .mp-tab{font-size:.78em;padding:.42em 0;min-width:46%;max-width:200px;text-align:center;border:1px solid #c8c2b4;border-top:0;background:#f3f0ea;color:#333}
+.mp-inline .mp-tab+.mp-tab{border-right:1px solid #c8c2b4}
+.mp-inline .mp-cards{max-width:650px;margin:0 auto;padding:0 6px 24px;font-family:'Cairo','Tajawal',sans-serif}
+.mp-inline .mp-cbanner{direction:rtl;margin:0 auto 22px;width:min(480px,92%);padding:.55em 0;text-align:center;font:600 26px 'KFGQPC Hafs','Amiri',serif;color:#1c2b1c;background:linear-gradient(#fdf8ea,#f3e8c8);border:3px solid #9a7a45;border-radius:14px;box-shadow:0 0 0 5px #ecdcb4,0 0 0 7px #9a7a45,inset 0 0 0 2px #fcf9f1}
+.mp-inline .mp-card{background:var(--sa-card);border-radius:15px;box-shadow:var(--sa-sh);padding:36px 50px 20px;direction:rtl;color:#31302f}
+.mp-inline .mp-bism{text-align:center;font:400 34px 'KFGQPC Hafs','Amiri',serif;color:#a9873b;margin:0 0 10px}
+.mp-inline .mp-ay{padding:6px 0 16px;border-bottom:1px solid #ece8e0}
+.mp-inline .mp-ay:last-child{border-bottom:0}
+.mp-inline .mp-ay-ar{font:500 28px/2 'KFGQPC Hafs','Amiri',serif;color:var(--sa-ink);margin:0 0 6px}
+.mp-inline .mp-ay-n{display:inline-flex;align-items:center;justify-content:center;min-width:1.4em;height:1.4em;border-radius:50%;border:1.5px solid #8b6b3a;font-size:.52em;margin:0 .35em;color:#5a4220;background:#fdf9ec;vertical-align:middle;box-shadow:inset 0 0 0 1.5px #fdf9ec,inset 0 0 0 2.4px #c9ad78}
+.mp-inline .mp-ay-tx{font:400 16px/2.1 'Cairo','Tajawal',sans-serif;color:#31302f;text-align:justify}
+.mp-inline .mp-ay-tx.en{direction:ltr;font-family:'Segoe UI','Product Sans',sans-serif;line-height:1.75;font-size:15px}
+.mp-inline .mp-cmsg{text-align:center;padding:28px 0;color:#555}
+.mp-inline .mp-cmsg button{border:0;border-radius:12px;padding:9px 16px;background:#0b1611;color:#e9dfc8;font:inherit;margin-top:10px;cursor:pointer}
+@media (max-width:700px){.mp-inline .mp-card{padding:22px 18px 12px}.mp-inline .mp-ay-ar{font-size:24px}.mp-inline .mp-seg button{padding:0 14px}}
+
 .mp-inline .mp-act{border-radius:12px;margin-top:6px;border:1px solid #e0d6bd}
 @media (max-width:700px){
   .mp-inline .mp-sheet{aspect-ratio:10/16;padding:0 10px 6px}
@@ -156,8 +208,88 @@ body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .m
       sh.style.fontSize = fs + 'px';
     });
   }
+
+  /* ═══ Page turn: a leaf that folds over the spine, with a moving shadow ═══ */
+  let flipDone = null, shownPage = 0, snap = null;
+  function finishFlip() { if (flipDone) { const f = flipDone; flipDone = null; f(); } }
+  const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function cloneSheet(sh) {
+    const c = sh.cloneNode(true), cs = getComputedStyle(sh);
+    c.style.backgroundImage = cs.backgroundImage; c.style.backgroundColor = cs.backgroundColor;
+    c.style.fontSize = cs.fontSize; c.style.borderRight = '0';
+    return c;
+  }
+  function box(sh, book) {
+    const a = sh.getBoundingClientRect(), b = book.getBoundingClientRect();
+    return { l: a.left - b.left - book.clientLeft, t: a.top - b.top - book.clientTop, w: a.width, h: a.height };
+  }
+  function place(el, r) { el.style.left = r.l + 'px'; el.style.top = r.t + 'px'; el.style.width = r.w + 'px'; el.style.height = r.h + 'px'; }
+  const GRAD = (side) => `linear-gradient(to ${side},rgba(52,38,14,.62),rgba(52,38,14,.16) 45%,rgba(255,255,255,.22) 80%,rgba(52,38,14,.10))`;
+  function flip(book, oldSheets, forward) {
+    const nw = [...book.querySelectorAll('.mp-sheet')];
+    if (!oldSheets.length || oldSheets.length !== nw.length || !book.animate) return false;
+    const two = nw.length === 2, dur = window.innerWidth < 700 ? 560 : 780;
+    const mk = (cls) => { const d = document.createElement('div'); d.className = cls; return d; };
+    const layer = []; const add = (el) => { book.appendChild(el); layer.push(el); return el; };
+    const faceOf = (node, cls) => { const f = mk('mp-face' + (cls ? ' ' + cls : '')); if (node) f.appendChild(node); return f; };
+    const rr = nw.map((s) => box(s, book));         // [right, left?] geometry (same for old and new)
+    const o = oldSheets;                             // old clones, same order
+    let leafR, front, back, from, to, origin, under, castDep, castDst, depSide;
+    if (two) {
+      // right = nw[0], left = nw[1]
+      if (forward) { leafR = rr[1]; origin = 'right center'; from = 0; to = 180; front = o[1]; back = nw[0]; under = [[o[0], rr[0]]]; castDst = rr[0]; castDep = rr[1]; depSide = 'left'; }
+      else { leafR = rr[0]; origin = 'left center'; from = 0; to = -180; front = o[0]; back = nw[1]; under = [[o[1], rr[1]]]; castDst = rr[1]; castDep = rr[0]; depSide = 'right'; }
+    } else {
+      leafR = rr[0]; origin = 'right center';
+      if (forward) { from = 0; to = 180; front = o[0]; back = null; under = []; }
+      else { from = 180; to = 0; front = nw[0]; back = null; under = [[o[0], rr[0]]]; }
+    }
+    book.classList.add('mp-flipping');
+    under.forEach(([c, r]) => { const u = add(mk('mp-under')); place(u, r); c.style.cssText += ';position:absolute;inset:0;width:100%;height:100%'; u.appendChild(c); });
+    // cast shadows (destination gets darker as the leaf lands, departure fades)
+    if (two) {
+      const mkCast = (r, toward) => { const c = add(mk('mp-cast')); place(c, r); c.style.background = `linear-gradient(to ${toward},rgba(40,28,10,.55),rgba(40,28,10,.18) 38%,rgba(40,28,10,0) 78%)`; return c; };
+      const dstSide = forward ? 'left' : 'right';  // spine side of the receiving half
+      const cd = mkCast(castDst, forward ? 'right' : 'left');
+      cd.style.background = `linear-gradient(to ${forward ? 'right' : 'left'},rgba(40,28,10,.5),rgba(40,28,10,.16) 40%,rgba(40,28,10,0) 80%)`;
+      cd.animate([{ opacity: 0 }, { opacity: 0.2, offset: .4 }, { opacity: 1 }], { duration: dur, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' });
+      const cp = mkCast(castDep, forward ? 'left' : 'right');
+      cp.style.background = `linear-gradient(to ${forward ? 'left' : 'right'},rgba(40,28,10,.5),rgba(40,28,10,.16) 40%,rgba(40,28,10,0) 80%)`;
+      cp.animate([{ opacity: 0.9 }, { opacity: 0.3, offset: .5 }, { opacity: 0 }], { duration: dur, easing: 'ease-out', fill: 'both' });
+    }
+    const leaf = add(mk('mp-leaf')); place(leaf, leafR); leaf.style.transformOrigin = origin;
+    const spineSide = origin.startsWith('right') ? 'left' : 'right'; // gradient direction: darkest at the spine edge
+    const fF = faceOf(front ? cloneSheet(front) : null);
+    const sh1 = mk('mp-shade'); sh1.style.background = GRAD(origin.startsWith('right') ? 'left' : 'right'); fF.appendChild(sh1);
+    leaf.appendChild(fF);
+    let sh2 = null;
+    const bF = faceOf(back ? cloneSheet(back) : null, 'mp-bk');
+    if (!back) bF.style.background = 'linear-gradient(to right,#f1e9d3,#f7f1e0)';
+    sh2 = mk('mp-shade'); sh2.style.background = GRAD(origin.startsWith('right') ? 'right' : 'left'); bF.appendChild(sh2);
+    leaf.appendChild(bF);
+    // the shade ramps as the leaf rises and fades as it lands
+    const ease = 'cubic-bezier(.42,.04,.28,1)';
+    const anims = [];
+    anims.push(leaf.animate([{ transform: `rotateY(${from}deg)` }, { transform: `rotateY(${to}deg)` }], { duration: dur, easing: ease, fill: 'both' }));
+    const up = from < to || (from === 0 && to === 0);
+    const ramp = [{ opacity: 0 }, { opacity: .85, offset: .5 }, { opacity: .85 }], rampBack = [{ opacity: .85 }, { opacity: .85, offset: .5 }, { opacity: 0 }];
+    const rev = (a) => a.slice().reverse().map((k, i, arr) => ({ opacity: k.opacity, offset: 1 - (k.offset == null ? (i === 0 ? 0 : 1) : k.offset) }));
+    // forward direction of travel is 0->180 (or reversed for the phone "previous" turn)
+    const dirFwd = to > from || (two && !forward ? true : false);
+    const frontK = (from === 180) ? [{ opacity: .85 }, { opacity: .85, offset: .5 }, { opacity: 0 }].slice().reverse() : ramp;
+    anims.push(sh1.animate(from === 180 ? [{ opacity: .85 }, { opacity: .85, offset: .5 }, { opacity: 0 }] : ramp, { duration: dur, easing: ease, fill: 'both' }));
+    anims.push(sh2.animate(from === 180 ? ramp.map((k, i) => ({ opacity: [0, .85, .85][i], offset: [0, .5, 1][i] })) : rampBack, { duration: dur, easing: ease, fill: 'both' }));
+    let done = false;
+    const cleanup = () => { if (done) return; done = true; anims.forEach((a) => { try { a.cancel(); } catch (e) { /* gone */ } }); layer.forEach((n) => n.remove()); book.classList.remove('mp-flipping'); };
+    flipDone = cleanup;
+    anims[0].finished.then(() => { if (flipDone === cleanup) flipDone = null; cleanup(); }, () => {});
+    return true;
+  }
+
   async function show(p, download) {
     const body = document.getElementById('mpBody'); if (!body) return;
+    finishFlip();
+    if (!snap && !reduced()) { const b0 = body.querySelector('.mp-book'); if (b0) snap = { page: shownPage, sheets: [...b0.querySelectorAll('.mp-sheet')].map(cloneSheet) }; }
     const inl = !!body.closest('.mp-inline');
     spread = (inl ? body.clientWidth || window.innerWidth : window.innerWidth) >= (inl ? 700 : 820);
     page = Math.max(1, Math.min(604, p)); sel = null;
@@ -173,16 +305,20 @@ body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .m
         document.getElementById('mpDl').onclick = () => show(page, true);
         return;
       }
-      body.innerHTML = `<div class="mp-msg">${T('بيحمّل…', 'Downloading…')}</div>`;
+      if (!snap) body.innerHTML = `<div class="mp-msg">${T('بيحمّل…', 'Downloading…')}</div>`;
       try { datas = await Promise.all(pages.map((q) => getData(q, true))); } catch (e) { body.innerHTML = `<div class="mp-msg">${T('تعذّر التحميل. تأكد من الإنترنت.', 'Download failed. Check your connection.')}<br><br><button id="mpDl">${T('حاول تاني', 'Retry')}</button></div>`; document.getElementById('mpDl').onclick = () => show(page, true); return; }
     }
-    body.innerHTML = '<div class="mp-book">' + pages.map((q, i) => sheetHtml(q, datas[i])).join('') + '</div>';
-    body.scrollTop = 0;
+    const oldSheets = snap ? snap.sheets : [], prevPage = snap ? snap.page : shownPage; snap = null;
+    body.innerHTML = '<div class="mp-book' + (pages.length > 1 ? ' mp-two' : '') + '">' + pages.map((q, i) => sheetHtml(q, datas[i])).join('') + '</div>';
+    if (!oldSheets.length || prevPage === page) body.scrollTop = 0;
     fit(body);
+    shownPage = page;
+    if (oldSheets.length && prevPage !== page) { try { flip(body.querySelector('.mp-book'), oldSheets, page > prevPage); } catch (e) { console.warn('flip', e); } }
     body.querySelectorAll('.mp-w').forEach((el) => el.addEventListener('click', () => pick(el.dataset.k)));
     lastFirst = datas[0].first;
     if (hooks.onPage) hooks.onPage(+datas[0].first.split(':')[0], datas[0].first, page);
     document.getElementById('mpTitle').textContent = T('صفحة ', 'Page ') + (isAr() ? toAr(page) : page) + (pages.length > 1 ? '–' + (isAr() ? toAr(page + 1) : page + 1) : '') + ' / ' + (isAr() ? toAr(604) : 604);
+    refreshNav();
   }
   function pick(k) {
     sel = k;
@@ -199,21 +335,85 @@ body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .m
   let lastFirst = '1:1';
   const START = [1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
   const ICO = {
+    fs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8 11l8-5M8 13l8 5" stroke="currentColor" stroke-width="1.6"/></svg>',
+    mark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+    playc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.4v13.2L19 12z"/></svg>',
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
     book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5C7 4 9.5 4.2 12 6c2.5-1.8 5-2 8-.5V19c-3-1.5-5.5-1.3-8 .5-2.5-1.8-5-2-8-.5z"/><path d="M12 6v13.5"/></svg>'
   };
+
+  /* surah-level bits of the reading view: pill tabs, prev/next surah, tafsir + translation cards */
+  let mode = 'read', cardsToken = 0;
+  const surahAr = (n) => { const x = QURAN_DATA && QURAN_DATA.surahs[n - 1]; return x ? x.ar.replace(/^\s*سُورَةُ\s*|^\s*سورة\s*/, '') : ''; };
+  const surahLabel = (n) => (n < 1 || n > 114 ? '' : (isAr() ? surahAr(n) : QURAN_DATA.surahs[n - 1].en));
+  function refreshNav() {
+    const c = cur(); const mid = document.getElementById('mpMid'); if (!mid) return;
+    mid.textContent = surahLabel(c.s);
+    const ps = document.getElementById('mpPS'), ns = document.getElementById('mpNS');
+    const lab = (b, n) => { b.querySelector('span').textContent = surahLabel(n); b.disabled = n < 1 || n > 114; b.style.visibility = n < 1 || n > 114 ? 'hidden' : ''; };
+    lab(ps, c.s - 1); lab(ns, c.s + 1);
+    ps.firstChild.textContent = isAr() ? '‹ ' : '‹ '; 
+  }
+  async function goSurah(n) {
+    if (n < 1 || n > 114) return;
+    sel = null;
+    if (mode === 'read') await show(START[n - 1] || 1, true);
+    else { lastFirst = n + ':1'; refreshNav(); renderCards(); }
+  }
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.mp-seg button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+    const read = m === 'read';
+    ['mpBody', 'mpAct', 'mpInfoRow'].forEach((id) => { const e = document.getElementById(id); if (e) e.hidden = !read; });
+    const bk = document.querySelector('.mp-nav .mp-pg'); if (bk) bk.style.display = read ? '' : 'none';
+    const cd = document.getElementById('mpCards'); cd.hidden = read;
+    if (!read) renderCards(); else show(page, false);
+  }
+  function stripBism(t) {
+    const norm = (w) => w.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/ٱ/g, 'ا');
+    const ws = String(t).split(/\s+/);
+    if (ws.length > 4 && norm(ws.slice(0, 4).join(' ')) === 'بسم الله الرحمن الرحيم') return ws.slice(4).join(' ');
+    return t;
+  }
+  async function renderCards() {
+    const cd = document.getElementById('mpCards'); if (!cd) return;
+    const tok = ++cardsToken, c = cur(), sur = QURAN_DATA.surahs[c.s - 1];
+    const banner = `<div class="mp-cbanner">سُورَةُ ${esc(surahAr(c.s))}</div>`;
+    const bism = c.s !== 1 && c.s !== 9 ? `<div class="mp-bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>` : '';
+    let texts = null, en = mode === 'tr';
+    if (!en) {
+      cd.innerHTML = banner + `<div class="mp-card"><div class="mp-cmsg">${T('بيحمّل…', 'Loading…')}</div></div>`;
+      try { texts = window.PTTafsir && PTTafsir.load ? (await PTTafsir.load(false)) || (await PTTafsir.load(true)) : null; } catch (e) { texts = null; }
+      if (tok !== cardsToken) return;
+      if (!texts) {
+        cd.innerHTML = banner + `<div class="mp-card"><div class="mp-cmsg">${T('التفسير غير محمّل. التحميل مرة واحدة (حوالي ٣ ميجا) وبعدها يشتغل بدون نت.', 'Tafsir is not downloaded yet. One download (about 3 MB), then it works offline.')}<br><button id="mpTdl">${T('حمّل التفسير', 'Download tafsir')}</button></div></div>`;
+        document.getElementById('mpTdl').onclick = async () => { try { await PTTafsir.load(true); renderCards(); } catch (e) { cd.querySelector('.mp-cmsg').textContent = T('تعذّر التحميل. تأكد من الإنترنت.', 'Download failed. Check your connection.'); } };
+        return;
+      }
+    }
+    const rows = sur.ayahs.map((ay, i) => `<div class="mp-ay" data-a="${i + 1}"><div class="mp-ay-ar">${esc(i === 0 && c.s !== 1 && c.s !== 9 ? stripBism(ay.ar) : ay.ar)}<span class="mp-ay-n">${toAr(i + 1)}</span></div><div class="mp-ay-tx${en ? ' en' : ''}">${esc(en ? ay.en : (texts[c.s - 1][i] || ''))}</div></div>`).join('');
+    cd.innerHTML = banner + `<div class="mp-card">${bism}${rows}</div>`;
+    window.scrollTo && cd.scrollIntoView && cd.scrollIntoView({ block: 'start' });
+  }
   function cur() { const k = sel || lastFirst; const [s, a] = k.split(':').map(Number); return { s, a }; }
   async function mount(host, s, a, opts) {
     hooks = opts || {};
     ensureStyle(); close();
     host.className = 'mp-root mp-inline';
-    host.innerHTML = `<div class="mp-tools">
-      <button class="mp-ib" id="mpPlay" type="button">${ICO.play}<span>${T('استماع', 'Listen')}</span></button>
-      <button class="mp-ib" id="mpRec" type="button">${ICO.mic}<span>${T('تسميع', 'Recite')}</span></button>
-      <button class="mp-ib" id="mpTaf" type="button">${ICO.book}<span>${T('تفسير', 'Tafsir')}</span></button>
-      <span class="mp-pg"><button id="mpPrev" type="button" aria-label="Previous page">›</button><input id="mpNum" type="number" min="1" max="604" inputmode="numeric" aria-label="Page"><button id="mpNext" type="button" aria-label="Next page">‹</button></span>
-    </div><div class="mp-info"><span id="mpTitle"></span></div><div class="mp-body" id="mpBody"></div><div class="mp-act" id="mpAct"></div>`;
+    host.innerHTML = `<div class="mp-seg" role="tablist"><button type="button" data-m="read" class="on">${T('القراءة', 'Read')}</button><button type="button" data-m="tafsir">${T('التفسير', 'Tafsir')}</button><button type="button" data-m="tr">${T('الترجمة', 'Translation')}</button></div>
+    <div class="mp-tools">
+      <button class="mp-ib" id="mpPlay" type="button" title="${T('استماع', 'Listen')}">${ICO.playc}<span>${T('استماع', 'Listen')}</span></button>
+      <button class="mp-ib" id="mpMark" type="button" title="${T('علامة', 'Bookmark')}">${ICO.mark}<span></span></button>
+      <button class="mp-ib" id="mpShare" type="button" title="${T('مشاركة', 'Share')}">${ICO.share}<span></span></button>
+      <button class="mp-ib" id="mpRec" type="button" title="${T('تسميع', 'Recite')}">${ICO.mic}<span>${T('تسميع', 'Recite')}</span></button>
+      <button class="mp-ib" id="mpTaf" type="button" title="${T('تفسير الآية', 'Tafsir')}">${ICO.book}<span>${T('تفسير', 'Tafsir')}</span></button>
+      <button class="mp-ib" id="mpFs" type="button" title="${T('ملء الشاشة', 'Fullscreen')}">${ICO.fs}<span></span></button>
+    </div>
+    <div class="mp-nav"><button type="button" id="mpPS">‹ <span></span></button><span class="mp-mid"><span id="mpMid"></span><span class="mp-pg"><button id="mpPrev" type="button" aria-label="Previous page">›</button><input id="mpNum" type="number" min="1" max="604" inputmode="numeric" aria-label="Page"><button id="mpNext" type="button" aria-label="Next page">‹</button></span></span><button type="button" id="mpNS"><span></span> ›</button></div>
+    <div class="mp-cards" id="mpCards" hidden></div>
+    <div class="mp-info" id="mpInfoRow"><span id="mpTitle"></span></div><div class="mp-body" id="mpBody"></div><div class="mp-act" id="mpAct"></div>`;
     const wrap = host.closest('.mushaf-wrap'); if (wrap) wrap.classList.add('mp-wide');
     const mu = host.closest('.mushaf'); if (mu) mu.classList.add('mp-inl');
     const ctl = document.querySelector('.mushaf-ctl'); if (ctl) ctl.classList.add('mp-ctl');
@@ -223,6 +423,13 @@ body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .m
     document.getElementById('mpPlay').onclick = () => { if (window.qrLoadAndPlay) window.qrLoadAndPlay(cur().s - 1); };
     document.getElementById('mpRec').onclick = () => { const c = cur(); if (window.PTRecitationUI) PTRecitationUI.open(c.s, c.a); };
     document.getElementById('mpTaf').onclick = () => { const c = cur(); if (window.PTTafsir) PTTafsir.open(c.s, c.a); };
+    document.querySelectorAll('.mp-seg button').forEach((b) => { b.onclick = () => setMode(b.dataset.m); });
+    document.getElementById('mpPS').onclick = () => goSurah(cur().s - 1);
+    document.getElementById('mpNS').onclick = () => goSurah(cur().s + 1);
+    document.getElementById('mpFs').onclick = () => { const b = document.getElementById('rdImm'); if (b) b.click(); };
+    document.getElementById('mpMark').onclick = () => { const c = cur(); if (typeof DB3 !== 'undefined' && DB3.bookmarks) { const i = DB3.bookmarks.findIndex((x) => x.surah === c.s && x.ayah === c.a); if (i >= 0) DB3.bookmarks.splice(i, 1); else DB3.bookmarks.push({ surah: c.s, ayah: c.a, ts: Date.now() }); if (window.save3) save3(); if (window.showToast) showToast(T(i >= 0 ? 'اتشالت العلامة' : 'اتحفظت العلامة', i >= 0 ? 'Bookmark removed' : 'Bookmarked')); } };
+    document.getElementById('mpShare').onclick = () => { const c = cur(); const x = QURAN_DATA.surahs[c.s - 1], ay = x.ayahs[c.a - 1]; const txt = `${ay.ar}\n— ${x.ar} ${c.a}`; if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => window.showToast && showToast(T('تم النسخ', 'Copied'))); };
+    mode = 'read';
     wireSwipe(document.getElementById('mpBody'));
     if (!window.__mpResize) { let tm; window.__mpResize = true; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { if (document.querySelector('.mp-inline #mpBody') && document.querySelector('.mp-inline #mpBody').offsetParent) show(page, false); }, 250); }); }
     let p = START[s - 1] || 1;
