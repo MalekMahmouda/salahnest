@@ -15,3 +15,5 @@ console.log('mushaf layout checks passed (5)');
 const L2 = window.PTMushaf.layout({ verses: [{ verse_key: '16:65', juz_number: 14, hizb_number: 28, words: [w('a', 1), w('', 1, 'end')] }] });
 assert.strictEqual(L2.juz, 14); assert.strictEqual(L2.hizb, 28);
 console.log('mushaf header fields passed (2)');
+assert.strictEqual(typeof window.PTMushaf.mount, 'function');
+console.log('mushaf inline mount export passed (1)');
