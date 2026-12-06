@@ -1,5 +1,11 @@
 # Changes — SalahNest
 
+## 1.11.2 (Android) — The main Quran reading screen is the Mushaf book
+
+- The Read tab itself now shows the printed-style Mushaf: a two-page spread on wide screens and a single page on phones, with juz and surah tabs, an ornamented frame for Al-Fatiha and Al-Baqarah, and round ayah markers. The old plain-text view stays as a fallback when a page is not downloaded yet.
+- Listen, Recite (tasmee) and Tafsir buttons sit above the book and work on the page or the tapped ayah.
+- Android `versionCode` is `27`, `versionName` `1.11.2`; desktop stays `1.7.0`
+
 ## 1.11.1 (Android) — Mushaf looks like a two-page book
 
 - Mushaf reader now shows a two-page spread on wide screens (single page on phones): small juz/surah tabs above each page, an ornamented frame with a surah banner and oval for pages 1 and 2, and round ayah-number markers.
