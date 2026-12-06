@@ -20,6 +20,8 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(AutoSilentPlugin.class);
     // Live speech recognizer for the recitation check (تسميع).
     registerPlugin(ReciteASRPlugin.class);
+    // In-app updater: checks GitHub releases, downloads and opens the installer.
+    registerPlugin(AppUpdatePlugin.class);
     super.onCreate(savedInstanceState);
   }
 
