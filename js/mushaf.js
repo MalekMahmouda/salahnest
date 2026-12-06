@@ -61,7 +61,7 @@
 #mushafOv .mp-bar button,.mp-root .mp-act button{border:0;border-radius:10px;padding:8px 12px;background:rgba(233,223,200,.14);color:inherit;font:inherit}
 #mushafOv .mp-bar input{width:64px;text-align:center;border-radius:8px;border:1px solid rgba(233,223,200,.4);padding:6px;background:transparent;color:inherit}
 .mp-root .mp-body{flex:1;overflow-x:hidden;overflow-y:auto;min-width:0;padding:10px 10px 12px;display:flex;justify-content:center;align-items:stretch;background:#f6f2e8}
-.mp-root .mp-book{min-width:0;box-sizing:border-box;display:flex;flex-direction:row-reverse;gap:0;width:100%;max-width:1060px;margin:0 auto;background:#fcf9f1;border:1px solid #d8cfb9;box-shadow:0 2px 14px rgba(80,62,30,.12)}
+.mp-root .mp-book{min-width:0;box-sizing:border-box;display:flex;flex-direction:row-reverse;direction:ltr;gap:0;width:100%;max-width:1060px;margin:0 auto;background:#fcf9f1;border:1px solid #d8cfb9;box-shadow:0 2px 14px rgba(80,62,30,.12)}
 .mp-root .mp-sheet{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 14px 8px;position:relative;background:#fcf9f1;font-size:20px}
 .mp-root .mp-sheet+.mp-sheet{border-right:1px solid #d8cfb9}
 .mp-root .mp-tabs{display:flex;flex-direction:row;direction:rtl;justify-content:flex-start;margin:0 0 10px;font-family:'Amiri','KFGQPC Hafs',serif}
@@ -89,13 +89,14 @@
 body .mushaf.mp-inl,body .mushaf.mp-inl.mnight,body .mushaf.mp-inl.msepia,body.web-mode .mushaf.mp-inl{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
 .mushaf.mp-inl::before,.mushaf.mp-inl::after,.mushaf.mp-inl .mushaf-frame-t,.mushaf.mp-inl .mushaf-frame-b{display:none}
 .mushaf-wrap.mp-wide{max-width:1120px}
+.mushaf-ctl.mp-ctl{position:static!important}
 body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .mushaf-ctl.mp-ctl #rdLine,body .mushaf-ctl.mp-ctl #rdTr,body .mushaf-ctl.mp-ctl #rdDark{display:none}
 .mp-root.mp-inline{display:block;background:transparent}
 .mp-inline .mp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;direction:rtl;margin:4px 0 12px;font-family:'Amiri',serif}
 .mp-inline .mp-ib{display:inline-flex;align-items:center;gap:6px;border:1px solid #d8cfb9;background:#fcf9f1;color:#4a3d22;border-radius:999px;padding:8px 14px;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}
 .mp-inline .mp-ib svg{width:18px;height:18px;flex:none}
 .mp-inline .mp-ib:hover{background:#f3ecd9}
-.mp-inline .mp-pg{display:inline-flex;align-items:center;gap:4px;background:#fcf9f1;border:1px solid #d8cfb9;border-radius:999px;padding:3px 6px;color:#4a3d22}
+.mp-inline .mp-pg{direction:rtl;display:inline-flex;align-items:center;gap:4px;background:#fcf9f1;border:1px solid #d8cfb9;border-radius:999px;padding:3px 6px;color:#4a3d22}
 .mp-inline .mp-pg button{border:0;background:transparent;font-size:20px;line-height:1;padding:4px 10px;color:inherit;cursor:pointer}
 .mp-inline .mp-pg input{width:52px;text-align:center;border:0;background:transparent;color:inherit;font:inherit;-moz-appearance:textfield}
 .mp-inline .mp-pg input::-webkit-outer-spin-button,.mp-inline .mp-pg input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -255,6 +256,19 @@ body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .m
     if (s) { try { p = await pageOf(s, a || 1); } catch (e) { p = 1; } }
     await show(p, true);
     if (s && a) { const el = document.querySelector(`.mp-root .mp-w[data-k="${s}:${a}"]`); if (el) pick(`${s}:${a}`); }
+  }
+  if (!window.__mpKeys && typeof document.addEventListener === 'function') {
+    window.__mpKeys = true;
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+      const b = document.getElementById('mpBody'); if (!b || !b.offsetParent) return;
+      const modalOpen = [...document.querySelectorAll('[role=dialog]')].some((d) => d.id !== 'mushafOv' && !d.closest('[inert],[aria-hidden=true]') && getComputedStyle(d).visibility !== 'hidden' && d.getClientRects().length);
+      if (modalOpen) return;
+      e.preventDefault();
+      show(page + (e.key === 'ArrowLeft' ? 1 : -1) * (spread ? 2 : 1), true);
+    });
   }
   window.PTMushaf = { open, close, layout, mount };
 })();
