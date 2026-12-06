@@ -175,6 +175,34 @@ window.quranOpenReader = function quranOpenReader(surahN, ayahN) {
   DB3.prefs.lastAyah = ayahN || 1;
   markReadToday();
   save3();
+  // Main reading screen = the printed-mushaf book (two pages on wide screens).
+  if (window.PTMushaf && window.PTMushaf.mount) {
+    const setTitles = (n) => {
+      const sx = QURAN_DATA.surahs[n - 1]; if (!sx) return;
+      const La = S.lang === 'ar';
+      $('rdTitle').textContent = La ? `${sx.n}. ${sx.ar}` : `${sx.n}. ${sx.en}`;
+      $('rdMeta').textContent = `${sx.tr} · ${sx.ayahs.length} ${t('quran.verses')} · ${La ? 'مكية/مدنية' : (SURAHS[n - 1].t === 'M' ? 'Meccan' : 'Medinan')}`;
+    };
+    setTitles(surahN);
+    const rdm = $('reader');
+    rdm.style.removeProperty('--rd-font'); rdm.style.removeProperty('--rd-line');
+    let firstPaint = true;
+    window.PTMushaf.mount(rdm, surahN, ayahN, {
+      onPage: (n) => { if (firstPaint) { firstPaint = false; return; } if (n !== rdSurah) { rdSurah = n; DB3.prefs.lastSurah = n; save3(); } setTitles(n); },
+      plain: () => quranOpenPlain(surahN, ayahN),
+    });
+    switchQTab('read');
+    return;
+  }
+  quranOpenPlain(surahN, ayahN);
+};
+
+function quranOpenPlain(surahN, ayahN) {
+  const sur = QURAN_DATA.surahs[surahN - 1];
+  rdSurah = surahN;
+  const wrapM = document.querySelector('.mushaf-wrap'); if (wrapM) wrapM.classList.remove('mp-wide');
+  const mu = document.querySelector('.mushaf'); if (mu) mu.classList.remove('mp-inl');
+  const ct = document.querySelector('.mushaf-ctl'); if (ct) ct.classList.remove('mp-ctl');
 
   const rd = $('reader');
   const prefs = rdPrefs();
@@ -259,7 +287,7 @@ window.quranOpenReader = function quranOpenReader(surahN, ayahN) {
   // scroll to target ayah or last position
   const target = ayahN ? rd.querySelector(`#ayah-${surahN}-${ayahN}`) : null;
   if (target) setTimeout(() => target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
-};
+}
 
 window.renderBookmarks = function renderBookmarks() {
   const el = $('bmList'); if (!el) return;
@@ -332,6 +360,7 @@ window.wireQuranTabs = function wireQuranTabs() {
 function switchQTab(name) {
   document.querySelectorAll('.qtab').forEach((b) => b.classList.toggle('active', b.dataset.qtab === name));
   ['list', 'read', 'search', 'marks'].forEach((x) => { const el = $('qtab-' + x); if (el) el.style.display = x === name ? 'block' : 'none'; });
+  { const pq = $('page-quran'); if (pq) pq.classList.toggle('qt-read', name === 'read'); }
   if (name === 'marks') window.renderBookmarks();
   if (name === 'read' && !$('reader').innerHTML) window.quranOpenReader(rdSurah);
 }
