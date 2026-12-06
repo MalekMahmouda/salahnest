@@ -21,6 +21,7 @@ const { createTray } = require('./tray');
 const JsonStore = require('./json-store');
 const { resolveAdhanAudio, clampVolume } = require('./adhan-files');
 const { clearDesktopCache } = require('./cache-clear');
+const updater = require('./updater');
 
 const PRAYER_AR = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
 
@@ -394,6 +395,19 @@ if (!isPrimary) {
 
   ipcMain.handle('pt:get-info', () => scheduler.getInfo());
   ipcMain.handle('pt:get-version', () => app.getVersion());
+
+  // Updates from GitHub releases (see main/updater.js). Only the main window may ask.
+  let updateFile = null;
+  ipcMain.handle('pt:update-check', async () => {
+    try { return await updater.check(); } catch (e) { return { available: false, error: String(e && e.message || e) }; }
+  });
+  ipcMain.handle('pt:update-install', async (e) => {
+    try {
+      updateFile = await updater.download((p) => { try { e.sender.send('pt:update-progress', p); } catch (x) { /* window closed */ } });
+      await updater.installAndQuit(updateFile, () => { quitting = true; });
+      return { ok: true };
+    } catch (err) { return { ok: false, error: String(err && err.message || err) }; }
+  });
   ipcMain.handle('pt:get-day', (e, dateISO, overrides) => {
     try {
       const ov = overrides || {};
