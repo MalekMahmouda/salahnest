@@ -29,20 +29,20 @@
     }
     const lines = Object.keys(by).map(Number).sort((a, b) => a - b).map((n) => ({ n, items: by[n] }));
     if (!lines.length) throw new Error('empty page');
-    return { lines, first: verses[0].verse_key, count: verses.length };
+    return { lines, first: verses[0].verse_key, count: verses.length, juz: verses[0].juz_number || 0, hizb: verses[0].hizb_number || 0 };
   }
 
   const mem = {};
   async function loadPage(p, download) {
     if (mem[p]) return mem[p];
     let v = null;
-    try { v = await idbGet('mushaf-v1-' + p); } catch (e) { /* private mode */ }
+    try { v = await idbGet('mushaf-v2-' + p); } catch (e) { /* private mode */ }
     if (v) return (mem[p] = v);
     if (!download) return null;
-    const r = await fetch(`https://api.quran.com/api/v4/verses/by_page/${p}?words=true&word_fields=text_uthmani,line_number&per_page=50`);
+    const r = await fetch(`https://api.quran.com/api/v4/verses/by_page/${p}?words=true&word_fields=text_uthmani,line_number&fields=juz_number,hizb_number&per_page=50`);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     v = layout(await r.json());
-    try { await idbPut('mushaf-v1-' + p, v); } catch (e) { /* ok this session */ }
+    try { await idbPut('mushaf-v2-' + p, v); } catch (e) { /* ok this session */ }
     return (mem[p] = v);
   }
   async function pageOf(s, a) {
@@ -56,18 +56,26 @@
   function ensureStyle() {
     if (document.getElementById('mushafCss')) return;
     const st = document.createElement('style'); st.id = 'mushafCss';
-    st.textContent = `#mushafOv{position:fixed;inset:0;z-index:9100;background:var(--bg,#fbf7ec);color:var(--fg,#1d2b24);display:flex;flex-direction:column}
-#mushafOv .mp-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid rgba(128,128,128,.25)}
-#mushafOv .mp-bar button,#mushafOv .mp-act button{border:0;border-radius:10px;padding:8px 12px;background:rgba(128,128,128,.18);color:inherit;font:inherit}
-#mushafOv .mp-bar input{width:64px;text-align:center;border-radius:8px;border:1px solid rgba(128,128,128,.4);padding:6px;background:transparent;color:inherit}
-#mushafOv .mp-body{flex:1;overflow:auto;padding:10px 8px;display:flex;flex-direction:column;justify-content:center}
-#mushafOv .mp-line{direction:rtl;text-align:justify;text-align-last:justify;font-family:'KFGQPC Hafs','Amiri',serif;font-size:1em;line-height:1.9;white-space:nowrap}
+    st.textContent = `#mushafOv{position:fixed;inset:0;z-index:9100;background:#efe6cf;color:#231d10;display:flex;flex-direction:column}
+#mushafOv .mp-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:#0b1611;color:#e9dfc8}
+#mushafOv .mp-bar button,#mushafOv .mp-act button{border:0;border-radius:10px;padding:8px 12px;background:rgba(233,223,200,.14);color:inherit;font:inherit}
+#mushafOv .mp-bar input{width:64px;text-align:center;border-radius:8px;border:1px solid rgba(233,223,200,.4);padding:6px;background:transparent;color:inherit}
+#mushafOv .mp-body{flex:1;overflow:hidden;padding:6px 14px 12px;display:flex;flex-direction:column;background:radial-gradient(ellipse at center,#faf4e2 0%,#f1e7cb 100%)}
+#mushafOv .mp-phead{display:flex;align-items:center;justify-content:space-between;direction:rtl;font-family:'KFGQPC Hafs','Amiri',serif;color:#5c4d1f;font-size:.85em;padding:2px 4px 6px;border-bottom:2px solid #b08d2f;margin-bottom:4px}
+#mushafOv .mp-hside{min-width:30%}
+#mushafOv .mp-hside.l{text-align:left}
+#mushafOv .mp-hside.r{text-align:right}
+#mushafOv .mp-hpage{font-weight:700;color:#8a6d1f}
+#mushafOv .mp-lines{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+#mushafOv .mp-line{direction:rtl;text-align:justify;text-align-last:justify;font-family:'KFGQPC Hafs','Amiri',serif;font-size:1em;line-height:1.65;white-space:nowrap}
 #mushafOv .mp-line.short{text-align-last:center}
-#mushafOv .mp-w{cursor:pointer}#mushafOv .mp-w.sel{background:rgba(27,138,75,.2);border-radius:6px}
-#mushafOv .mp-end{font-size:.7em;opacity:.8}
-#mushafOv .mp-head{direction:rtl;text-align:center;font-size:1.3em;padding:6px;margin:4px 0;border:1px solid rgba(128,128,128,.4);border-radius:10px;font-family:'KFGQPC Hafs','Amiri',serif}
-#mushafOv .mp-act{display:flex;gap:8px;justify-content:center;padding:8px;border-top:1px solid rgba(128,128,128,.25)}
-#mushafOv .mp-msg{text-align:center;padding:30px 12px}`;
+#mushafOv .mp-w{cursor:pointer}#mushafOv .mp-w.sel{background:rgba(176,141,47,.25);border-radius:6px}
+#mushafOv .mp-end{display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;height:1.6em;border-radius:50%;border:1.5px solid #b08d2f;color:#7c6116;font-size:.58em;vertical-align:middle;padding:0 .1em;margin:0 .15em;background:radial-gradient(circle,#fdf6dd 40%,#f0e2b8);font-family:inherit}
+#mushafOv .mp-head{direction:rtl;text-align:center;font-size:1.25em;padding:4px 10px;margin:2px 0;border:2px solid #b08d2f;border-radius:12px;font-family:'KFGQPC Hafs','Amiri',serif;color:#5c4d1f;background:rgba(176,141,47,.08)}
+#mushafOv .mp-act{display:flex;gap:8px;justify-content:center;padding:8px;border-top:1px solid rgba(92,77,31,.3);background:#f4ecd6}
+#mushafOv .mp-act button{background:rgba(92,77,31,.12);color:#231d10}
+#mushafOv .mp-msg{text-align:center;padding:30px 12px}
+#mushafOv .mp-msg button{border:0;border-radius:10px;padding:8px 14px;background:#0b1611;color:#e9dfc8;font:inherit}`;
     document.head.appendChild(st);
   }
   function surahName(k) { const s = QURAN_DATA && QURAN_DATA.surahs[+k.split(':')[0] - 1]; return s ? s.ar : ''; }
@@ -87,15 +95,19 @@
       body.innerHTML = `<div class="mp-msg">${T('بيحمّل…', 'Downloading…')}</div>`;
       try { data = await loadPage(page, true); } catch (e) { body.innerHTML = `<div class="mp-msg">${T('تعذّر التحميل. تأكد من الإنترنت.', 'Download failed. Check your connection.')}<br><br><button id="mpDl">${T('حاول تاني', 'Retry')}</button></div>`; document.getElementById('mpDl').onclick = () => show(page, true); return; }
     }
+    // Page header, like the printed Madani mushaf: surah name on the right,
+    // Arabic page number in the middle, juz/hizb on the left.
+    const firstSurah = +data.first.split(':')[0];
+    let html = `<div class="mp-phead"><span class="mp-hside r">${esc(surahName(data.first))} (${toAr(firstSurah)})</span>
+      <span class="mp-hpage">${toAr(page)}</span>
+      <span class="mp-hside l">${data.juz ? `الجزء ${toAr(data.juz)}${data.hizb ? ' · الحزب ' + toAr(data.hizb) : ''}` : ''}</span></div>`;
     // Surah start: the first line holds no words when a surah header sits above the text.
-    let html = '';
     const startsSurah = /:1$/.test(data.first) && data.lines[0].n > 1;
     if (startsSurah) {
-      const sn = +data.first.split(':')[0];
-      html += `<div class="mp-head">${esc(surahName(data.first))}</div>`;
-      if (sn !== 1 && sn !== 9) html += `<div class="mp-line short">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>`;
+      html += `<div class="mp-head">سُورَةُ ${esc(surahName(data.first))}</div>`;
+      if (firstSurah !== 1 && firstSurah !== 9) html += `<div class="mp-line short">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>`;
     }
-    html += data.lines.map((l) => `<div class="mp-line${l.items.length < 4 ? ' short' : ''}">${l.items.map((w) => w.end ? `<span class="mp-w mp-end" data-k="${w.k}">﴿${toAr(w.t)}﴾</span>` : `<span class="mp-w" data-k="${w.k}">${esc(w.t)}</span>`).join(' ')}</div>`).join('');
+    html += '<div class="mp-lines">' + data.lines.map((l) => `<div class="mp-line${l.items.length < 4 ? ' short' : ''}">${l.items.map((w) => w.end ? `<span class="mp-w mp-end" data-k="${w.k}">${toAr(w.t)}</span>` : `<span class="mp-w" data-k="${w.k}">${esc(w.t)}</span>`).join(' ')}</div>`).join('') + '</div>';
     body.innerHTML = html;
     body.scrollTop = 0;
     // fit the widest line to the screen so no word is cut off
@@ -103,6 +115,8 @@
     let widest = 1; body.querySelectorAll('.mp-line').forEach((l) => { widest = Math.max(widest, l.scrollWidth); });
     const avail = body.clientWidth - 28;
     body.style.fontSize = Math.max(8, Math.min(34, Math.floor(20 * avail / widest * 10) / 10)) + 'px';
+    const lc = body.querySelector('.mp-lines');
+    if (lc && data.lines.length < 8) { lc.style.justifyContent = 'flex-start'; lc.style.rowGap = '1.1em'; }
     body.querySelectorAll('.mp-w').forEach((el) => el.addEventListener('click', () => pick(el.dataset.k)));
     document.getElementById('mpTitle').textContent = T('صفحة ', 'Page ') + (isAr() ? toAr(page) : page) + ' / ' + (isAr() ? toAr(604) : 604);
   }
