@@ -1,5 +1,10 @@
 # Changes — SalahNest
 
+## 1.11.1 (Android) — Mushaf looks like a two-page book
+
+- Mushaf reader now shows a two-page spread on wide screens (single page on phones): small juz/surah tabs above each page, an ornamented frame with a surah banner and oval for pages 1 and 2, and round ayah-number markers.
+- Android `versionCode` is `26`, `versionName` `1.11.1`; desktop stays `1.7.0`
+
 ## 1.11.0 (Android) — Live Tarteel-style recitation, real Mushaf page look
 
 - **Recite & check is live now.** The session follows the recitation word by
