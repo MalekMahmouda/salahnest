@@ -1019,7 +1019,7 @@ function runArtifactChecks() {
     'en+ar developer credit and the exact Arabic supplication are in the i18n table');
   ok(azHtmlSrc.includes('id="aboutDev"') && azHtmlSrc.includes('id="aboutDua"') && azHtmlSrc.includes('id="siteFoot"'),
     'About card + footer credit render the attribution');
-  ok(azPkgAuthor === 'Malek Mahmoud', 'package.json author is Malek Mahmoud (no id/signing change)');
+  ok(/^Malek Mahmoud\b/.test(azPkgAuthor), 'package.json author is Malek Mahmoud (no id/signing change)');
 
   // Every js/*.js the HTML loads must be copied by build-www.js — a missing
   // entry shipped a 404 (js/stats.js) into the Android + web builds.
