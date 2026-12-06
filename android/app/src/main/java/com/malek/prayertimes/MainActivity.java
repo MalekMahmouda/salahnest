@@ -18,6 +18,8 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(PrayerWidgetPlugin.class);
     // Auto-silent after adhan (DND window); JS configures, native persists.
     registerPlugin(AutoSilentPlugin.class);
+    // Live speech recognizer for the recitation check (تسميع).
+    registerPlugin(ReciteASRPlugin.class);
     super.onCreate(savedInstanceState);
   }
 
