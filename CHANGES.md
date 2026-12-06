@@ -1,5 +1,12 @@
 # Changes — SalahNest
 
+## 1.11.3 (Android) — Mushaf spread keeps the right order, arrow keys flip pages
+
+- Fix: with the Arabic interface the two-page spread was mirrored, so Al-Fatiha (page 1) sat on the left. Odd pages now always sit on the right and even pages on the left, in Arabic and English.
+- Keyboard: Left arrow goes to the next page, Right arrow to the previous one (spread or single page). Ignored while typing in a field or while a dialog is open.
+- Fix: the sticky header no longer covers the Listen / Recite / Tafsir buttons and the page box on the Read tab.
+- Android `versionCode` is `28`, `versionName` `1.11.3`; desktop stays `1.7.0`
+
 ## 1.11.2 (Android) — The main Quran reading screen is the Mushaf book
 
 - The Read tab itself now shows the printed-style Mushaf: a two-page spread on wide screens and a single page on phones, with juz and surah tabs, an ornamented frame for Al-Fatiha and Al-Baqarah, and round ayah markers. The old plain-text view stays as a fallback when a page is not downloaded yet.
