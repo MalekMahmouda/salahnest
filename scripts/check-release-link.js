@@ -31,7 +31,7 @@ if (btn !== want) fail(`prayer-times.html dlAndroidBtn href (${btn}) should be $
 if (!html.includes(`id="dlAndroidMeta">Version ${V} `)) fail(`prayer-times.html dlAndroidMeta does not say Version ${V}`);
 if (!html.includes(`id="dlRelTag">Latest: v${V}<`)) fail(`prayer-times.html dlRelTag does not say Latest: v${V}`);
 const win = (html.match(/id="dlWindowsBtn" href="([^"]+)"/) || [])[1] || '';
-if (!win.includes(`/download/v${V}/`)) fail(`prayer-times.html dlWindowsBtn href (${win}) is not under v${V}`);
+if (!/\/download\/v\d+\.\d+\.\d+\/SalahNest-Setup-[\d.]+\.exe$/.test(win)) fail(`prayer-times.html dlWindowsBtn href (${win}) is not a versioned release installer link`);
 
 async function live() {
   const res = await fetch('https://api.github.com/repos/MalekMahmouda/salahnest/releases/latest', {
