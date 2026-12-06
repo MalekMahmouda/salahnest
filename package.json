@@ -1,7 +1,7 @@
 {
   "name": "prayertimes",
   "productName": "SalahNest",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "SalahNest: an offline-first Islamic companion app for Windows (Electron), Android, and Web/PWA featuring prayer times, Quran, Dhikr, and Qibla tools.",
   "main": "main/main.js",
   "author": "Malek Mahmoud Eissa (https://github.com/MalekMahmouda)",
