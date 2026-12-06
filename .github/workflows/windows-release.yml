@@ -10,7 +10,7 @@ on:
       tag:
         description: "Release tag to attach the installer to"
         type: string
-        default: "v1.10.0"
+        default: "v1.13.0"
 
 permissions:
   contents: write
@@ -52,6 +52,6 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "SalahNest $TAG" --notes "Windows installer (unsigned) for SalahNest."
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "SalahNest $TAG" --notes "Windows installer (unsigned) for SalahNest."
           fi
           gh release upload "$TAG" dist/SalahNest-Setup-*.exe dist/SHA256SUMS-windows.txt --repo "$GITHUB_REPOSITORY" --clobber
