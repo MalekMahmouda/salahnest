@@ -77,5 +77,5 @@
     }
     render(data[s - 1][a - 1] || '');
   }
-  window.PTTafsir = { open, close, compact, isDownloaded: async () => !!(await load(false)) };
+  window.PTTafsir = { open, close, compact, load, isDownloaded: async () => !!(await load(false)) };
 })();
