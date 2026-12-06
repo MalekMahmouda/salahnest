@@ -122,6 +122,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
+    <!-- v1.13.0: in-app update. Lets SalahNest open the system installer for the
+         signed APK it downloads from its own GitHub releases; Android still
+         asks the user to allow it and only accepts files signed with the same key. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Added by @capacitor/local-notifications (see its plugin manifest):
          POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED, WAKE_LOCK -->
 </manifest>
