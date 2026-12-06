@@ -15,7 +15,7 @@ test('visible desktop branding changes without renaming package or Android ident
   assert.equal(pkg.build.productName, 'SalahNest');
   assert.equal(pkg.name, 'prayertimes');
   assert.equal(lock.name, 'prayertimes');
-  assert.equal(pkg.version, '1.7.0');
+  assert.equal(pkg.version, '1.8.0');
   assert.equal(pkg.build.appId, 'com.malek.prayertimes');
   assert.equal(pkg.build.win.artifactName, 'SalahNest-Setup-${version}.${ext}');
   assert.equal(pkg.build.nsis.shortcutName, 'SalahNest');
@@ -112,8 +112,8 @@ test('published Android release has localized metadata and the verified APK link
   assert.match(html, new RegExp('id="dlAndroidBtn" href="https://github\\.com/MalekMahmouda/salahnest/releases/download/v' + VR + '/SalahNest-Android-' + VR + '-production-signed\\.apk"'));
   assert.match(html, /id="dlAndroidBtnT">Download APK for Android</);
   assert.doesNotMatch(html, /id="dlAndroidBtn"[^>]*(?:aria-disabled="true"|tabindex="-1")/);
-  assert.match(html, /id="dlWindowsMeta">Version 1\.7\.0/);
-  assert.match(html, new RegExp('id="dlWindowsBtn" href="https://github\\.com/MalekMahmouda/salahnest/releases/download/v\\d+\\.\\d+\\.\\d+/SalahNest-Setup-1\\.7\\.0\\.exe"'));
+  assert.match(html, /id="dlWindowsMeta">Version 1\.8\.0/);
+  assert.match(html, new RegExp('id="dlWindowsBtn" href="https://github\\.com/MalekMahmouda/salahnest/releases/download/v\\d+\\.\\d+\\.\\d+/SalahNest-Setup-1\\.8\\.0\\.exe"'));
   assert.doesNotMatch(html, /build pending|Final APK size pending/i);
   assert.doesNotMatch(data, /Android build pending|لم يكتمل بناء تطبيق أندرويد|Final APK size pending|سيُحدَّد حجم APK بعد اكتمال البناء/);
 });
@@ -175,7 +175,7 @@ test('release helper and readmes use the new product name without moving stored 
   assert.match(release, /productName\.replace/);
   assert.match(release, /Manual Test Checklist — \$\{productName\}/);
   assert.match(read('README.md'), /# SalahNest/);
-  assert.match(read('README.md'), /dist\/SalahNest-Setup-1\.7\.0\.exe/);
+  assert.match(read('README.md'), /dist\/SalahNest-Setup-1\.8\.0\.exe/);
   assert.match(read('README.md'), /%APPDATA%\\Prayer Times/);
   assert.match(read('README.ar.md'), /# SalahNest/);
   assert.match(read('README.ar.md'), /%APPDATA%\\Prayer Times/);
