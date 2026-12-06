@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish the APK as a public pre-release (tag v<versionName>)"
+        description: "Publish the APK as the Latest release (tag v<versionName>)"
         type: boolean
         default: false
 
@@ -74,13 +74,13 @@ jobs:
             android/app/build/outputs/apk/release/*.sha256
           if-no-files-found: error
           retention-days: 14
-      - name: Publish pre-release
+      - name: Publish release (Latest)
         if: ${{ inputs.publish }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd android/app/build/outputs/apk/release
-          gh release create "v${VERSION}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+          gh release create "v${VERSION}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "SalahNest Android ${VERSION}" \
             --notes "Android ${VERSION} (version code ${VERSION_CODE}), package com.malek.prayertimes. Sideload APK, not on Google Play. Signed with the existing SalahNest release key, built from main by GitHub Actions. Verify the download with the SHA-256 file." \
             ./*.apk ./*.sha256
