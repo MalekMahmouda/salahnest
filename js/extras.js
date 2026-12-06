@@ -16,8 +16,8 @@
    "Latest:" chip and the APK href all read from this object, so nothing else
    needs editing and no card can drift onto a file that does not exist. */
 const PT_RELEASE = {
-  version: '1.12.0',
-  apk: 'SalahNest-Android-1.12.0-production-signed.apk',
+  version: '1.13.0',
+  apk: 'SalahNest-Android-1.13.0-production-signed.apk',
   mb: '57.30',
   available: true,
 };
@@ -473,3 +473,143 @@ function ptExtrasInit() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ptExtrasInit);
 else ptExtrasInit();
+
+/* ═══ UPDATES (Android app + Windows installer) ═══
+   Reads the latest GitHub release, downloads the signed file, checks its
+   SHA-256 and opens the system installer. Only on the Android app and the
+   desktop app; the web version updates itself. Nothing installs without the
+   user pressing "Update now". */
+(function ptUpdater() {
+  const Cap = window.Capacitor;
+  const native = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+  const plugin = native && Cap.Plugins && Cap.Plugins.AppUpdate;
+  const desk = window.ptDesktop && window.ptDesktop.updateCheck ? window.ptDesktop : null;
+  if (!plugin && !desk) return;
+
+  const STR = {
+    en: {
+      head: 'App updates', check: 'Check for updates', checking: 'Checking…', now: 'Update now', later: 'Later',
+      installed: 'Installed version', latest: 'You have the latest version.', avail: 'Version {v} is available.',
+      busy: 'Downloading {p}…', verifying: 'Verifying and opening the installer…',
+      perm: 'Allow SalahNest to install updates in the screen that just opened, then press Update now again.',
+      fail: 'The update did not finish ({e}). Nothing was changed, try again later.', offline: 'Could not check for updates. Check your connection.',
+      note: 'Updates come from the official SalahNest releases on GitHub. The download is checked with its SHA-256 and Android or Windows still asks you before installing.',
+      banner: 'SalahNest {v} is available',
+    },
+    ar: {
+      head: 'تحديثات التطبيق', check: 'تحقق من التحديثات', checking: 'جارٍ التحقق…', now: 'حدّث الآن', later: 'لاحقًا',
+      installed: 'الإصدار المثبّت', latest: 'أنت تستخدم أحدث إصدار.', avail: 'الإصدار {v} متاح.',
+      busy: 'جارٍ التنزيل {p}…', verifying: 'جارٍ التحقق وفتح المثبّت…',
+      perm: 'اسمح لـ SalahNest بتثبيت التحديثات في الشاشة التي فُتحت، ثم اضغط حدّث الآن مرة أخرى.',
+      fail: 'لم يكتمل التحديث ({e}). لم يتغير شيء، حاول لاحقًا.', offline: 'تعذّر التحقق من التحديثات. تأكد من الاتصال.',
+      note: 'التحديثات من إصدارات SalahNest الرسمية على GitHub. يتم فحص التنزيل ببصمة SHA-256 ويطلب منك أندرويد أو ويندوز التأكيد قبل التثبيت.',
+      banner: 'الإصدار {v} من SalahNest متاح',
+    },
+  };
+  const L = () => { let ar = false; try { ar = S.lang === 'ar'; } catch (e) { ar = document.documentElement.lang === 'ar'; } return STR[ar ? 'ar' : 'en']; };
+  const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (o && o[k] != null ? o[k] : ''));
+  const $ = (id) => document.getElementById(id);
+
+  let info = null;       // last check result
+  let working = false;
+  let state = 'idle';
+
+  function setStatus(txt) {
+    const el = $('updStatus'); if (el) el.textContent = txt;
+    const b = $('updBanTxt'); if (b && state !== 'idle') b.textContent = txt;
+  }
+  function paint() {
+    const s = L();
+    const card = $('updCard');
+    if (card) card.hidden = false;
+    const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+    set('updHead', s.head); set('updNote', s.note);
+    const btn = $('updBtnT');
+    if (btn) btn.textContent = working ? s.checking : (info && info.available ? s.now : s.check);
+    const cur = info ? info.current : '';
+    if (!working && state === 'idle') {
+      if (info && info.available) set('updStatus', fmt(s.avail, { v: info.latest }));
+      else if (info) set('updStatus', s.installed + ': v' + cur + ' · ' + s.latest);
+    }
+  }
+
+  async function doCheck() {
+    if (working) return info;
+    working = true; state = 'idle'; paint();
+    try {
+      info = plugin ? await plugin.check() : await desk.updateCheck();
+      if (info && info.error) throw new Error(info.error);
+    } catch (e) {
+      info = null; setStatus(L().offline);
+    }
+    working = false; paint();
+    return info;
+  }
+
+  function onProgress(p) {
+    if (!p || !p.total) return;
+    setStatus(fmt(L().busy, { p: Math.min(100, Math.round(p.done * 100 / p.total)) + '%' }));
+  }
+
+  async function doInstall() {
+    if (working || !info || !info.available) return;
+    const s = L();
+    working = true; state = 'busy'; setStatus(fmt(s.busy, { p: '0%' }));
+    try {
+      if (plugin) {
+        if (plugin.addListener) { try { await plugin.addListener('progress', onProgress); } catch (e) { /* optional */ } }
+        await plugin.install({ apkUrl: info.apkUrl, shaUrl: info.shaUrl });
+      } else {
+        if (desk.onUpdateProgress) desk.onUpdateProgress(onProgress);
+        const r = await desk.updateInstall();
+        if (!r || !r.ok) throw new Error((r && r.error) || 'failed');
+      }
+      state = 'busy'; setStatus(s.verifying);
+    } catch (e) {
+      const msg = String((e && (e.message || e.code)) || e);
+      state = 'idle';
+      if (msg.indexOf('NEEDS_PERMISSION') >= 0) setStatus(s.perm);
+      else setStatus(fmt(s.fail, { e: msg.slice(0, 60) }));
+    }
+    working = false; if (state === 'idle') { const b = $('updBtnT'); if (b) b.textContent = info && info.available ? s.now : s.check; }
+    hideBanner();
+  }
+
+  function hideBanner() { const b = $('updBan'); if (b) b.remove(); }
+  function showBanner() {
+    if (!info || !info.available || $('updBan')) return;
+    const s = L();
+    const d = document.createElement('div');
+    d.id = 'updBan'; d.setAttribute('role', 'alert');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9999;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--bg,#fff);color:var(--text,#111);border:1px solid var(--gold,#c9a24b);box-shadow:0 8px 28px rgba(0,0,0,.28);font:600 14px var(--font,system-ui)';
+    const txt = document.createElement('span'); txt.id = 'updBanTxt'; txt.style.flex = '1 1 160px'; txt.textContent = fmt(s.banner, { v: info.latest });
+    const go = document.createElement('button'); go.className = 'btn sm'; go.type = 'button'; go.textContent = s.now;
+    const lt = document.createElement('button'); lt.className = 'btn sm'; lt.type = 'button'; lt.textContent = s.later;
+    go.addEventListener('click', () => { go.disabled = true; lt.disabled = true; doInstall(); });
+    lt.addEventListener('click', () => { try { localStorage.setItem('ptUpdSkip', info.latest); } catch (e) { /* ignore */ } hideBanner(); });
+    d.append(txt, go, lt);
+    document.body.appendChild(d);
+  }
+
+  function init() {
+    const btn = $('updBtn');
+    if (btn) btn.addEventListener('click', async () => {
+      if (info && info.available) { doInstall(); return; }
+      await doCheck();
+    });
+    paint();
+    window.addEventListener('ptlangchange', paint);
+    // Quiet check shortly after start, at most every 6 hours; the prompt appears once per version.
+    setTimeout(async () => {
+      let last = 0; try { last = Number(localStorage.getItem('ptUpdLast')) || 0; } catch (e) { /* ignore */ }
+      if (Date.now() - last < 6 * 3600 * 1000) return;
+      await doCheck();
+      try { localStorage.setItem('ptUpdLast', String(Date.now())); } catch (e) { /* ignore */ }
+      let skip = ''; try { skip = localStorage.getItem('ptUpdSkip') || ''; } catch (e) { /* ignore */ }
+      if (info && info.available && skip !== info.latest) showBanner();
+    }, 6000);
+  }
+  const prev = window.applyExtrasLang;
+  window.applyExtrasLang = function () { if (prev) prev.apply(this, arguments); paint(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
