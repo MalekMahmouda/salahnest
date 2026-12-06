@@ -1,5 +1,27 @@
 # Changes — SalahNest
 
+## 1.11.0 (Android) — Live Tarteel-style recitation, real Mushaf page look
+
+- **Recite & check is live now.** The session follows the recitation word by
+  word WHILE reciting: words light up green as they are heard, a wrong word
+  turns red and the phone vibrates, hidden words (from-memory mode) appear
+  only once recited, and a clean ayah advances by itself. Before: the app
+  recorded the whole ayah first and coloured it afterwards, and on some
+  phones the first step failed before the microphone was even asked for.
+- **Same permission as Tarteel: the microphone, asked up front.** The mic
+  prompt now fires the moment Start is tapped (before any download), with a
+  clear allow/retry screen when it was refused.
+- **New Android engine.** The app uses the phone's live speech recognizer
+  (native ReciteASR bridge, Arabic, partial results) — no download, instant
+  feedback. On the web/desktop, or if the native recognizer is unavailable,
+  it falls back to Tarteel's open Quran Whisper model on-device, now
+  transcribing short chunks as they are recorded instead of one long wait.
+- **Mushaf pages look like a printed Mushaf.** Parchment page with a header
+  like the Madani mushaf (surah name right, Arabic page number center,
+  juz/hizb left), gold medallion ayah markers, lines filling the page.
+- Android `versionCode` is `25`, `versionName` `1.11.0`; desktop stays `1.7.0`
+  (the desktop file:// build still cannot load the WASM speech runtime).
+
 ## 1.9.0 (Android) / 1.7.0 (desktop) — Recite & check, tafsir, word meanings, Mushaf pages
 
 All free, no accounts, no API keys. Everything below is new in this release.
