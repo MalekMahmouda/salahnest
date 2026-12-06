@@ -95,6 +95,11 @@ contextBridge.exposeInMainWorld('ptDesktop', {
   /** App version (package.json) for the Settings About line. */
   getVersion: () => ipcRenderer.invoke('pt:get-version').catch(() => ''),
 
+  /** Update from GitHub releases: check → download + verify + open the installer. */
+  updateCheck: () => ipcRenderer.invoke('pt:update-check'),
+  updateInstall: () => ipcRenderer.invoke('pt:update-install'),
+  onUpdateProgress: (cb) => ipcRenderer.on('pt:update-progress', (e, p) => cb(p)),
+
   /** Full timings + sun/night times for an arbitrary date (offline, main process). */
   getDay: (dateISO, overrides) => ipcRenderer.invoke('pt:get-day', dateISO, overrides),
 
