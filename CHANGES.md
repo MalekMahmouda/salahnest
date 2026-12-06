@@ -1,5 +1,13 @@
 # Changes — SalahNest
 
+## 1.13.0 (Android) / 1.8.0 (Windows) — In-app updates, releases are now "Latest"
+
+- New: Settings has an "App updates" card. The app also checks quietly at start (at most every 6 hours) and offers "Update now" or "Later" when a newer release exists.
+- Android: downloads the signed APK from the official GitHub release, checks its SHA-256 and package name, then opens the system installer. First time, Android asks to allow SalahNest to install updates. It installs over the old version because the signing key is the same.
+- Windows: downloads the installer from the latest release, checks its SHA-256 against `SHA256SUMS-windows.txt`, opens it (Windows asks for permission) and closes the app so the installer can replace it.
+- Releases are published as "Latest" instead of "Pre-release", so the apps and `releases/latest` can find them. Nothing is installed without a tap on "Update now".
+- Android `versionCode` is `30`, `versionName` `1.13.0`; desktop is `1.8.0`
+
 ## 1.12.0 (Android) — Mushaf book: page-turn animation, spine, and a surahapp-style reading view
 
 - New: turning a page folds a paper leaf over the spine with a moving shadow (spread on wide screens, single page on phones). Arrow keys and swipes use it too. It is skipped when the system asks for reduced motion.
