@@ -1,5 +1,14 @@
 # Changes — SalahNest
 
+## 1.12.0 (Android) — Mushaf book: page-turn animation, spine, and a surahapp-style reading view
+
+- New: turning a page folds a paper leaf over the spine with a moving shadow (spread on wide screens, single page on phones). Arrow keys and swipes use it too. It is skipped when the system asks for reduced motion.
+- New: a center spine line with soft gutter shading between the two pages.
+- New: pill tabs on the Read screen (Read / Tafsir / Translation), an icon row (listen, bookmark, share, recite, ayah tafsir, fullscreen) and previous/next surah links.
+- New: the Tafsir tab shows the surah ayah by ayah with Al-Muyassar (downloaded once, then offline); the Translation tab shows the English translation.
+- The old sticky header on the Read tab is gone (its back/fullscreen actions moved to the new rows).
+- Android `versionCode` is `29`, `versionName` `1.12.0`; desktop stays `1.7.0`
+
 ## 1.11.3 (Android) — Mushaf spread keeps the right order, arrow keys flip pages
 
 - Fix: with the Arabic interface the two-page spread was mirrored, so Al-Fatiha (page 1) sat on the left. Odd pages now always sit on the right and even pages on the left, in Arabic and English.
