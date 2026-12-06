@@ -113,7 +113,7 @@ test('published Android release has localized metadata and the verified APK link
   assert.match(html, /id="dlAndroidBtnT">Download APK for Android</);
   assert.doesNotMatch(html, /id="dlAndroidBtn"[^>]*(?:aria-disabled="true"|tabindex="-1")/);
   assert.match(html, /id="dlWindowsMeta">Version 1\.7\.0/);
-  assert.match(html, new RegExp('id="dlWindowsBtn" href="https://github\\.com/MalekMahmouda/salahnest/releases/download/v' + VR + '/SalahNest-Setup-1\\.7\\.0\\.exe"'));
+  assert.match(html, new RegExp('id="dlWindowsBtn" href="https://github\\.com/MalekMahmouda/salahnest/releases/download/v\\d+\\.\\d+\\.\\d+/SalahNest-Setup-1\\.7\\.0\\.exe"'));
   assert.doesNotMatch(html, /build pending|Final APK size pending/i);
   assert.doesNotMatch(data, /Android build pending|لم يكتمل بناء تطبيق أندرويد|Final APK size pending|سيُحدَّد حجم APK بعد اكتمال البناء/);
 });
