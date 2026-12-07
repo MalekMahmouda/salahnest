@@ -40,41 +40,76 @@ function undoHistory(viewId) {
   Store3.historySet(DB3, action.date, action.prayer, action.before);
   histUndo = null;
   save3(); renderHistory(); renderStatsIfVisible();
-  const focusRef = $(viewId || 'histChips')?.querySelector(`[data-p="${action.prayer}"]`);
+  const focusRef = $(viewId || 'histChips')?.querySelector(`[data-p="${action.prayer}"] .ptog-switch`);
   if (focusRef && typeof focusRef.focus === 'function') focusRef.focus({ preventScroll: true });
 }
 
+/* Per-prayer streak: consecutive days (ending at the viewed day, or the day
+   before when it is not recorded yet) on which this prayer is marked done. */
+function prayerStreak(prayer, fromKey) {
+  const d = new Date(fromKey + 'T12:00:00');
+  const isDone = (x) => (DB3.history[dateKeyOf(x)] || {})[prayer] === 'done';
+  if (!isDone(d)) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (isDone(d) && n < 3650) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function setPrayerState(viewId, p, after) {
+  const before = Store3.historyGet(DB3, histDate)[p] || '';
+  if (before === after) return;
+  Store3.historySet(DB3, histDate, p, after);
+  histUndo = { date: histDate, prayer: p, before, after };
+  save3(); renderHistory(); renderStatsIfVisible();
+  const focusRef = $(viewId)?.querySelector(`[data-p="${p}"] .ptog-switch`);
+  if (focusRef && typeof focusRef.focus === 'function') focusRef.focus({ preventScroll: true });
+  document.querySelectorAll(`.ptog[data-p="${p}"]`).forEach((ref) => {
+    ref.classList.add('pop');
+    ref.addEventListener('animationend', () => ref.classList.remove('pop'), { once: true });
+  });
+}
+const FLAME_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2c.6 3.2-1.2 4.9-2.7 6.6C7.7 10.4 6 12.2 6 15a6 6 0 0 0 12 0c0-2.3-1.1-3.9-2.2-5.1-.3 1.1-.9 1.9-1.8 2.3.4-3.6-.5-7.4-2-10.2z"/></svg>';
 window.renderHistory = function renderHistory() {
   const rec = Store3.historyGet(DB3, histDate);
+  const ar = S.lang === 'ar';
+  const doneCount = PRAYERS.filter((p) => rec[p] === 'done').length;
+  const cur = Store3.streaks(DB3).current;
+  const dayWord = (n) => ar ? (n === 1 ? 'يوم' : 'أيام') : (n === 1 ? 'day' : 'days');
   ['histChips', 'histChipsM'].forEach((id) => {
     const chips = $(id); if (!chips) return;
-    chips.innerHTML = PRAYERS.map((p) => {
+    chips.classList.add('ptog-grid');
+    const summary = `<div class="ptog-sum" role="status">
+        <div class="ptog-ring" style="--pct:${doneCount * 20}"><span>${doneCount}<small>/5</small></span></div>
+        <div class="ptog-sum-t"><b>${ar ? 'مكتمل في هذا اليوم' : 'Completed this day'}</b>
+        <span class="ptog-cur${cur ? ' on' : ''}">${FLAME_SVG}${cur} ${ar ? 'سلسلة أيام' : 'day streak'}</span></div>
+      </div>`;
+    chips.innerHTML = summary + PRAYERS.map((p) => {
       const st = rec[p] || '';
       const m = HIST_META[st];
-      return `<button class="hchip ${m.cls}${st === 'done' ? ' hs-on' : ''}" data-p="${p}" aria-pressed="${st !== ''}"
-        title="${S.lang === 'ar' ? m.lbl.ar : m.lbl.en}" aria-label="${S.lang === 'ar' ? AR_PRAYER[p] : p}: ${S.lang === 'ar' ? m.lbl.ar : m.lbl.en}">
-        <span class="hi" aria-hidden="true"></span>
-        <span class="hn">${S.lang === 'ar' ? AR_PRAYER[p] : p}</span>
-        <span class="hs">${S.lang === 'ar' ? m.lbl.ar : m.lbl.en}</span>
-      </button>`;
+      const name = ar ? AR_PRAYER[p] : p;
+      const lbl = ar ? m.lbl.ar : m.lbl.en;
+      const sk = prayerStreak(p, histDate);
+      const missLbl = ar ? 'تسجيل كفائتة' : 'Mark as missed';
+      return `<div class="ptog ${m.cls}" data-p="${p}">
+        <button type="button" class="ptog-switch" role="switch" aria-checked="${st === 'done'}"
+          aria-label="${name}: ${lbl}" title="${lbl}">
+          <span class="ptog-track" aria-hidden="true"><span class="ptog-knob"><svg viewBox="0 0 24 24" class="ptog-ck"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+          <span class="ptog-txt"><span class="hn">${name}</span><span class="hs">${lbl}</span></span>
+        </button>
+        <span class="ptog-streak${sk ? ' on' : ''}" title="${ar ? 'أيام متتالية' : 'Consecutive days done'}">${FLAME_SVG}<b>${sk}</b></span>
+        <button type="button" class="ptog-miss" aria-pressed="${st === 'missed'}" aria-label="${name}: ${missLbl}" title="${missLbl}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>`;
     }).join('');
-    chips.querySelectorAll('.hchip').forEach((b) => {
-      b.onclick = () => {
-        const p = b.dataset.p;
-        const viewId = chips.id;
-        const before = Store3.historyGet(DB3, histDate)[p] || '';
-        const after = Store3.historyCycle(DB3, histDate, p);
-        if (after == null) return;
-        histUndo = { date: histDate, prayer: p, before, after };
-        save3(); renderHistory(); renderStatsIfVisible();
-        const focusRef = $(viewId)?.querySelector(`[data-p="${p}"]`);
-        if (focusRef && typeof focusRef.focus === 'function') focusRef.focus({ preventScroll: true });
-        const M = window.PTMotion;
-        document.querySelectorAll(`.hchip[data-p="${p}"]`).forEach((ref) => {
-          if (!M) return;
-          ref.classList.add('pop');
-          ref.addEventListener('animationend', () => ref.classList.remove('pop'), { once: true });
-        });
+    chips.querySelectorAll('.ptog').forEach((row) => {
+      const p = row.dataset.p;
+      row.querySelector('.ptog-switch').onclick = () => {
+        const cur = Store3.historyGet(DB3, histDate)[p] || '';
+        setPrayerState(id, p, cur === 'done' ? '' : 'done');
+      };
+      row.querySelector('.ptog-miss').onclick = () => {
+        const cur = Store3.historyGet(DB3, histDate)[p] || '';
+        setPrayerState(id, p, cur === 'missed' ? '' : 'missed');
       };
     });
   });

@@ -122,8 +122,10 @@
   /* v1.5: --text-muted was #8a6f52 → 4.00:1 on --surface2 and 4.18:1 on --bg,
      i.e. below the 4.5:1 AA floor for the small muted labels that use it
      (.sec-lbl, .tb-date, .sub, .note). Darkened by ~14% luminance: same warm
-     brown, now 4.93:1 on --surface2 and 5.15:1 on --bg. */
-  --text:#33200c; --text-muted:#7a6146; --border:#e8d8bd;
+     brown, now 4.93:1 on --surface2 and 5.15:1 on --bg.
+     v1.9.1: darkened again to a charcoal brown (#54402f): 8.3:1 on --surface2
+     and 8.7:1 on --bg, past WCAG AA and AAA for small muted text. */
+  --text:#33200c; --text-muted:#54402f; --border:#e8d8bd;
   --success:#15803d; --warning:#b45309; --danger:#b91c1c;
   --grad:linear-gradient(140deg,#c06514 0%,#7c3a06 100%);
   --shadow-lg:0 18px 44px rgba(120,70,15,.16); --shadow:0 8px 24px rgba(120,70,15,.11); --shadow-sm:0 2px 10px rgba(120,70,15,.08);
@@ -925,3 +927,68 @@ h1,h2,h3,.card-h,.sec-lbl{text-wrap:balance}
 .mushaf.msepia{--paper:#f1e4c8;--paper2:#e8d8b5;--ink:#3b2a14;--ink-soft:#7a6244;background:radial-gradient(120% 90% at 50% 0%,var(--paper2) 0%,var(--paper) 58%)}
 .mushaf.mnight{--paper:#000;--paper2:#000;background:#000}
 body.rd-immersive .bnav,body.rd-immersive .topbar,body.rd-immersive .sb-nav,body.rd-immersive .mushaf-ctl .quran-tabs,body.rd-immersive .quran-font-status{display:none!important}
+
+/* ── Prayer Record: toggle cards (v1.9.1) ── */
+.ptog-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px!important}
+.ptog-sum{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:4px 2px 8px}
+.ptog-ring{--pct:0;width:56px;height:56px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;position:relative;
+  background:conic-gradient(var(--primary) calc(var(--pct)*1%),var(--border) 0);transition:background .5s var(--ease)}
+.ptog-ring::before{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--surface)}
+.ptog-ring span{position:relative;font-weight:800;font-size:18px;color:var(--text);font-variant-numeric:tabular-nums}
+.ptog-ring small{font-size:11px;font-weight:650;color:var(--text-muted)}
+.ptog-sum-t{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--text)}
+.ptog-cur{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--text-muted)}
+.ptog-cur svg,.ptog-streak svg{width:14px;height:14px;fill:currentColor}
+.ptog-cur.on{color:var(--warning)}
+.ptog{--hc:var(--text-muted);display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px;padding:8px 8px 8px 12px;
+  border-radius:16px;border:1.5px solid var(--border);background:var(--surface);
+  transition:border-color var(--dur) var(--ease),background var(--dur) var(--ease),box-shadow var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.ptog.hs-done{--hc:var(--success);border-color:var(--success);background:color-mix(in srgb,var(--success) 9%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--success) 14%,transparent)}
+.ptog.hs-missed{--hc:var(--danger);border-color:color-mix(in srgb,var(--danger) 70%,var(--border));background:color-mix(in srgb,var(--danger) 7%,var(--surface))}
+.ptog-switch{display:flex;align-items:center;gap:11px;text-align:start;min-width:0;min-height:44px;color:var(--text);border-radius:12px}
+.ptog-track{width:46px;height:26px;border-radius:99px;flex-shrink:0;background:var(--border);position:relative;transition:background .25s var(--ease)}
+.ptog-knob{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);
+  box-shadow:0 1px 4px rgba(0,0,0,.28);display:grid;place-items:center;transition:transform .3s var(--ease-tap,cubic-bezier(.34,1.56,.64,1))}
+.ptog-ck{width:12px;height:12px;fill:none;stroke:var(--success);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .3s .08s var(--ease)}
+.ptog.hs-done .ptog-track{background:var(--success)}
+.ptog.hs-done .ptog-knob{transform:translateX(20px)}
+[dir="rtl"] .ptog.hs-done .ptog-knob{transform:translateX(-20px)}
+.ptog.hs-done .ptog-ck{stroke-dashoffset:0}
+.ptog.hs-missed .ptog-track{background:color-mix(in srgb,var(--danger) 40%,var(--border))}
+.ptog-txt{display:flex;flex-direction:column;min-width:0}
+.ptog-txt .hn{font-weight:700;font-size:14px}
+.ptog-txt .hs{font-size:11.5px;color:var(--text-muted)}
+.ptog.hs-done .ptog-txt .hs{color:var(--success)}
+.ptog.hs-missed .ptog-txt .hs{color:var(--danger)}
+.ptog-streak{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--text-muted);padding:3px 8px;border-radius:99px;background:var(--surface2);font-variant-numeric:tabular-nums}
+.ptog-streak.on{color:var(--warning);background:color-mix(in srgb,var(--warning) 13%,var(--surface))}
+.ptog-miss{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--text-muted);border:1.5px solid var(--border);background:transparent;transition:all var(--dur) var(--ease)}
+.ptog-miss svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.ptog-miss:hover{color:var(--danger);border-color:var(--danger)}
+.ptog-miss[aria-pressed="true"]{background:var(--danger);border-color:var(--danger);color:#fff}
+.ptog-switch:focus-visible,.ptog-miss:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.ptog.pop{animation:pt-ptog-pop .38s var(--ease-tap,cubic-bezier(.34,1.56,.64,1))}
+@keyframes pt-ptog-pop{40%{transform:scale(1.035)}}
+.ptog.hs-done.pop .ptog-streak.on{animation:pt-ptog-flame .5s ease}
+@keyframes pt-ptog-flame{30%{transform:scale(1.3) rotate(-6deg)}}
+@media (prefers-reduced-motion: reduce){.ptog,.ptog *{transition:none!important;animation:none!important}}
+@media(max-width:768px){.ptog-grid{grid-template-columns:1fr}}
+
+/* ── Location: primary action chip + welcome modal (v1.9.1) ── */
+.tb-loc.needs-loc,.mh-loc.needs-loc{background:var(--grad);color:var(--on-primary);font-weight:700;box-shadow:var(--shadow-sm);position:relative;padding:8px 16px;border-radius:99px;animation:pt-loc-cta 2.4s ease-in-out infinite}
+.tb-loc.needs-loc .loc-name,.tb-loc.needs-loc:hover .loc-name{color:var(--on-primary)}
+.tb-loc.needs-loc .loc-flight{display:none}
+.tb-loc.needs-loc:hover{background:var(--grad);filter:brightness(1.1)}
+@keyframes pt-loc-cta{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 45%,transparent)}50%{box-shadow:0 0 0 7px transparent}}
+@media (prefers-reduced-motion: reduce){.tb-loc.needs-loc,.mh-loc.needs-loc{animation:none}}
+.loc-welcome{display:none;text-align:center;margin:2px 0 14px}
+.overlay.welcome .loc-welcome{display:block}
+.overlay.welcome #locTitle{display:none}
+.loc-welcome-ic{width:60px;height:60px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;background:var(--grad);color:var(--on-primary);font-size:26px;box-shadow:var(--shadow)}
+.loc-welcome h4{font-size:19px;font-weight:800;color:var(--text);margin-bottom:6px}
+.loc-welcome p{font-size:13px;line-height:1.5;color:var(--text-muted)}
+.loc-gps{justify-content:center;padding:14px 18px;font-size:15px}
+.overlay.welcome .loc-gps{padding:16px 18px;font-size:16px;font-weight:800}
+.loc-or{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--text-muted);margin:2px 0 12px}
+.loc-or::before,.loc-or::after{content:'';flex:1;height:1px;background:var(--border)}
+.tb-loc.needs-loc [data-icon="pencil"]{display:none}
