@@ -326,7 +326,7 @@ body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .m
     const [s, a] = k.split(':').map(Number);
     const act = document.getElementById('mpAct');
     act.innerHTML = `<span style="align-self:center;opacity:.7">${esc(surahName(k))} ${a}</span>
-      <button data-x="tafsir">📖 ${T('تفسير', 'Tafsir')}</button><button data-x="words">🔤 ${T('كلمة بكلمة', 'Words')}</button><button data-x="rec">🎙 ${T('تسميع', 'Recite')}</button>`;
+      <button data-x="tafsir">${T('تفسير', 'Tafsir')}</button><button data-x="words">${T('كلمة بكلمة', 'Words')}</button><button data-x="rec">${T('تسميع', 'Recite')}</button>`;
     act.querySelector('[data-x=tafsir]').onclick = () => window.PTTafsir && PTTafsir.open(s, a);
     act.querySelector('[data-x=words]').onclick = () => window.PTWords && PTWords.open(s, a);
     act.querySelector('[data-x=rec]').onclick = () => window.PTRecitationUI && PTRecitationUI.open(s, a);
