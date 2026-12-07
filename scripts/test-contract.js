@@ -1058,8 +1058,8 @@ function runArtifactChecks() {
     'coarse-pointer block grows sub-44px controls (switch hit area via ::before)');
 
   // sahara's --text-muted was 4.00:1 on --surface2 (below AA 4.5) before this.
-  ok(/\[data-theme="sahara"\][\s\S]*?--text-muted:#7a6146/.test(css),
-    'sahara --text-muted is the AA-passing #7a6146 (was #8a6f52 at 4.00:1)');
+  ok(/\[data-theme="sahara"\][\s\S]*?--text-muted:#54402f/.test(css),
+    'sahara --text-muted is the AA-passing #54402f (charcoal brown, 8.3:1 on surface2)');
 
   // ── v1.5 audit fixes: DST-safe streaks + calendar day-panel race + honest fallback ──
   section('13. v1.5 audit fixes: streak day-arithmetic, calendar race, fallback toast');

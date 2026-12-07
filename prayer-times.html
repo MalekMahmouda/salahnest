@@ -106,7 +106,7 @@
         <div id="dailyCardM" style="margin-top:16px"></div>
         <div class="sec-lbl" id="lblHistM">Prayer Record</div>
         <div class="card">
-          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px" id="histHintM">Tap a prayer to cycle its status. Undo reverses your last change.</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px" id="histHintM">Switch a prayer on when you pray it. Tap the cross to mark it missed. Undo reverses your last change.</div>
           <div class="history-controls" id="histControlsM" role="group">
             <button class="icon-btn" id="histPrevM" type="button" title="Previous day">‹</button>
             <input type="date" id="histDateM" class="inp">
@@ -176,7 +176,7 @@
               <button class="icon-btn" id="histNext" type="button" title="Next day">›</button>
             <button class="btn sm" id="histTodayBtn">Today</button>
           </div>
-          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px" id="histHint">Tap a prayer to cycle its status. Undo reverses your last change.</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px" id="histHint">Switch a prayer on when you pray it. Tap the cross to mark it missed. Undo reverses your last change.</div>
           <div id="histChips" style="display:flex;gap:9px;flex-wrap:wrap"></div>
           <button class="btn sm history-undo" id="histUndo" type="button" hidden>Undo</button>
         </div>
@@ -722,7 +722,9 @@
 <!-- ══ LOCATION MODAL ══ -->
 <div class="overlay" id="locOverlay" inert aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="locTitle" tabindex="-1">
-    <h3 id="locTitle">Set Location</h3>     <button class="btn" id="btnGps2" style="width:100%;margin-bottom:11px"><span data-icon="pin"></span> <span id="locGpsLbl">Use GPS / Current Location</span></button>
+    <div class="loc-welcome" id="locWelcome"><div class="loc-welcome-ic" aria-hidden="true"><span data-icon="pin"></span></div><h4 id="locWelcomeTitle">Prayer times where you are</h4><p id="locWelcomeText">One tap uses your device location. It stays on your device and is never tied to an account.</p></div>
+    <h3 id="locTitle">Set Location</h3>     <button class="btn primary loc-gps" id="btnGps2" style="width:100%;margin-bottom:11px"><span data-icon="pin"></span> <span id="locGpsLbl">Use GPS / Current Location</span></button>
+    <div class="loc-or" id="locOrLbl">or search for your city</div>
     <div class="fgrp"><label id="lblCity" for="cityInp">City</label><input class="inp" id="cityInp" placeholder="e.g. Riyadh, Cairo, London…"></div>
     <div class="fgrp"><label id="lblCountry" for="cntryInp">Country</label><input class="inp" id="cntryInp" placeholder="e.g. Saudi Arabia, Egypt…"></div>     <button class="btn primary" id="btnSetLoc" style="width:100%;margin-bottom:9px"><span data-icon="search"></span> <span id="locSearchLbl">Search & Set Location</span></button>
     <button class="btn" id="btnCancelLoc" style="width:100%">Cancel</button>

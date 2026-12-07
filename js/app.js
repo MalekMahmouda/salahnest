@@ -327,7 +327,7 @@ function initMobileUI() {
     wire('mMoreTab', openMoreSheet);
     wire('mHomeMore', openMoreSheet);
     wire('mQiblaBtn', () => gotoPage('qibla'));
-    wire('mLocChip', openLocModal);
+    wire('mLocChip', onLocChip);
     wire('mLoc', openLocModal);
     wire('mLang', () => $('langBtn').click());
     const sheet = $('mMoreSheet');
@@ -396,6 +396,7 @@ function renderMHome() {
   const atOf = (p) => (I && Number.isFinite(I[p])) ? new Date(I[p]) : adjTime(p, S.times[p]);
   const showAt = (p) => (I && Number.isFinite(I[p])) ? fmtAtLoc(atOf(p)) : fmt(atOf(p));
   $('mLocName').textContent = S.city ? `${S.city}${S.country ? ', ' + S.country : ''}` : (S.lat != null ? `${S.lat.toFixed(2)}, ${S.lon.toFixed(2)}` : '—');
+  if (typeof paintLocCta === 'function') paintLocCta();
   $('mHijri').textContent = S.hijri
     ? `${S.hijri.day} ${(S.lang === 'ar' ? HMA : HME)[parseInt(S.hijri.month.number) - 1]} ${S.hijri.year} ${S.lang === 'ar' ? 'هـ' : 'AH'}`
     : hijriOf(new Date());
@@ -1110,6 +1111,34 @@ function fmtCoords(prec) {
   const lo = `${Math.abs(S.lon).toFixed(prec)}°${S.lon >= 0 ? 'E' : 'W'}`;
   return `${la}, ${lo}`;
 }
+/* True while the app is still on the built-in Makkah fallback (the user has
+   not chosen or detected a location yet). Real fixes never land exactly on
+   these coordinates, so this needs no extra stored flag. */
+function locIsDefault() {
+  return S.lat != null && Math.abs(S.lat - 21.3891) < 1e-6 && Math.abs(S.lon - 39.8579) < 1e-6 && S.city === 'Makkah';
+}
+function locCtaLabel() { return S.lang === 'ar' ? 'استخدم موقعي' : 'Use my location'; }
+function paintLocCta() {
+  const need = locIsDefault();
+  ['tbLoc', 'mLocChip', 'heroLoc'].forEach((id) => {
+    const el = $(id); if (!el) return;
+    el.classList.toggle('needs-loc', need);
+  });
+  const tb = $('tbLoc');
+  if (tb) {
+    tb.setAttribute('aria-label', need
+      ? (S.lang === 'ar' ? 'استخدم موقعي لتحديد أوقات الصلاة' : 'Use my location to set prayer times')
+      : (S.lang === 'ar' ? 'تغيير الموقع' : 'Change location'));
+    if (need) $('locName').textContent = locCtaLabel();
+  }
+  const m = $('mLocName'); if (m && need) m.textContent = locCtaLabel();
+}
+/* Primary action: ask the browser for the device location right away; if it
+   is blocked or unavailable, fall back to the manual city picker. */
+function onLocChip() {
+  if (!locIsDefault()) { openLocModal(); return; }
+  requestCurrentLocation(true, false, true);
+}
 function updateLocNames() {
   const name = S.city ? `${S.city}${S.country ? ', ' + S.country : ''}` : (S.lat != null ? `${S.lat.toFixed(2)}, ${S.lon.toFixed(2)}` : t('detecting'));
   // v1.4.0: the top-bar chip ellipsized from the START under RTL, so users
@@ -1119,6 +1148,7 @@ function updateLocNames() {
   $('heroLocName').textContent = trunc(name, 26);
   $('setLocName').textContent = name; // settings card has room for the full name
   $('setCoords').textContent = fmtCoords(4);
+  paintLocCta();
   const cd = $('coordsDisp'); if (cd) { cd.textContent = fmtCoords(4); cd.dir = 'ltr'; }
 }
 let _locModalOpener = null;
@@ -1161,6 +1191,7 @@ function closeLocModal() {
   const overlay = $('locOverlay');
   if (!overlay.classList.contains('open')) return;
   setLayerOpen(overlay, false);
+  setTimeout(() => overlay.classList.remove('welcome'), 300);
   const opener = _locModalOpener; _locModalOpener = null;
   if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
 }
@@ -1212,9 +1243,10 @@ function applyGPSPosition(pos, requestId, userInitiated) {
   }
   return true;
 }
-function requestCurrentLocation(userInitiated, startup) {
+function requestCurrentLocation(userInitiated, startup, pickerOnFail) {
   if (!navigator.geolocation) {
     if (startup) makkahFallback(); else showToast(t('toast.gpsNo'));
+    if (pickerOnFail) setTimeout(openLocModal, 250);
     return false;
   }
   const requestId = ++_locationRequestSeq;
@@ -1225,6 +1257,7 @@ function requestCurrentLocation(userInitiated, startup) {
     showToast(t(err && err.code === 1 ? 'toast.gpsDenied' : 'toast.gpsFail'));
     updateLocNames();
     if (userInitiated) closeLocModal();
+    if (pickerOnFail) setTimeout(openLocModal, 250);
   }, GPS_OPTIONS);
   return true;
 }
@@ -1609,6 +1642,9 @@ function applyLang() {
   // Location modal
   $('locTitle').textContent = S.lang === 'ar' ? 'تحديد الموقع' : 'Set Location';
   $('locGpsLbl').textContent = t('set.gps');
+  const lw = $('locWelcomeTitle'); if (lw) lw.textContent = S.lang === 'ar' ? 'أوقات الصلاة حيث أنت' : 'Prayer times where you are';
+  const lt = $('locWelcomeText'); if (lt) lt.textContent = S.lang === 'ar' ? 'اضغط مرة واحدة لاستخدام موقع جهازك. يبقى الموقع على جهازك ولا يُرسل لأي حساب.' : 'One tap uses your device location. It stays on your device and is never tied to an account.';
+  const lo = $('locOrLbl'); if (lo) lo.textContent = S.lang === 'ar' ? 'أو ابحث عن مدينتك' : 'or search for your city';
   $('lblCity').textContent = t('set.city');
   $('lblCountry').textContent = t('set.country');
   $('cityInp').placeholder = S.lang === 'ar' ? 'مثال: الرياض، القاهرة، لندن…' : 'e.g. Riyadh, Cairo, London…';
@@ -1688,7 +1724,7 @@ async function init() {
 
   // Navigation wiring
   document.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => gotoPage(b.dataset.page)));
-  $('tbLoc').onclick = openLocModal;
+  $('tbLoc').onclick = onLocChip;
   $('heroLoc').onclick = openLocModal;
   $('langBtn').onclick = () => {
     S.lang = S.lang === 'en' ? 'ar' : 'en';
@@ -1764,13 +1800,15 @@ async function init() {
     fetchTimes(S.lat, S.lon);
   } else if (S.city) { fetchByCity(S.city, S.country); }
   else if (_locationRequestSeq === 0) {
-    makkahFallback();
+    makkahFallback(undefined, true);
     // First run: don't leave a new user on Makkah times behind a 3s toast —
     // open the location picker once so they set their own city.
     try {
       if (!localStorage.getItem('ptlocprompted')) {
         localStorage.setItem('ptlocprompted', '1');
-        setTimeout(openLocModal, 800);
+        const welcome = () => { const m = $('locOverlay'); if (m) m.classList.add('welcome'); setTimeout(openLocModal, 800); };
+        // GPS is only ever requested after an explicit tap (see test-location-date).
+        welcome();
       }
     } catch (e) { /* storage unavailable: skip the prompt, toast already explains */ }
   }
@@ -1858,14 +1896,14 @@ function toggleMiniMode() {
   showToast(S.lang === 'ar' ? (S.cfg.mini ? 'الوضع المصغر' : 'الوضع الكامل') : (S.cfg.mini ? 'Mini mode on' : 'Mini mode off'));
 }
 
-function makkahFallback(message) {
+function makkahFallback(message, quiet) {
   invalidateLocationRequests();
   clearActiveSavedLocation();
   S.lat = 21.3891; S.lon = 39.8579; S.city = 'Makkah'; S.country = 'Saudi Arabia';
   saveLoc(); updateLocNames(); fetchTimes(S.lat, S.lon); refreshTodaySchedule();
   // Honest default: the location chip alone was easy to miss — say why the
   // app is showing Makkah so the user can set their own city.
-  showToast(message || t('toast.makkahDefault'));
+  if (!quiet || message) showToast(message || t('toast.makkahDefault'));
 }
 
 function scheduleMidnight() {
