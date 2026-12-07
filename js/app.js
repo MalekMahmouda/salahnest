@@ -512,7 +512,11 @@ function load() {
       }
     }
     const c = localStorage.getItem('ptt'); if (c) { const d = JSON.parse(c); S.times = d.times; S.hijri = d.hijri; }
-    const lg = localStorage.getItem('ptlg'); if (lg) S.lang = lg;
+    const lg = localStorage.getItem('ptlg');
+    if (lg) S.lang = lg;
+    // First run: follow the browser/phone language so Arabic speakers don't
+    // land on an all-English app. A saved choice always wins.
+    else if (typeof navigator !== 'undefined' && /^ar/i.test(navigator.language || '')) S.lang = 'ar';
     // Normalize numeric settings (old saves may hold 0 that was mis-stored, or junk)
     const nm = Number(S.cfg.notifMin);
     S.cfg.notifMin = Number.isFinite(nm) ? Math.min(120, Math.max(0, Math.round(nm))) : 10;
@@ -1661,6 +1665,13 @@ async function init() {
   paintIcons();            // chrome glyphs (nav, topbar, sheets) from the shared set
   buildSwatches();
 
+  // The Setup Hub promo is a Windows installer. On phones/tablets it is dead
+  // weight (and the "UNSIGNED" label scares people for nothing) — only show it
+  // where the .exe can actually run.
+  if (!/windows/i.test(navigator.userAgent || '')) {
+    document.querySelectorAll('.setup-hub-feature').forEach((el) => { el.style.display = 'none'; });
+  }
+
   // Narrow viewport (phone / small window): dedicated mobile UI — desktop unaffected
   initMobileUI();
   // Derive the mode from the viewport AT BOOT, not only on resize. The stylesheet
@@ -1752,7 +1763,17 @@ async function init() {
     if (S.locLabelKey !== roundKey(S.lat, S.lon)) { S.city = ''; S.country = ''; revGeo(S.lat, S.lon); }
     fetchTimes(S.lat, S.lon);
   } else if (S.city) { fetchByCity(S.city, S.country); }
-  else if (_locationRequestSeq === 0) makkahFallback();
+  else if (_locationRequestSeq === 0) {
+    makkahFallback();
+    // First run: don't leave a new user on Makkah times behind a 3s toast —
+    // open the location picker once so they set their own city.
+    try {
+      if (!localStorage.getItem('ptlocprompted')) {
+        localStorage.setItem('ptlocprompted', '1');
+        setTimeout(openLocModal, 800);
+      }
+    } catch (e) { /* storage unavailable: skip the prompt, toast already explains */ }
+  }
 
   refreshTodaySchedule();
   startCountdown();
