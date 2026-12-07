@@ -108,8 +108,8 @@ function openVpop(surahN, ayahN, x, y) {
   vpopEl.innerHTML = `
     <button data-act="bm"><span class="ii">${ICONS.bookmark}</span> ${marked ? (L ? 'محفوظة — إزالة' : 'Marked — remove') : (L ? 'حفظ' : 'Bookmark')}</button>
     <button data-act="note"><span class="ii">${ICONS.pencil}</span> ${L ? 'ملاحظة' : 'Note'}</button>
-    <button data-act="words">🔤 ${L ? 'كلمة بكلمة' : 'Word by word'}</button>
-    <button data-act="tafsir">📖 ${L ? 'تفسير' : 'Tafsir'}</button>
+    <button data-act="words">${L ? 'كلمة بكلمة' : 'Word by word'}</button>
+    <button data-act="tafsir">${L ? 'تفسير' : 'Tafsir'}</button>
     <button data-act="copy">⧉ ${L ? 'نسخ' : 'Copy'}</button>`;
   document.body.appendChild(vpopEl);
   const r = vpopEl.getBoundingClientRect();
@@ -226,8 +226,8 @@ function quranOpenPlain(surahN, ayahN) {
         <span>${sur.en} · ${sur.tr}</span>
         <span>${sur.ayahs.length} ${t('quran.verses')}</span>
         <button class="msh-play" id="mshPlay"><span data-icon="play"></span> ${L ? 'استماع' : 'Listen'}</button>
-        <button class="msh-play" id="mshPage">📄 ${L ? 'صفحة المصحف' : 'Mushaf page'}</button>
-        <button class="msh-play" id="mshRecite">🎙 ${L ? 'تسميع' : 'Recite'}</button>
+        <button class="msh-play" id="mshPage">${L ? 'صفحة المصحف' : 'Mushaf page'}</button>
+        <button class="msh-play" id="mshRecite">${L ? 'تسميع' : 'Recite'}</button>
       </div>
     </div>`;
 
