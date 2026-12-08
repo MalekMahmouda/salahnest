@@ -860,6 +860,7 @@ function autoMethodForCountry(code) {
       if (typeof saveCfg === 'function') saveCfg();
       if (S.lat != null && typeof fetchTimes === 'function') fetchTimes(S.lat, S.lon);
       if (typeof $ === 'function' && $('setMethod')) $('setMethod').value = id;
+      if (typeof updateMethodBadges === 'function') updateMethodBadges();
     } else if (typeof saveCfg === 'function') saveCfg();
   } catch (e) { /* best effort */ }
 }
@@ -1048,11 +1049,22 @@ function tick() {
   if (M) {
     const frac = M.prayerIntervalFrac();
     if (frac != null) {
+      const ar = S.lang === 'ar';
+      const prevP = (info.isTomorrow || info.idx === 0) ? 'Isha' : PRAYERS[info.idx - 1];
+      const prevN = ar ? AR_PRAYER[prevP] : prevP;
+      const nextN = ar ? AR_PRAYER[info.next.prayer] : info.next.prayer;
+      // RTL reads right-to-left, so the interval arrow points left in Arabic.
+      const lbl = `${prevN} ${ar ? '\u2190' : '\u2192'} ${nextN}`;
       const glass = document.querySelector('.hero-glass');
-      if (glass) { M.mountArc(glass); M.setArc(glass, frac); }
+      if (glass) {
+        M.mountArc(glass); M.setArc(glass, frac);
+        M.mountBar(glass, true); M.setBar(glass, frac);
+        M.setIntervalLbl(glass, lbl);
+      }
       if (mCd) {
-        M.mountBar(mCd.parentElement);
+        M.mountBar(mCd.parentElement, true);
         M.setBar(mCd.parentElement, frac);
+        M.setIntervalLbl(mCd.parentElement, lbl);
       }
     }
   }
@@ -1139,7 +1151,23 @@ function onLocChip() {
   if (!locIsDefault()) { openLocModal(); return; }
   requestCurrentLocation(true, false, true);
 }
+/* Calculation method label (e.g. "Umm Al-Qura", "ISNA") shown next to the
+   top location bar, so users can see exactly how their times are computed. */
+function methodLabel() {
+  const m = (typeof METHODS !== 'undefined') ? METHODS.find((x) => String(x.id) === String(S.cfg.method)) : null;
+  return m ? (S.lang === 'ar' ? m.ar : m.en) : '';
+}
+function updateMethodBadges() {
+  const lbl = methodLabel();
+  const tip = t('calcMethodTip');
+  const el = $('tbMethod'); if (!el) return;
+  el.textContent = lbl;
+  el.hidden = !lbl;
+  el.title = tip ? `${tip}: ${lbl}` : lbl;
+  el.setAttribute('aria-label', el.title);
+}
 function updateLocNames() {
+  updateMethodBadges();
   const name = S.city ? `${S.city}${S.country ? ', ' + S.country : ''}` : (S.lat != null ? `${S.lat.toFixed(2)}, ${S.lon.toFixed(2)}` : t('detecting'));
   // v1.4.0: the top-bar chip ellipsized from the START under RTL, so users
   // saw ".udi Arabia" and lost the city. Truncate in JS from the END instead.
@@ -1461,6 +1489,7 @@ function applyLang() {
     : { eyebrow: 'YOUR DAILY COMPANION', title: 'Your day, in prayer.', schedule: 'Today’s prayer times', hours: 'HOURS', minutes: 'MINUTES', seconds: 'SECONDS' };
   document.querySelectorAll('[data-design-copy]').forEach(el => { el.textContent = designCopy[el.dataset.designCopy]; });
   $('tbLoc').setAttribute('aria-label', S.lang === 'ar' ? 'تغيير الموقع' : 'Change location');
+  updateMethodBadges();
   document.documentElement.lang = S.lang;
   document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
   if (window.updateQuranFontStatus) window.updateQuranFontStatus();

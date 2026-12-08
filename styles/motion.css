@@ -256,3 +256,10 @@ html.pt-vt-theme::view-transition-new(root){animation:pt-theme-reveal var(--t-sl
   .tb-loc.loc-arriving .loc-flight{display:none}
   .tb-loc.loc-arriving>[data-icon="pin"]{animation:none}
 }
+
+/* ── Horizontal interval bar beneath the desktop countdown ──
+   Same elapsed fraction as the mobile strip; the label names the two prayers
+   it sits between (e.g. "Dhuhr -> Asr"). */
+.hero-glass .mh-prog{width:100%;margin-top:12px}
+.cd-interval-lbl{margin-top:6px;font-size:10px;font-weight:600;letter-spacing:.4px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.hero-glass .cd-interval-lbl{align-self:stretch;text-align:center}

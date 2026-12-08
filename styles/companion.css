@@ -505,3 +505,14 @@ body.web-mode .btn{border-radius:999px}
 @media(min-width:901px) and (min-height:761px){
   #page-qibla.active{display:grid;align-content:center;min-height:calc(100dvh - var(--topbar-h,64px) - 110px)}
 }
+
+/* Method pill + interval bar on phones */
+#page-mhome .cd-interval-lbl{grid-column:1/-1;grid-row:7;text-align:center;margin-top:8px}
+@media(max-width:768px){
+  #page-mhome .mh-prog{display:block}
+  .tb-method{font-size:9px;padding:2px 7px;margin-inline-start:2px}
+  .topbar .tb-loc{max-width:calc(100% - 150px)}
+}
+@media(max-width:768px){
+  #page-mhome .topbar .tb-loc{max-width:calc(100% - 196px)}
+}

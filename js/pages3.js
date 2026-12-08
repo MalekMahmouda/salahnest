@@ -54,12 +54,32 @@ function prayerStreak(prayer, fromKey) {
   while (isDone(d) && n < 3650) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
+function celebrateAllFive(viewId) {
+  const host = $(viewId || 'histChips'); if (!host) return;
+  host.classList.add('ptog-cheer');
+  const sum = host.querySelector('.ptog-sum');
+  if (sum) {
+    for (let i = 0; i < 6; i++) {
+      const s = document.createElement('i');
+      s.className = 'ptog-spark';
+      s.style.setProperty('--a', (i * 60 + 15) + 'deg');
+      sum.appendChild(s);
+    }
+  }
+  setTimeout(() => {
+    host.classList.remove('ptog-cheer');
+    host.querySelectorAll('.ptog-spark').forEach((x) => x.remove());
+  }, 2400);
+  if (typeof showToast === 'function') showToast(t('hist.allDone'));
+}
 function setPrayerState(viewId, p, after) {
   const before = Store3.historyGet(DB3, histDate)[p] || '';
   if (before === after) return;
+  const beforeCount = PRAYERS.filter((q) => Store3.historyGet(DB3, histDate)[q] === 'done').length;
   Store3.historySet(DB3, histDate, p, after);
   histUndo = { date: histDate, prayer: p, before, after };
   save3(); renderHistory(); renderStatsIfVisible();
+  if (after === 'done' && beforeCount === 4 && histDate === dateKeyOf(new Date())) celebrateAllFive(viewId);
   const focusRef = $(viewId)?.querySelector(`[data-p="${p}"] .ptog-switch`);
   if (focusRef && typeof focusRef.focus === 'function') focusRef.focus({ preventScroll: true });
   document.querySelectorAll(`.ptog[data-p="${p}"]`).forEach((ref) => {
@@ -72,15 +92,17 @@ window.renderHistory = function renderHistory() {
   const rec = Store3.historyGet(DB3, histDate);
   const ar = S.lang === 'ar';
   const doneCount = PRAYERS.filter((p) => rec[p] === 'done').length;
-  const cur = Store3.streaks(DB3).current;
-  const dayWord = (n) => ar ? (n === 1 ? 'يوم' : 'أيام') : (n === 1 ? 'day' : 'days');
+  const streakInfo = Store3.streaks(DB3);
+  const cur = streakInfo.current;
+  const best = streakInfo.longest || 0;
   ['histChips', 'histChipsM'].forEach((id) => {
     const chips = $(id); if (!chips) return;
     chips.classList.add('ptog-grid');
     const summary = `<div class="ptog-sum" role="status">
-        <div class="ptog-ring" style="--pct:${doneCount * 20}"><span>${doneCount}<small>/5</small></span></div>
+        <div class="ptog-ring${doneCount === 5 ? ' full' : ''}" style="--pct:${doneCount * 20}"><span>${doneCount}<small>/5</small></span></div>
         <div class="ptog-sum-t"><b>${ar ? 'مكتمل في هذا اليوم' : 'Completed this day'}</b>
-        <span class="ptog-cur${cur ? ' on' : ''}">${FLAME_SVG}${cur} ${ar ? 'سلسلة أيام' : 'day streak'}</span></div>
+        <span class="ptog-cur${cur ? ' on' : ''}" title="${ar ? 'أيام متتالية مسجلة' : 'Consecutive recorded days'}">${FLAME_SVG}<b class="ptog-cur-n">${cur}</b><span class="ptog-cur-l">${ar ? 'سلسلة الأيام' : 'day streak'}</span></span>
+        ${best > 0 ? `<span class="ptog-best">${ar ? 'أطول سلسلة' : 'Best'}: ${best}</span>` : ''}</div>
       </div>`;
     chips.innerHTML = summary + PRAYERS.map((p) => {
       const st = rec[p] || '';
