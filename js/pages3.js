@@ -66,9 +66,22 @@ function celebrateAllFive(viewId) {
       sum.appendChild(s);
     }
   }
+  // Confetti burst: completing all five prayers is the day's big win.
+  const CONF_COLORS = ['#22c55e', '#f59e0b', '#3b82f6', '#ef4444', '#a855f7', '#facc15'];
+  for (let i = 0; i < 32; i++) {
+    const c = document.createElement('i');
+    c.className = 'ptog-confetti';
+    c.setAttribute('aria-hidden', 'true');
+    c.style.setProperty('--x', Math.round(Math.random() * 100) + '%');
+    c.style.setProperty('--dx', Math.round(Math.random() * 140 - 70) + 'px');
+    c.style.setProperty('--r', Math.round(Math.random() * 360) + 'deg');
+    c.style.setProperty('--d', (Math.random() * 0.35).toFixed(2) + 's');
+    c.style.background = CONF_COLORS[i % CONF_COLORS.length];
+    host.appendChild(c);
+  }
   setTimeout(() => {
     host.classList.remove('ptog-cheer');
-    host.querySelectorAll('.ptog-spark').forEach((x) => x.remove());
+    host.querySelectorAll('.ptog-spark, .ptog-confetti').forEach((x) => x.remove());
   }, 2400);
   if (typeof showToast === 'function') showToast(t('hist.allDone'));
 }
@@ -85,6 +98,19 @@ function setPrayerState(viewId, p, after) {
   document.querySelectorAll(`.ptog[data-p="${p}"]`).forEach((ref) => {
     ref.classList.add('pop');
     ref.addEventListener('animationend', () => ref.classList.remove('pop'), { once: true });
+    // Micro-interaction: a green ripple washes over the switch on completion.
+    if (after === 'done') {
+      const sw = ref.querySelector('.ptog-switch');
+      if (sw) {
+        sw.querySelectorAll('.ptog-ripple').forEach((x) => x.remove());
+        const r = document.createElement('span');
+        r.className = 'ptog-ripple';
+        r.setAttribute('aria-hidden', 'true');
+        sw.appendChild(r);
+        r.addEventListener('animationend', () => r.remove(), { once: true });
+        setTimeout(() => r.remove(), 900);
+      }
+    }
   });
 }
 const FLAME_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2c.6 3.2-1.2 4.9-2.7 6.6C7.7 10.4 6 12.2 6 15a6 6 0 0 0 12 0c0-2.3-1.1-3.9-2.2-5.1-.3 1.1-.9 1.9-1.8 2.3.4-3.6-.5-7.4-2-10.2z"/></svg>';
