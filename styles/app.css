@@ -1037,3 +1037,6 @@ button.tb-method:hover{border-color:var(--primary);color:var(--text)}
 .ptog-confetti{position:absolute;top:-4px;left:var(--x);width:7px;height:10px;border-radius:2px;z-index:5;pointer-events:none;opacity:0;animation:ptogConfetti 1.7s cubic-bezier(.2,.7,.3,1) var(--d,0s) forwards}
 @keyframes ptogConfetti{0%{opacity:0;transform:translateY(0) translateX(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(150px) translateX(var(--dx,0)) rotate(var(--r,180deg))}}
 @media(prefers-reduced-motion:reduce){.ptog-ripple,.ptog-confetti{animation:none;display:none}}
+
+/* [hidden] must beat display:flex on the popover */
+.method-pop[hidden]{display:none}
