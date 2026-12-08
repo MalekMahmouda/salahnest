@@ -1010,3 +1010,30 @@ body.rd-immersive .bnav,body.rd-immersive .topbar,body.rd-immersive .sb-nav,body
 .loc-or{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--text-muted);margin:2px 0 12px}
 .loc-or::before,.loc-or::after{content:'';flex:1;height:1px;background:var(--border)}
 .tb-loc.needs-loc [data-icon="pencil"]{display:none}
+
+/* ── Compact sticky header: next-prayer countdown once the hero scrolls away ── */
+.mini-bar{position:sticky;top:8px;z-index:30;display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto 8px;padding:0 14px;max-height:0;overflow:hidden;opacity:0;transform:translateY(-6px);pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:99px;box-shadow:var(--shadow);font-size:12.5px;font-weight:650;color:var(--text);transition:max-height .25s,padding .25s,opacity .25s,transform .25s}
+.mini-bar.show{max-height:40px;padding:6px 14px;opacity:1;transform:none;pointer-events:auto}
+.mini-dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex-shrink:0}
+.mini-bar #miniTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.mini-bar{transition:none}}
+
+/* ── Calculation-method picker popover (the tb-method pill is now a button) ── */
+.topbar{position:relative}
+button.tb-method{cursor:pointer;transition:border-color .2s,color .2s}
+button.tb-method:hover{border-color:var(--primary);color:var(--text)}
+.method-pop{position:absolute;top:calc(100% + 6px);inset-inline-start:10px;z-index:70;min-width:220px;max-height:320px;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);padding:6px;display:flex;flex-direction:column;gap:2px}
+.method-pop .mp-title{font-size:11px;font-weight:700;color:var(--text-muted);padding:6px 10px 4px;text-transform:uppercase;letter-spacing:.4px}
+.method-pop .mp-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:9px;font-size:13px;color:var(--text);text-align:start}
+.method-pop .mp-opt:hover{background:var(--surface2)}
+.method-pop .mp-opt.cur{color:var(--primary);font-weight:700}
+.method-pop .mp-ck{font-size:12px}
+
+/* ── Prayer tracker micro-interactions: green ripple + 5/5 confetti ── */
+.ptog-switch{position:relative;overflow:hidden}
+.ptog-ripple{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 24px 50%, rgba(34,197,94,.5) 0%, rgba(34,197,94,.28) 42%, transparent 72%);opacity:0;transform:scale(.25);transform-origin:24px 50%;animation:ptogRipple .7s ease-out forwards}
+@keyframes ptogRipple{0%{opacity:.95;transform:scale(.25)}100%{opacity:0;transform:scale(1.7)}}
+.ptog-grid{position:relative}
+.ptog-confetti{position:absolute;top:-4px;left:var(--x);width:7px;height:10px;border-radius:2px;z-index:5;pointer-events:none;opacity:0;animation:ptogConfetti 1.7s cubic-bezier(.2,.7,.3,1) var(--d,0s) forwards}
+@keyframes ptogConfetti{0%{opacity:0;transform:translateY(0) translateX(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(150px) translateX(var(--dx,0)) rotate(var(--r,180deg))}}
+@media(prefers-reduced-motion:reduce){.ptog-ripple,.ptog-confetti{animation:none;display:none}}

@@ -83,7 +83,8 @@
           <svg class="loc-flight-plane" viewBox="0 0 24 24" focusable="false"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5L21 16z"></path></svg>
         </span>
       </button>
-      <span class="tb-method" id="tbMethod" dir="auto"></span>
+      <button class="tb-method" id="tbMethod" type="button" dir="auto" aria-haspopup="dialog" aria-expanded="false"></button>
+      <div class="method-pop" id="methodPop" role="dialog" hidden></div>
       <span class="tb-date" id="tbDate">—</span>
       <span class="tb-spacer"></span>
       <span class="badge-off" id="offBadge">Offline</span>
@@ -92,6 +93,7 @@
     </header>
 
     <main class="content" id="content">
+      <div class="mini-bar" id="miniBar"><span class="mini-dot" aria-hidden="true"></span><span id="miniTxt">—</span></div>
 
       <!-- ══════════ MOBILE HOME (phones only — Android / ≤768px viewport) ══════════ -->
       <section class="page mhome" id="page-mhome">

@@ -1045,6 +1045,11 @@ function tick() {
   const M = window.PTMotion;
   if (M) M.setCountdown($('heroCd'), cdStr); else $('heroCd').textContent = cdStr;
   const mCd = $('mCd'); if (mCd) { if (M) M.setCountdown(mCd, cdStr); else mCd.textContent = cdStr; }
+  const miniTxt = $('miniTxt');
+  if (miniTxt) {
+    const miniName = S.lang === 'ar' ? AR_PRAYER[info.next.prayer] : info.next.prayer;
+    miniTxt.textContent = `${miniName} ${t('miniIn')} ${cdStr}`;
+  }
   // Progress arc / strip bar: fraction elapsed between the previous and next prayer.
   if (M) {
     const frac = M.prayerIntervalFrac();
@@ -1165,6 +1170,77 @@ function updateMethodBadges() {
   el.hidden = !lbl;
   el.title = tip ? `${tip}: ${lbl}` : lbl;
   el.setAttribute('aria-label', el.title);
+  renderMethodPop();
+}
+
+/* Compact sticky bar: once the hero scrolls out of view, a thin pill at the
+   top of the content keeps the live next-prayer countdown in sight. */
+function initMiniBar() {
+  const hero = $('heroCard'), bar = $('miniBar'), root = $('content');
+  if (!hero || !bar || !root) return;
+  const check = () => {
+    const hb = hero.getBoundingClientRect(), rb = root.getBoundingClientRect();
+    const heroBottom = (hb && typeof hb.bottom === 'number') ? hb.bottom : NaN;
+    const rootTop = (rb && typeof rb.top === 'number') ? rb.top : NaN;
+    if (!Number.isFinite(heroBottom) || !Number.isFinite(rootTop)) return;
+    bar.classList.toggle('show', heroBottom < rootTop + 4);
+  };
+  root.addEventListener('scroll', check, { passive: true });
+  window.addEventListener('resize', check);
+  check();
+}
+
+/* Calculation-method picker: the topbar pill doubles as a button that opens a
+   small popover listing every supported method (mirrors the Settings select). */
+function renderMethodPop() {
+  const pop = $('methodPop'); if (!pop) return;
+  const ar = S.lang === 'ar';
+  pop.setAttribute('aria-label', t('calcMethodTip'));
+  pop.innerHTML = `<div class="mp-title">${t('calcMethodTip')}</div>` + (typeof METHODS !== 'undefined' ? METHODS.map((m) => {
+    const cur = String(m.id) === String(S.cfg.method);
+    return `<button type="button" class="mp-opt${cur ? ' cur' : ''}" data-id="${m.id}" aria-pressed="${cur}">` +
+      `<span class="mp-nm">${ar ? m.ar : m.en}</span>${cur ? '<span class="mp-ck" aria-hidden="true">✓</span>' : ''}</button>`;
+  }).join('') : '');
+  pop.querySelectorAll('.mp-opt').forEach((b) => {
+    b.onclick = () => {
+      S.cfg.method = b.dataset.id;
+      S.cfg.methodAutoDone = true;
+      saveCfg();
+      if ($('setMethod')) $('setMethod').value = S.cfg.method;
+      updateMethodBadges();
+      if (S.lat != null) fetchTimes(S.lat, S.lon);
+      closeMethodPop();
+    };
+  });
+}
+function openMethodPop() {
+  const pop = $('methodPop'), btn = $('tbMethod');
+  if (!pop || !btn) return;
+  renderMethodPop();
+  pop.hidden = false;
+  btn.setAttribute('aria-expanded', 'true');
+  setTimeout(() => document.addEventListener('click', methodPopDocClick), 0);
+  document.addEventListener('keydown', methodPopKey);
+}
+function closeMethodPop() {
+  const pop = $('methodPop'), btn = $('tbMethod');
+  if (!pop || pop.hidden) return;
+  pop.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  document.removeEventListener('click', methodPopDocClick);
+  document.removeEventListener('keydown', methodPopKey);
+}
+function toggleMethodPop() {
+  const pop = $('methodPop');
+  if (pop && !pop.hidden) closeMethodPop(); else openMethodPop();
+}
+function methodPopDocClick(e) {
+  const pop = $('methodPop'), btn = $('tbMethod');
+  const onBtn = btn && (e.target === btn || btn.contains(e.target));
+  if (pop && !pop.contains(e.target) && !onBtn) closeMethodPop();
+}
+function methodPopKey(e) {
+  if (e.key === 'Escape') { closeMethodPop(); const b = $('tbMethod'); if (b) b.focus(); }
 }
 function updateLocNames() {
   updateMethodBadges();
@@ -1754,6 +1830,9 @@ async function init() {
   // Navigation wiring
   document.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => gotoPage(b.dataset.page)));
   $('tbLoc').onclick = onLocChip;
+  const tbMethodBtn = $('tbMethod');
+  if (tbMethodBtn) tbMethodBtn.onclick = (e) => { e.stopPropagation(); toggleMethodPop(); };
+  initMiniBar();
   $('heroLoc').onclick = openLocModal;
   $('langBtn').onclick = () => {
     S.lang = S.lang === 'en' ? 'ar' : 'en';
