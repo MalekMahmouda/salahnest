@@ -137,12 +137,25 @@
     if (!i) return;
     i.style.transform = 'scaleX(' + Math.max(0, Math.min(1, frac)).toFixed(4) + ')';
   };
-  PTM.mountBar = function (hostEl) {
-    if (!hostEl || hostEl.querySelector('.mh-prog')) return;
-    const d = document.createElement('div');
-    d.className = 'mh-prog'; d.setAttribute('aria-hidden', 'true');
-    d.appendChild(document.createElement('i'));
-    hostEl.appendChild(d);
+  PTM.mountBar = function (hostEl, withLabel) {
+    if (!hostEl) return;
+    if (!hostEl.querySelector('.mh-prog')) {
+      const d = document.createElement('div');
+      d.className = 'mh-prog'; d.setAttribute('aria-hidden', 'true');
+      d.appendChild(document.createElement('i'));
+      hostEl.appendChild(d);
+    }
+    if (withLabel && !hostEl.querySelector('.cd-interval-lbl')) {
+      const l = document.createElement('div');
+      l.className = 'cd-interval-lbl';
+      hostEl.appendChild(l);
+    }
+  };
+  /* Names the interval the bar covers, e.g. "Dhuhr -> Asr": users can see
+     which two prayers the elapsed time sits between. */
+  PTM.setIntervalLbl = function (hostEl, text) {
+    const l = hostEl && hostEl.querySelector('.cd-interval-lbl');
+    if (l && l.textContent !== text) l.textContent = text;
   };
 
   /* Fraction of the interval between the previous and next prayer that has
