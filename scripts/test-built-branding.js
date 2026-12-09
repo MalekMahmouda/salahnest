@@ -24,7 +24,7 @@ test('generated Pages document carries the approved browser and social title', (
 });
 
 test('generated Pages and Android web builds carry the separate Capsule review card', () => {
-  const releaseUrl = 'https://github.com/MalekMahmouda/dhikr-capsule/releases/tag/v2026.11.18-review';
+  const releaseUrl = 'https://github.com/MalekMahmouda/dhikr-capsule/releases/tag/v1.4.0';
   for (const base of ['dist-web', 'www']) {
     const html = read(`${base}/index.html`);
     const data = read(`${base}/js/data.js`);
