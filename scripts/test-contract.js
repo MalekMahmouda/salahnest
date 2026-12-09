@@ -764,7 +764,7 @@ function runArtifactChecks() {
   ok(appSrc.includes('keeping previous location') && appSrc.includes('GPS accuracy poor')
     && appSrc.includes('Makkah temporarily'), 'inaccurate fixes keep the prior/default location with a warning');
   ok(!appSrc.includes('requestCurrentLocation(false, true)')
-    && appSrc.includes('else if (_locationRequestSeq === 0) makkahFallback()'),
+    && appSrc.includes('requestCurrentLocation(true, false, true)'),
     'fresh startup uses the default and only requests GPS after an explicit action');
   ok(appSrc.includes('d.labelKey === key') && appSrc.includes('S.locLabelKey === key'),
     'persisted place labels are accepted only with coordinate provenance');
