@@ -18,7 +18,7 @@ function test(name, fn) { fn(); tests++; console.log('PASS', name); }
 
 test('saved Arabic sets RTL metadata before styles and ships in both web builds', () => {
   assert.match(html, /js\/early-locale\.js[\s\S]*?styles\/app\.css/);
-  assert.match(earlyLocale, /localStorage\.getItem\('ptlg'\) === 'ar'/);
+  assert.match(earlyLocale, /localStorage\.getItem\('ptlg'\)[\s\S]*?lg === 'ar'/);
   assert.match(earlyLocale, /document\.documentElement\.dir = 'rtl'/);
   assert.match(buildWww, /'early-locale\.js'/);
   assert.match(buildWeb, /'js\/early-locale\.js'/);
