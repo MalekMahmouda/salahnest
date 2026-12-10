@@ -1565,6 +1565,10 @@ function applyLang() {
     : { eyebrow: 'YOUR DAILY COMPANION', title: 'Your day, in prayer.', schedule: 'Today’s prayer times', hours: 'HOURS', minutes: 'MINUTES', seconds: 'SECONDS' };
   document.querySelectorAll('[data-design-copy]').forEach(el => { el.textContent = designCopy[el.dataset.designCopy]; });
   $('tbLoc').setAttribute('aria-label', S.lang === 'ar' ? 'تغيير الموقع' : 'Change location');
+  const recitationCopy = S.lang === 'ar'
+    ? { title: 'تسميع القرآن بالصوت', subtitle: 'اقرأ بصوتك وتابع الكلمات واحدة واحدة', credit: 'محرك التسميع:', weights: '(أوزان النموذج)' }
+    : { title: 'Quran recitation', subtitle: 'Read aloud and follow along word by word', credit: 'Recitation engine:', weights: '(model weights)' };
+  document.querySelectorAll('[data-recitation-copy]').forEach((el) => { el.textContent = recitationCopy[el.dataset.recitationCopy]; });
   updateMethodBadges();
   document.documentElement.lang = S.lang;
   document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
