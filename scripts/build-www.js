@@ -28,6 +28,8 @@ function cp(src, dest) {
 rm(WWW);
 fs.mkdirSync(WWW, { recursive: true });
 
+require('./build-tilawa');
+
 // ── 1. Bundle the adhan lib + mobile scheduler bridge for the browser ──
 execSync(
   `npx esbuild www-build/entry.js --bundle --format=iife ` +
@@ -50,15 +52,15 @@ for (const f of ['early-locale.js', 'web-alerts.js', 'cache-clear.js', 'app.js',
 for (const f of ['hls.min.js', 'HLS-LICENSE.txt']) {
   cp(path.join(ROOT, 'js', 'vendor', f), path.join(WWW, 'js', 'vendor', f));
 }
+fs.cpSync(path.join(ROOT, 'js/vendor/tilawa'), path.join(WWW, 'js/vendor/tilawa'), { recursive: true });
+cp(path.join(ROOT, 'shared/tilawa-feedback.js'), path.join(WWW, 'js/tilawa-feedback.js'));
 // Shared calculation contract — same file the desktop scheduler requires.
 cp(path.join(ROOT, 'shared', 'pt-engine.js'), path.join(WWW, 'js', 'pt-engine.js'));
 cp(path.join(ROOT, 'shared', 'recitation-core.js'), path.join(WWW, 'js', 'recitation-core.js'));
 // Optional tajweed hints: rule engine + log-mel features (pure JS, shared with the tests).
 cp(path.join(ROOT, 'shared', 'tajweed-core.js'), path.join(WWW, 'js', 'tajweed-core.js'));
 cp(path.join(ROOT, 'shared', 'tajweed-mel.js'), path.join(WWW, 'js', 'tajweed-mel.js'));
-// On-device recitation AI runtime (transformers.js + onnxruntime-web WASM).
-// Large files are fetched, not committed: see scripts/fetch-asr-vendor.js.
-// Missing -> the Recite feature reports "not part of this build"; nothing else changes.
+// Optional tajweed layer uses its separate vendored ONNX runtime.
 {
   const asrSrc = path.join(ROOT, 'js', 'vendor', 'asr');
   if (fs.existsSync(asrSrc)) {
@@ -119,6 +121,8 @@ html = html.replace(
   '<script src="shared/tajweed-mel.js"></script>',
   '<script src="js/tajweed-mel.js"></script>'
 );
+
+html = html.replace('src="shared/tilawa-feedback.js"', 'src="js/tilawa-feedback.js"');
 
 // 3c. inject the mobile scheduler bundle just before </body>
 html = html.replace(
