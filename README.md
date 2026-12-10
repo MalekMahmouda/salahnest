@@ -125,3 +125,4 @@ SalahNest is designed, built and maintained by **Malek Mahmoud Eissa**.
 - Project: [SalahNest](https://github.com/MalekMahmouda/salahnest) · [Web app](https://malekmahmouda.github.io/salahnest/) · [Project homepage](https://malekmahmouda.github.io/salahnest-homepage/)
 
 Copyright (c) 2026 Malek Mahmoud Eissa. Released under the ISC license.
+
