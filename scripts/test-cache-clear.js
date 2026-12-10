@@ -32,7 +32,7 @@ function makeBrowser({ cacheNames = [], registrations = [], desktopBridge = null
     const unregistered = [];
     const appScope = 'https://malekmahmouda.github.io/salahnest/';
     const browser = makeBrowser({
-      cacheNames: ['pt-cache-20261111120000', 'pt-cache-old', 'another-app-cache'],
+      cacheNames: ['pt-cache-20261111120000', 'pt-cache-old', 'salahnest-tilawa-v1', 'another-app-cache'],
       registrations: [
         { scope: appScope, unregister: async () => { unregistered.push('app'); return true; } },
         { scope: 'https://malekmahmouda.github.io/', unregister: async () => { unregistered.push('root'); return true; } },
@@ -40,9 +40,9 @@ function makeBrowser({ cacheNames = [], registrations = [], desktopBridge = null
       ],
     });
     const result = await browser.api.clearWebCache(browser.window);
-    assert.deepEqual(browser.deleted, ['pt-cache-20261111120000', 'pt-cache-old']);
+    assert.deepEqual(browser.deleted, ['pt-cache-20261111120000', 'pt-cache-old', 'salahnest-tilawa-v1']);
     assert.deepEqual(unregistered, ['app']);
-    assert.equal(result.cachesDeleted, 2);
+    assert.equal(result.cachesDeleted, 3);
     assert.equal(result.serviceWorkersUnregistered, 1);
     pass('web clears only SalahNest cache names and its exact service-worker scope');
   }
