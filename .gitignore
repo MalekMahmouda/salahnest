@@ -31,5 +31,6 @@ android/app/src/main/res/raw/*.mp3
 sites-dist/
 ~/
 
-# On-device recitation AI runtime, fetched by scripts/fetch-asr-vendor.js
+# Generated recitation and tajweed runtimes
 js/vendor/asr/
+js/vendor/tilawa/
