@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://cdn.jsdelivr.net https://verses.quran.foundation; connect-src 'self' https://api.alquran.cloud https://api.quran.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://verses.quran.foundation https://api.aladhan.com https://nominatim.openstreetmap.org https://service.webvideocore.net https://cdnvideo.webvideocore.net https://formspree.io; media-src 'self' blob: https://cdn.islamic.network https://cdn.aladhan.com https://*.mp3quran.net https://edge.mixlr.com https://radio.xecod.com https://stream.radiojar.com https://service.webvideocore.net https://cdnvideo.webvideocore.net; object-src 'none'">
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://cdn.jsdelivr.net https://verses.quran.foundation; connect-src 'self' https://api.alquran.cloud https://api.quran.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://tilawa.dev https://verses.quran.foundation https://api.aladhan.com https://nominatim.openstreetmap.org https://service.webvideocore.net https://cdnvideo.webvideocore.net https://formspree.io; media-src 'self' blob: https://cdn.islamic.network https://cdn.aladhan.com https://*.mp3quran.net https://edge.mixlr.com https://radio.xecod.com https://stream.radiojar.com https://service.webvideocore.net https://cdnvideo.webvideocore.net; object-src 'none'">
 <!-- v1.3.3: remote hosts are scheme-prefixed (https:) — schemeless hosts match
      the document's own scheme per CSP3, so on Electron's file:// page nothing
      remote ever matched: Test Adhan CDN, Quran audio AND Arabic web fonts were
@@ -110,6 +110,15 @@
           <div class="mh-cd-lbl" id="mCdLbl">Starts in</div>
           <div class="mh-iqama" id="mIqama" hidden></div>
         </div>
+
+        <button class="voice-recitation-card" type="button" data-recitation-open aria-haspopup="dialog">
+          <svg class="voice-recitation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/>
+          </svg>
+          <span><strong data-recitation-copy="title">Quran recitation</strong><small data-recitation-copy="subtitle">Read aloud and follow along word by word</small></span>
+          <span class="voice-recitation-arrow" aria-hidden="true">›</span>
+        </button>
+
         <h2 class="sec-lbl" data-design-copy="schedule">Today’s prayer times</h2>
         <div class="mstrip" id="mStrip" role="list"></div>
         <div class="mquick">
@@ -168,6 +177,15 @@
             </div>
           </div>
         </div>
+
+
+        <button class="voice-recitation-card" type="button" data-recitation-open aria-haspopup="dialog">
+          <svg class="voice-recitation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/>
+          </svg>
+          <span><strong data-recitation-copy="title">Quran recitation</strong><small data-recitation-copy="subtitle">Read aloud and follow along word by word</small></span>
+          <span class="voice-recitation-arrow" aria-hidden="true">›</span>
+        </button>
 
         <div class="sec-lbl" id="lblToday">Today's Prayers</div>
         <div class="prayer-cards" id="prayerCards" role="list"></div>
@@ -313,6 +331,15 @@
           </div>
         </div>
 
+
+        <button class="voice-recitation-card" type="button" data-recitation-open aria-haspopup="dialog">
+          <svg class="voice-recitation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/>
+          </svg>
+          <span><strong data-recitation-copy="title">Quran recitation</strong><small data-recitation-copy="subtitle">Read aloud and follow along word by word</small></span>
+          <span class="voice-recitation-arrow" aria-hidden="true">›</span>
+        </button>
+
         <div class="qtabs">           <button class="qtab active" data-qtab="list"><span data-icon="book"></span> <span id="qtList">Surahs</span></button>           <button class="qtab" data-qtab="read"><span data-icon="doc"></span> <span id="qtRead">Read</span></button>           <button class="qtab" data-qtab="search"><span data-icon="search"></span> <span id="qtSearch">Search</span></button>           <button class="qtab" data-qtab="marks"><span data-icon="bookmark"></span> <span id="qtMarks">Bookmarks</span></button>
         </div>
 
@@ -428,9 +455,9 @@
               </span>
               <span class="dlb-txt">
                 <span class="dlb-name" id="dlAndroidT">Android app</span>
-                <span class="dlb-meta" id="dlAndroidMeta">Version 1.13.1 · 57.30 MB · Android 7.0+</span>
+                <span class="dlb-meta" id="dlAndroidMeta">Version 1.14.0 · 62.26 MB · Android 7.0+</span>
               </span>
-              <a class="btn dlb-btn" id="dlAndroidBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.13.1/SalahNest-Android-1.13.1-production-signed.apk" rel="noopener noreferrer" target="_blank">
+              <a class="btn dlb-btn" id="dlAndroidBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.14.0/SalahNest-Android-1.14.0-production-signed.apk" rel="noopener noreferrer" target="_blank">
                 <svg class="dl-btni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/></svg><span id="dlAndroidBtnT">Download APK for Android</span>
               </a>
             </li>
@@ -444,7 +471,7 @@
                 <span class="dlb-name" id="dlWindowsT">Windows x64 installer</span>
                 <span class="dlb-meta" id="dlWindowsMeta">Version 1.8.0</span>
               </span>
-              <a class="btn dlb-btn" id="dlWindowsBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.13.1/SalahNest-Setup-1.8.0.exe" rel="noopener noreferrer" target="_blank">
+              <a class="btn dlb-btn" id="dlWindowsBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.14.0/SalahNest-Setup-1.8.0.exe" rel="noopener noreferrer" target="_blank">
                 <svg class="dl-btni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/></svg><span id="dlWindowsBtnT">Download installer</span>
               </a>
             </li>
@@ -500,7 +527,7 @@
               </span>
               <span class="dlb-txt">
                 <span class="dlb-name" id="dlRelT">All versions</span>
-                <span class="dlb-meta" id="dlRelTag">Latest: v1.13.1</span>
+                <span class="dlb-meta" id="dlRelTag">Latest: v1.14.0</span>
               </span>
               <a class="btn dlb-btn" id="dlRelBtn" href="https://github.com/MalekMahmouda/salahnest/releases" rel="noopener noreferrer" target="_blank">
                 <svg class="dl-btni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg><span id="dlRelBtnT">View all releases</span>
@@ -699,6 +726,7 @@
             <div class="about-dua" id="aboutDua" dir="rtl">يرجى الدعاء ليا ولوالدي</div>
             <div class="about-dev" id="aboutDev" dir="ltr">Developed by Malek Mahmoud</div>
             <div class="note" id="aboutVersion">SalahNest</div>
+            <div class="note"><span data-recitation-copy="credit">Recitation engine:</span> <a href="https://tilawa.dev/" target="_blank" rel="noopener noreferrer">Tilawa (tilawa.dev)</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> <span data-recitation-copy="weights">(model weights)</span> · <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">Tanzil</a></div>
           </div>
 
           <footer class="site-foot" id="siteFoot">
@@ -904,6 +932,7 @@
 <script src="js/recitation-core.js"></script>
 <script src="js/tajweed-mel.js"></script>
 <script src="js/tajweed-core.js"></script>
+<script src="js/tilawa-feedback.js"></script>
 <script src="js/recitation.js"></script>
 <script src="js/tajweed.js"></script>
 <script src="js/tafsir.js"></script>
