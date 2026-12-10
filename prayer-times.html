@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://cdn.jsdelivr.net https://verses.quran.foundation; connect-src 'self' https://api.alquran.cloud https://api.quran.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://verses.quran.foundation https://api.aladhan.com https://nominatim.openstreetmap.org https://service.webvideocore.net https://cdnvideo.webvideocore.net; media-src 'self' blob: https://cdn.islamic.network https://cdn.aladhan.com https://*.mp3quran.net https://edge.mixlr.com https://radio.xecod.com https://stream.radiojar.com https://service.webvideocore.net https://cdnvideo.webvideocore.net; object-src 'none'">
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://cdn.jsdelivr.net https://verses.quran.foundation; connect-src 'self' https://api.alquran.cloud https://api.quran.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://tilawa.dev https://verses.quran.foundation https://api.aladhan.com https://nominatim.openstreetmap.org https://service.webvideocore.net https://cdnvideo.webvideocore.net; media-src 'self' blob: https://cdn.islamic.network https://cdn.aladhan.com https://*.mp3quran.net https://edge.mixlr.com https://radio.xecod.com https://stream.radiojar.com https://service.webvideocore.net https://cdnvideo.webvideocore.net; object-src 'none'">
 <!-- v1.3.3: remote hosts are scheme-prefixed (https:) — schemeless hosts match
      the document's own scheme per CSP3, so on Electron's file:// page nothing
      remote ever matched: Test Adhan CDN, Quran audio AND Arabic web fonts were
@@ -85,6 +85,15 @@
           <div class="mh-cd-lbl" id="mCdLbl">Starts in</div>
           <div class="mh-iqama" id="mIqama" hidden></div>
         </div>
+
+        <button class="voice-recitation-card" type="button" data-recitation-open aria-haspopup="dialog">
+          <svg class="voice-recitation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/>
+          </svg>
+          <span><strong data-recitation-copy="title">Quran recitation</strong><small data-recitation-copy="subtitle">Read aloud and follow along word by word</small></span>
+          <span class="voice-recitation-arrow" aria-hidden="true">›</span>
+        </button>
+
         <h2 class="sec-lbl" data-design-copy="schedule">Today’s prayer times</h2>
         <div class="mstrip" id="mStrip" role="list"></div>
         <div class="mquick">
@@ -143,6 +152,15 @@
             </div>
           </div>
         </div>
+
+
+        <button class="voice-recitation-card" type="button" data-recitation-open aria-haspopup="dialog">
+          <svg class="voice-recitation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/>
+          </svg>
+          <span><strong data-recitation-copy="title">Quran recitation</strong><small data-recitation-copy="subtitle">Read aloud and follow along word by word</small></span>
+          <span class="voice-recitation-arrow" aria-hidden="true">›</span>
+        </button>
 
         <div class="sec-lbl" id="lblToday">Today's Prayers</div>
         <div class="prayer-cards" id="prayerCards" role="list"></div>
@@ -287,6 +305,15 @@
             <input class="rb-vol" id="radioVol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Radio volume">
           </div>
         </div>
+
+
+        <button class="voice-recitation-card" type="button" data-recitation-open aria-haspopup="dialog">
+          <svg class="voice-recitation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/>
+          </svg>
+          <span><strong data-recitation-copy="title">Quran recitation</strong><small data-recitation-copy="subtitle">Read aloud and follow along word by word</small></span>
+          <span class="voice-recitation-arrow" aria-hidden="true">›</span>
+        </button>
 
         <div class="qtabs">           <button class="qtab active" data-qtab="list"><span data-icon="book"></span> <span id="qtList">Surahs</span></button>           <button class="qtab" data-qtab="read"><span data-icon="doc"></span> <span id="qtRead">Read</span></button>           <button class="qtab" data-qtab="search"><span data-icon="search"></span> <span id="qtSearch">Search</span></button>           <button class="qtab" data-qtab="marks"><span data-icon="bookmark"></span> <span id="qtMarks">Bookmarks</span></button>
         </div>
@@ -674,6 +701,7 @@
             <div class="about-dua" id="aboutDua" dir="rtl">يرجى الدعاء ليا ولوالدي</div>
             <div class="about-dev" id="aboutDev" dir="ltr">Developed by Malek Mahmoud</div>
             <div class="note" id="aboutVersion">SalahNest</div>
+            <div class="note"><span data-recitation-copy="credit">Recitation engine:</span> <a href="https://tilawa.dev/" target="_blank" rel="noopener noreferrer">Tilawa (tilawa.dev)</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> <span data-recitation-copy="weights">(model weights)</span> · <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">Tanzil</a></div>
           </div>
 
           <footer class="site-foot" id="siteFoot">
@@ -824,6 +852,7 @@
 <script src="shared/recitation-core.js"></script>
 <script src="shared/tajweed-mel.js"></script>
 <script src="shared/tajweed-core.js"></script>
+<script src="shared/tilawa-feedback.js"></script>
 <script src="js/recitation.js"></script>
 <script src="js/tajweed.js"></script>
 <script src="js/tafsir.js"></script>
