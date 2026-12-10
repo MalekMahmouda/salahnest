@@ -242,7 +242,7 @@ const SHELL = [
   'styles/companion.css', 'styles/web.css', 'styles/contact.css', 'js/early-locale.js',
   'js/web-alerts.js', 'js/cache-clear.js', 'js/app.js', 'js/motion.js', 'js/pages.js', 'js/pages3.js',
   'js/reader.js', 'js/store3.js', 'js/data.js', 'js/search-utils.js', 'js/vendor/hls.min.js', 'js/platform.js', 'js/adhan-bundle.js',
-  'js/pt-engine.js', 'js/recitation-core.js', 'js/recitation.js', 'js/tajweed.js', 'js/tajweed-core.js', 'js/tajweed-mel.js', 'js/tafsir.js', 'js/words.js', 'js/mushaf.js', 'js/compass.js', 'js/stats.js', 'js/extras.js', 'js/contact-config.js', 'js/contact.js',
+  'js/pt-engine.js', 'js/recitation-core.js', 'js/tilawa-feedback.js', 'js/recitation.js', 'js/tajweed.js', 'js/tajweed-core.js', 'js/tajweed-mel.js', 'js/tafsir.js', 'js/words.js', 'js/mushaf.js', 'js/compass.js', 'js/stats.js', 'js/extras.js', 'js/contact-config.js', 'js/contact.js',
   'data/quran.json', 'manifest.webmanifest',
   'assets/salahnest-mark.png', 'assets/social-preview.png',
   ...fs.readdirSync(path.join(ROOT, 'assets', 'adhans')).filter((f) => f.endsWith('.mp3')).map((f) => `adhans/${f}`),
@@ -273,9 +273,10 @@ self.addEventListener('notificationclick', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return; // adhan audio streams straight from network
+  if (url.origin !== location.origin) return; // remote model is cached explicitly by Tilawa
   e.respondWith(
     caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
+      if (!res.ok) return res;
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
       return res;
