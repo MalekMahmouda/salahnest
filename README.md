@@ -7,13 +7,13 @@
 > 🇸🇦 العربية: [README.ar.md](README.ar.md)
 🌐 **Web app:** https://malekmahmouda.github.io/salahnest/ — installable PWA; its cached app shell is available offline after a successful service-worker install. Network-backed features such as city search and Quran audio still need internet.
 📥 **Downloads:** the production-signed Android APK and Windows installer are published in [GitHub Releases](https://github.com/MalekMahmouda/salahnest/releases). The Windows installer is not Authenticode-signed.
-**Versions:** desktop `1.8.0`; Android `1.13.0` (version code `30`); web/PWA has no separate product version. See [version sources](docs/VERSIONS.md).
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Web-blue) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Desktop](https://img.shields.io/badge/desktop-1.8.0-green) ![Android](https://img.shields.io/badge/Android-1.13.0-green)
+**Versions:** desktop `1.8.0`; Android `1.14.0` (version code `32`); web/PWA has no separate product version. The GitHub release tag (currently `v1.14.0`) covers all platforms at once, so the Windows installer inside it keeps the desktop version in its file name (`SalahNest-Setup-1.8.0.exe`). See [version sources](docs/VERSIONS.md).
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Web-blue) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Desktop](https://img.shields.io/badge/desktop-1.8.0-green) ![Android](https://img.shields.io/badge/Android-1.14.0-green)
 
 ## Why SalahNest? A free, private Islamic prayer times app
 
 - **Private by design.** No account, no ads, no analytics. Prayer times are computed on your device.
-- **Works offline.** The prayer engine, Qibla, adhkar and the Quran text with search do not need internet.
+- **Works offline.** The prayer engine, Qibla, adhkar, the Quran text with its English translation and search do not need internet. Tafsir and word-by-word meanings are optional one-time downloads that then work offline too; the Uthmanic (KFGQPC Hafs) font loads online while the reader is open, with bundled Arabic fonts as the offline fallback.
 - **Windows, Android and web.** One codebase: Electron, Capacitor and an installable PWA.
 - **Arabic and English**, with full right-to-left layout.
 - **Free and open source.** Read the code, report bugs, send fixes.
@@ -106,7 +106,8 @@ Everything personal — settings, prayer history, bookmarks, locations, custom t
 
 Prayer times are computed **locally on your machine** (the same engine powers the display and the scheduler). What touches the network:
 
-- **City search** — geocoding via `api.aladhan.com` (coordinates only; times are then computed locally)
+- **City search** — geocoding via `api.aladhan.com` (sends the city name you type; only coordinates come back, and times are then computed locally)
+- **Contact form (web version)** — optional; your name, email, topic and message go through [Formspree](https://formspree.io) only when you press send (see [PRIVACY.md](PRIVACY.md))
 - **Quran audio** — streamed from `cdn.islamic.network`
 - **Adhan audio** — bundled locally. Desktop has a CDN fallback only if a bundled file is missing; browser playback uses bundled recordings only and does not fetch a remote replacement.
 - **GPS location** (browser and Android; on Windows it depends on system location services) and **reverse geocoding** via `nominatim.openstreetmap.org` to label your city
@@ -115,7 +116,14 @@ Desktop and Android keep local prayer calculations, scheduled alerts, bundled ad
 
 ## License
 
-Released under the ISC license (see `package.json`). Bundled adhan audio: courtesy of AlAdhan; Amiri fonts under the SIL Open Font License 1.1.
+The SalahNest code is released under the ISC license (see `package.json`). Third-party content keeps its own terms:
+
+- **Quran text** — Tanzil Project (`quran-uthmani`), verbatim copies under [CC BY 3.0](https://tanzil.net).
+- **English translation** — Saheeh International © Al-Muntada Al-Islami / Dar Abul-Qasim. Per Tanzil's terms, translations are provided for non-commercial use with attribution; any commercial use needs the publisher's permission. SalahNest is free and non-commercial.
+- **Tafsir** — Al-Tafsir Al-Muyassar, King Fahd Glorious Quran Printing Complex, via the free [AlQuran Cloud](https://alquran.cloud) API.
+- **KFGQPC Hafs font** — Quran Foundation, loaded online only (not bundled); see [docs/FONTS.md](docs/FONTS.md).
+- **Bundled adhan recordings** — courtesy of [AlAdhan.com](https://aladhan.com); per AlAdhan's terms the recordings' owners retain their copyrights.
+- **Bundled fonts** — Amiri, Cairo and Noto Naskh Arabic under the SIL Open Font License 1.1 (`fonts/OFL-*.txt`).
 
 ## Author / Creator
 
@@ -125,4 +133,3 @@ SalahNest is designed, built and maintained by **Malek Mahmoud Eissa**.
 - Project: [SalahNest](https://github.com/MalekMahmouda/salahnest) · [Web app](https://malekmahmouda.github.io/salahnest/) · [Project homepage](https://malekmahmouda.github.io/salahnest-homepage/)
 
 Copyright (c) 2026 Malek Mahmoud Eissa. Released under the ISC license.
-
