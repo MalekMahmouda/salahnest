@@ -80,8 +80,9 @@
 .rec-w.ghost{color:transparent;background:rgba(244,236,217,.10);user-select:none}
 .rec-w.cur{box-shadow:0 3px 0 0 #d4af37;animation:recPulse 1.1s infinite}
 @keyframes recPulse{0%,100%{box-shadow:0 3px 0 0 rgba(212,175,55,.35)}50%{box-shadow:0 3px 0 0 #d4af37}}
-.rec-w.ok{color:#9be3b4}.rec-w.vowel{color:#e8c36a}.rec-w.added,.rec-w.wrong{color:#b23424;background:rgba(214,69,48,.20)}
+.rec-w.followed{color:#f2ead8;text-decoration:underline;text-decoration-color:#d4af37;text-underline-offset:.22em}.rec-w.vowel{color:#e8c36a}.rec-w.added,.rec-w.wrong{color:#b23424;background:rgba(214,69,48,.20)}
 .rec-w.unsure{color:#93a49a}.rec-w.missed{color:#9b4504;background:rgba(217,119,6,.16)}
+.rec-follow-note{font-size:12px;line-height:1.4;color:#d8c994;text-align:center;margin:0}.rec-retry{margin:12px 0 8px;padding:10px 12px;border:1px solid rgba(128,128,128,.3);border-radius:10px;font-size:14px}.rec-retry p{margin:4px 0}.rec-option{display:flex;align-items:start;gap:8px;font-size:14px}.rec-option input{accent-color:var(--accent,#1a7f5a)}
 .rec-panel{padding:12px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;border-top:1px solid rgba(212,175,55,.18)}
 .rec-msg2{font-size:14px;min-height:20px;text-align:center;opacity:.92}
 .rec-meter2{height:6px;border-radius:3px;background:rgba(244,236,217,.14);overflow:hidden;width:min(420px,80%)}.rec-meter2>i{display:block;height:100%;width:0;background:#d4af37;transition:width .08s}
@@ -114,7 +115,7 @@
     });
     ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
     document.body.appendChild(ov);
-    const st = { s: surahN || 1, a: ayahN || 1, mode: 'follow', opener: document.activeElement };
+    const st = { s: surahN || 1, a: ayahN || 1, mode: 'follow', showReviewHints: false, opener: document.activeElement };
     window.__recState = st;
     renderSetup(st);
     loadLib().then((lib) => { st.lib = lib; }).catch(() => {});
@@ -145,6 +146,7 @@
         <option value="follow"${st.mode === 'follow' ? ' selected' : ''}>${T('الآية ظاهرة (متابعة)', 'Ayah visible (follow)')}</option>
         <option value="memorize"${st.mode === 'memorize' ? ' selected' : ''}>${T('من الحفظ (الكلمات مخفية)', 'From memory (words hidden)')}</option>
         <option value="next"${st.mode === 'next' ? ' selected' : ''}>${T('الآية التالية (اعرض السابقة بس)', 'Next ayah (previous shown only)')}</option></select></label></div>
+      <label class="rec-option"><input type="checkbox" id="recReviewHints"${st.showReviewHints ? ' checked' : ''}>${T('اقترح آيات أعيدها لو التتبّع مش أكيد (من غير تسجيل أخطاء)', 'Suggest ayahs to retry if the check is unsure (not saved as mistakes)')}</label>
       <div class="rec-row"><button class="rec-btn" id="recGo">${T('ابدأ التسميع', 'Start')}</button>
         <button class="rec-btn sec" id="recMis">${T('أخطائي', 'My mistakes')} (${loadMist().length})</button>
         <button class="rec-btn sec" id="recX">${T('إغلاق', 'Close')}</button></div>
@@ -155,6 +157,7 @@
       $('recA').max = QURAN_DATA.surahs[st.s - 1].ayahs.length;
       $('recA').value = 1;
     };
+    $('recReviewHints').onchange = () => { st.showReviewHints = $('recReviewHints').checked; };
     $('recGo').onclick = () => { st.s = +$('recS').value; st.a = Math.max(1, Math.min(Math.trunc(+$('recA').value) || 1, QURAN_DATA.surahs[st.s - 1].ayahs.length)); st.mode = $('recM').value; startSession(st); };
     $('recMis').onclick = () => renderMistakes(st);
     $('recX').onclick = close;
@@ -198,7 +201,7 @@
       st.wordsAt = (a) => references.get(`${st.s}:${a}`) || [];
       st.to = QURAN_DATA.surahs[st.s - 1].ayahs.length;
       st.feedback = window.PTTilawaFeedback.create(st.s, st.a, st.to, st.wordsAt);
-      st.hints = new Set(); st.finishing = false; st.heardAny = false;
+      st.hints = new Set(); st.finishing = false;
       st.session = tilawa.startMemorization({surah: st.s, fromAyah: st.a, toAyah: st.to}, {
         countSelfCorrections: false,
         minConfidence: window.PTTilawaFeedback.MIN_CONFIDENCE,
@@ -207,12 +210,15 @@
       openLive(st);
       st.session.subscribe((e) => {
         if (!ACTIVE(st) || !st.feedback.apply(e)) return;
-        if (st.feedback.tracking === 'locked') st.heardAny = true;
         renderLive(st);
       });
       const mic = await tilawa.listen(st.session, {
         prepared: st.prepared,
-        onLevel(db) { if (ACTIVE(st) && $('recLvl')) $('recLvl').style.width = `${Math.max(0, Math.min(100, (db + 60) * 2))}%`; },
+        onLevel(db) {
+          if (!ACTIVE(st) || !st.session) return;
+          st.feedback.observeAudio(st.session.now(), db);
+          if ($('recLvl')) $('recLvl').style.width = `${Math.max(0, Math.min(100, (db + 60) * 2))}%`;
+        },
         onError() { if (ACTIVE(st) && !st.finishing) fail(st, 'inference'); },
       });
       if (!ACTIVE(st) || abort.signal.aborted || st.session?.state !== 'active') { await mic.stop(); return; }
@@ -255,6 +261,7 @@
         <span class="t" id="recWhere"></span><span class="rec-chip">${T('على جهازك', 'On-device')}</span></div>
       <div class="rec-stage"><div class="rec-prev" id="recPrev"></div><div class="rec-ayah" id="recText"></div></div>
       <div class="rec-panel"><div class="rec-msg2" id="recMsg" role="status"></div>
+        <p class="rec-follow-note">${T('الخط تحت الكلمة يبيّن مكان القراءة، مش معناها إن النطق اتراجع.', 'Underlining shows your place in the text. It does not mark words as correct.')}</p>
         <div class="rec-meter2" aria-hidden="true"><i id="recLvl"></i></div>
         <div class="rec-microw">
           <button class="rec-side" id="recHint">${T('أظهر الكلمة', 'Reveal word')}</button>
@@ -284,7 +291,7 @@
     }).join(' ');
     const message = st.finishing ? T('بنراجع اللي سمعناه…', 'Reviewing what we heard…') : tracking === 'ambiguous' || tracking === 'lost'
       ? T('مش متأكدين من المكان. كمّل القراءة.', 'Not sure of the position. Keep reciting.') : tracking === 'outside'
-      ? T('ارجع للسورة اللي اخترتها.', 'Return to the surah you selected.') : T('اقرأ بصوتك؛ الكلمات بتنور لما نقدر نتابعها.', 'Recite aloud. Words light up when the app can follow them.');
+      ? T('ارجع للسورة اللي اخترتها.', 'Return to the surah you selected.') : T('اقرأ بصوتك عشان نتابع مكانك في الآية.', 'Recite aloud so the app can follow your place.');
     if ($('recMsg').textContent !== message) $('recMsg').textContent = message;
   }
 
@@ -297,6 +304,7 @@
       await st.mic.stop();
       if (!ACTIVE(st)) return;
       const mistakes = st.feedback.results(st.session.mistakes());
+      const review = st.feedback.review(mistakes, st.showReviewHints);
       st.session.dispose(); st.session = st.prepared = st.mic = null;
       if (mistakes.length) {
         const grouped = new Map();
@@ -311,14 +319,21 @@
       }
       resetBox();
       body().innerHTML = `<h3>${T('مراجعة التسميع', 'Recitation review')}</h3>
-        <p>${mistakes.length ? T('ملاحظات محتملة للمراجعة، مش حكم نهائي.', 'Possible mistakes to review, not a final judgment.') : st.heardAny
-          ? T('مفيش أخطاء واضحة في الجزء اللي اتسمع.', 'No clear mistakes in the part heard.')
-          : T('مقدرناش نتابع التلاوة بوضوح كفاية. جرّب تاني في مكان هادي.', 'There was not enough clear recitation to follow. Try again somewhere quiet.')}</p>
+        <p>${mistakes.length ? T('ملاحظات محتملة للمراجعة، مش حكم نهائي.', 'Possible mistakes to review, not a final judgment.') : review.locked
+          ? T('مفيش أخطاء واضحة اتسجلت. ده مش معناه إن كل كلمة اتراجعت.', 'No clear mistakes were recorded. That does not mean every word was checked.')
+          : T('مقدرناش نتابع مكانك في التلاوة بوضوح.', 'We could not follow your place clearly.')}</p>
         ${mistakes.map((m) => `<div class="rec-mis">${T('آية', 'Ayah')} ${num(m.a)} · <span dir="rtl" class="rec-w ${m.status}">${esc(m.word)}</span> · ${label(m.status)}</div>`).join('')}
+        ${review.retry ? `<section class="rec-retry" aria-label="${T('إعادة المحاولة', 'Try again')}">
+          ${review.incomplete ? `<strong>${T('في جزء من التلاوة مقدرناش نراجعه بثقة.', 'We could not check part of the recitation confidently.')}</strong>` : ''}
+          ${review.ayahs.length ? `<p>${T('لو تحب، جرّب تقرأ من الآية دي تاني. الاقتراح مش خطأ ومش هيتسجل.', 'If you like, try again from one of these ayahs. These suggestions are not mistakes and are not saved.')}</p>
+            <div class="rec-row">${review.ayahs.map((a) => `<button class="rec-btn sec" data-retry-ayah="${a}">${T('ابدأ من آية', 'Start at ayah')} ${num(a)}</button>`).join('')}</div>`
+            : `<p>${T('لو فاتك جزء أو حابب تتأكد، جرّب تقرأه تاني بهدوء.', 'If you missed a part or want to double-check, try reciting that part again slowly.')}</p>`}
+        </section>` : ''}
         <div class="rec-row"><button class="rec-btn" id="recAgain">${T('تسميع جديد', 'New session')}</button>
         <button class="rec-btn sec" id="recMyMistakes">${T('أخطائي', 'My mistakes')}</button>
         <button class="rec-btn sec" id="recDone">${T('إغلاق', 'Close')}</button></div>`;
       $('recAgain').onclick = () => renderSetup(st);
+      body().querySelectorAll('[data-retry-ayah]').forEach((b) => { b.onclick = () => { st.a = +b.dataset.retryAyah; startSession(st); }; });
       $('recMyMistakes').onclick = () => renderMistakes(st);
       $('recDone').onclick = close;
       $('recAgain').focus();
