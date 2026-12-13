@@ -29,6 +29,8 @@ function arabicName(p) {
 function renderInfo(info) {
   if (!info || !info.next) return;
   const ar = info.lang === 'ar';
+  document.documentElement.lang = ar ? 'ar' : 'en';
+  document.documentElement.dir = ar ? 'rtl' : 'ltr';
   el('wPrayer').textContent = ar ? arabicName(info.next.prayer) : info.next.prayer;
   el('wTime').textContent = info.next.hhmm || '';
   el('wCd').textContent = info.next.countdown || '--:--:--';
@@ -37,7 +39,7 @@ function renderInfo(info) {
   el('wTitle').textContent = 'SalahNest';
   if (mode.mini && Array.isArray(info.times)) {
     el('wTimes').innerHTML = info.times.map((t) =>
-      `<span class="tchip">${ar ? arabicName(t.prayer) : String(t.prayer || '').slice(0, 3)} <b>${t.time}</b></span>`).join('');
+      `<span class="tchip">${ar ? arabicName(t.prayer) : String(t.prayer || '').slice(0, 3)} <bdi dir="ltr"><b>${t.time}</b></bdi></span>`).join('');
   }
 }
 
