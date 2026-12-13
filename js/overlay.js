@@ -117,6 +117,8 @@ function stopAndClose(reason) {
 function show(payload) {
   const p = payload || {};
   const ar = p.lang === 'ar';
+  document.documentElement.lang = ar ? 'ar' : 'en';
+  document.documentElement.dir = ar ? 'rtl' : 'ltr';
   const prayer = p.prayer || 'Dhuhr';
   // Boundary: the overlay page actually RECEIVED the adhan payload from main.
   dbg('adhan:show received', { prayer: p.prayer, hasAudioSrc: !!p.audioSrc, hidden: !!p.hidden, volume: p.volume });
