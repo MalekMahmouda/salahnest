@@ -1055,3 +1055,7 @@ button.tb-method:hover{border-color:var(--primary);color:var(--text)}
 .voice-recitation-icon { width:22px; height:22px; color:var(--accent); }
 .voice-recitation-arrow { font-size:24px; color:var(--accent); }
 [dir=rtl] .voice-recitation-arrow { transform:scaleX(-1); }
+
+/* Keep the glyph LTR so bidi does not mirror it a second time in RTL. */
+.dir-arrow{display:inline-block}
+[dir=rtl] .dir-arrow{transform:scaleX(-1)}
