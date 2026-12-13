@@ -491,7 +491,7 @@ window.renderSettings = function renderSettings() {
   syncSettingsSwitch('tgBeep', S.cfg.beep);
   syncSettingsSwitch('tgPulse', S.cfg.pulse !== false);
   syncSettingsSwitch('tgAutoTheme', !!S.cfg.autoTheme);
-  syncSettingsSwitch('tgAdhan', S.cfg.adhan);
+  syncSettingsSwitch('tgAdhan', S.cfg.adhanEnabled);
   syncSettingsSwitch('tgOverlay', S.cfg.desktop.overlay);
   syncSettingsSwitch('tgSww', S.cfg.desktop.startWithWindows);
   syncSettingsSwitch('tgCtt', S.cfg.desktop.closeToTray);
@@ -618,7 +618,7 @@ function wireSettings() {
   { const tgP = $('tgPulse'); if (tgP) tgP.onclick = () => { S.cfg.pulse = S.cfg.pulse === false; saveCfg(); renderSettings(); }; }
   $('tgBeep').onclick = () => { S.cfg.beep = !S.cfg.beep; saveCfg(); renderSettings(); };
   $('tgAdhan').onclick = async () => {
-    if (!S.cfg.adhan) {
+    if (!S.cfg.adhanEnabled) {
       unlockBrowserAudio();
       if (window.Capacitor && window.Capacitor.isNativePlatform()) {
         if (!window.ptMobile || !await window.ptMobile.requestPermissions()) {
@@ -626,7 +626,7 @@ function wireSettings() {
         }
       }
     }
-    S.cfg.adhan = !S.cfg.adhan; saveCfg(); renderSettings();
+    S.cfg.adhanEnabled = !S.cfg.adhanEnabled; saveCfg(); renderSettings();
   };
   $('tgOverlay').onclick = () => { S.cfg.desktop.overlay = !S.cfg.desktop.overlay; if (PT) PT.setOverlayEnabled(S.cfg.desktop.overlay); saveCfg(); renderSettings(); };
   $('tgSww').onclick = () => { S.cfg.desktop.startWithWindows = !S.cfg.desktop.startWithWindows; if (PT) PT.setStartWithWindows(S.cfg.desktop.startWithWindows); saveCfg(); renderSettings(); };
