@@ -59,6 +59,7 @@ test('Quran verses, search results, and bookmarks support keyboard activation', 
 test('next prayer changes have an atomic live region without announcing the countdown every second', () => {
   assert.match(html, /id="prayerAnnouncement"[^>]*role="status"[^>]*aria-atomic="true"/);
   assert.match(app, /if \(key === nextPrayerAnnouncementKey\) return;/);
+  assert.match(app, /!S\.todaySchedule && \(IS_DESKTOP \|\| window\.__ptAdhan\)/);
   assert.doesNotMatch(html, /id="(?:heroCd|mCd)"[^>]*aria-live/);
   assert.match(css, /\.azan-status\{[^}]*color:var\(--gold-ink\)/);
 });
