@@ -20,6 +20,7 @@ const { createScheduler } = require('./scheduler');
 const { createTray } = require('./tray');
 const JsonStore = require('./json-store');
 const { resolveAdhanAudio, clampVolume } = require('./adhan-files');
+const lookupTimezone = require('tz-lookup');
 const { clearDesktopCache } = require('./cache-clear');
 const updater = require('./updater');
 
@@ -318,32 +319,28 @@ if (!isPrimary) {
   // ───────────────────────── IPC ──────────────────────────────
   // Privacy: the persistent diagnostic log keeps only ~11 km precision.
   const coarse = (v) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Math.round(Number(v) * 10) / 10 : v);
+  function withLocationTimezone(cfg) {
+    if (!cfg || cfg.tz || cfg.lat == null || cfg.lon == null) return cfg;
+    try { return { ...cfg, tz: lookupTimezone(cfg.lat, cfg.lon) }; }
+    catch (e) {
+      azlog('location timezone unavailable; using device timezone', {});
+      return cfg;
+    }
+  }
   ipcMain.handle('pt:update-config', (e, cfg) => {
     azlog('config update from renderer', {
       lat: coarse(cfg && cfg.lat), lon: coarse(cfg && cfg.lon), method: cfg && cfg.method, madhab: cfg && cfg.madhab,
       tz: cfg && cfg.tz, notif: cfg && cfg.notif, notifMin: cfg && cfg.notifMin,
-      adhan: cfg && cfg.adhan, adhanType: cfg && cfg.adhanType, adhanVol: cfg && cfg.adhanVol,
+      adhanEnabled: cfg && cfg.adhanEnabled, adhanType: cfg && cfg.adhanType, adhanVol: cfg && cfg.adhanVol,
     });
     if (cfg && cfg.adhanType) store.set('adhanType', String(cfg.adhanType));
     if (cfg && cfg.adhanVol != null) store.set('adhanVol', clampVolume(cfg.adhanVol, 1));
-    // v1.4.0: resolve the timezone MAIN-side when the renderer could not.
-    // The sandboxed preload can require only Electron built-ins, so
-    // window.tzLookup was always undefined on desktop — GPS/typed-city
-    // locations silently fell back to the device timezone. tz-lookup runs
-    // fine here (same pattern pt:get-day already used).
-    if (cfg && cfg.lat != null && !cfg.tz) {
-      try { cfg.tz = require('tz-lookup')(Number(cfg.lat), Number(cfg.lon)) || ''; } catch (err) { /* out of range */ }
-    }
-    // v1.3.2 P10 — azan switch normalization, once, at the IPC boundary:
-    // adhanEnabled is authoritative; legacy `adhan` is only a fallback.
-    const azanRaw = cfg && cfg.adhanEnabled !== undefined ? cfg.adhanEnabled : (cfg ? cfg.adhan : undefined);
-    const adhanEnabled = azanRaw === true || azanRaw === 'true';
-    if (azanRaw !== undefined && store.get('adhanEnabled') !== adhanEnabled) {
-      azlog('azan switch changed', { from: store.get('adhanEnabled'), to: adhanEnabled });
-    }
-    store.set('adhanEnabled', adhanEnabled); // observable state mirror
-    const toScheduler = { ...cfg, adhanEnabled, adhan: adhanEnabled };
+    const toScheduler = withLocationTimezone(cfg);
     const res = scheduler.updateConfig(toScheduler);
+    if (res.ok && store.get('adhanEnabled') !== toScheduler.adhanEnabled) {
+      azlog('azan switch changed', { from: store.get('adhanEnabled'), to: toScheduler.adhanEnabled });
+      store.set('adhanEnabled', toScheduler.adhanEnabled);
+    }
     if (!res.ok) azlog('config REJECTED', { error: res.error });
     if (res.ok) updateTray(scheduler.getInfo());
     return res;
@@ -410,13 +407,7 @@ if (!isPrimary) {
   });
   ipcMain.handle('pt:get-day', (e, dateISO, overrides) => {
     try {
-      const ov = overrides || {};
-      // Coordinates without a zone (GPS/manual locations): resolve via the
-      // offline coordinate→IANA lookup — same source as the renderer.
-      if (!ov.tz && Number.isFinite(Number(ov.lat)) && Number.isFinite(Number(ov.lon))) {
-        try { ov.tz = require('tz-lookup')(Number(ov.lat), Number(ov.lon)) || ''; } catch (err) { /* out of range */ }
-      }
-      return scheduler.getDay(String(dateISO || '').slice(0, 10), ov);
+      return scheduler.getDay(String(dateISO || '').slice(0, 10), withLocationTimezone(overrides || {}));
     }
     catch (err) { return null; }
   });
