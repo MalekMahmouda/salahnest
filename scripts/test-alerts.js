@@ -146,7 +146,8 @@ function mobile({ denied = false, exact = 'granted', failBatch = 0 } = {}) {
   const received = { mobile: [], web: [] };
   const window = { addEventListener() {}, ptMobile: { setConfig: (c) => received.mobile.push(c) }, PTWebAlerts: { configure: (c) => received.web.push(c) } };
   new Function('window', 'S', 'PT', 'IS_DESKTOP', 'resolveTz', 'showAzanScreen', 'playAdhanBrowser', 'beep', 'showToast', push + adapters + ';pushCfg();')(
-    window, { lat: BASE.lat, lon: BASE.lon, lang: 'en', cfg: { ...BASE, adhan: true } }, null, false, () => BASE.tz, () => {}, () => {}, () => {}, () => {});
+    window, { lat: BASE.lat, lon: BASE.lon, lang: 'en', cfg: { ...BASE, adhanEnabled: true } }, null, false, () => BASE.tz, () => {}, () => {}, () => {}, () => {});
+  ok(!('adhan' in received.mobile[0]) && !('adhan' in received.web[0]), 'alert config uses only the canonical key');
   ok(received.mobile.length === 1 && received.web.length === 1 && received.mobile[0].adhanEnabled, 'non-Electron config changes reach BOTH mobile and web schedulers');
   ok(read('scripts/build-web.js').includes("'js/web-alerts.js'") && read('scripts/build-www.js').includes("'web-alerts.js'"), 'web/mobile builds include the browser scheduler asset');
   if (fs.existsSync(path.join(ROOT, 'dist-web/sw.js'))) {
