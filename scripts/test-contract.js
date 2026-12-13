@@ -256,7 +256,7 @@ section('6. netFetch query-key isolation + per-request timeout');
     .replace('NET_TIMEOUT_MS = 12000', 'NET_TIMEOUT_MS = 120'); // fast test timeout
   const files = ['shared/pt-engine.js', 'js/data.js', 'js/platform.js', 'js/compass.js'];
   const bundle = files.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n;\n') + '\n;\n' + appSrc;
-  const sandboxCode = bundle + '\n;globalThis.__exports = { netFetch, useGPS, resolveTz, activeLocTz, nextPrayerInfo, refreshTodaySchedule, msToNextLocationMidnight, fmtAtLoc, revGeo, fetchByCity, load, saveLoc, roundKey, _revGeo, S, setLoc: (lat, lon) => { S.lat = lat; S.lon = lon; } };';
+  const sandboxCode = bundle + '\n;globalThis.__exports = { netFetch, useGPS, resolveTz, activeLocTz, nextPrayerInfo, refreshTodaySchedule, msToNextLocationMidnight, fmtDate, fmtAtLoc, revGeo, fetchByCity, load, saveLoc, roundKey, _revGeo, S, setLoc: (lat, lon) => { S.lat = lat; S.lon = lon; } };';
   try { new Function(sandboxCode)(); } catch (e) { /* init continues async */ }
   const X = globalThis.__exports || {};
   ok(typeof X.netFetch === 'function', 'renderer sandbox booted (netFetch exposed)');
@@ -442,6 +442,9 @@ section('6. netFetch query-key isolation + per-request timeout');
     const zk = Engine.zonedToday('Asia/Tokyo', new Date('2026-09-29T15:30:00Z'));
     ok(X.S.todaySchedule && X.S.todaySchedule.date === '2026-09-30' && X.S.todaySchedule.date === zk.key,
       'refreshTodaySchedule uses the location-zoned day (Tokyo 2026-09-30, got ' + (X.S.todaySchedule && X.S.todaySchedule.date) + ')');
+
+    ok(X.fmtDate(new Date('2026-09-29T15:30:00Z'), { day: 'numeric' }) === '30',
+      'dashboard date heading follows the active location day');
 
     X.setLoc(51.5072, -0.1276);
     const evening = new Date('2026-10-24T22:30:00Z');
