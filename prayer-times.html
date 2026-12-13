@@ -830,6 +830,7 @@
 </div>
 
 <!-- ══ AUDIO ══ -->
+<div id="prayerAnnouncement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <audio id="adhanAudio" preload="none"></audio>
 <audio id="beepAudio" preload="none"></audio>
 <!-- Live Quran radio: its own element so a station never interrupts the adhan
@@ -837,6 +838,7 @@
 <video id="radioAudio" preload="none" playsinline aria-hidden="true" tabindex="-1" style="display:none"></video>
 
 <script src="shared/pt-engine.js"></script>
+<script src="node_modules/tz-lookup/tz.js"></script>
 <script src="js/data.js"></script>
 <script src="js/search-utils.js"></script>
 <script src="js/platform.js"></script>
