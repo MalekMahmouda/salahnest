@@ -99,7 +99,8 @@ for (const file of ['.nojekyll', 'google4d2e2a5dfbddfa49.html']) {
 // ── 3. index.html: copy + rewrites ──
 let html = fs.readFileSync(path.join(ROOT, 'prayer-times.html'), 'utf8');
 
-// 3a. remove desktop-only preload bridges
+// 3a. remove desktop-only scripts. The mobile/web bundle supplies tz-lookup.
+html = html.replace('<script src="node_modules/tz-lookup/tz.js"></script>\n', '');
 html = html.replace(/<script src="preload\.js"><\/script>\s*/g, '');
 
 // 3b. the desktop HTML loads the shared contract from shared/; on the web it
