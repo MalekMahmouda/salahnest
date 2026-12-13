@@ -57,7 +57,7 @@
     if (document.getElementById('mushafCss')) return;
     const st = document.createElement('style'); st.id = 'mushafCss';
     st.textContent = `#mushafOv{position:fixed;inset:0;z-index:9100;background:#f6f2e8;color:#2a2418;display:flex;flex-direction:column}
-#mushafOv .mp-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:#0b1611;color:#e9dfc8}
+#mushafOv .mp-bar{direction:rtl;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:#0b1611;color:#e9dfc8}
 #mushafOv .mp-bar button,.mp-root .mp-act button{border:0;border-radius:10px;padding:8px 12px;background:rgba(233,223,200,.14);color:inherit;font:inherit}
 #mushafOv .mp-bar input{width:64px;text-align:center;border-radius:8px;border:1px solid rgba(233,223,200,.4);padding:6px;background:transparent;color:inherit}
 .mp-root .mp-body{flex:1;overflow-x:hidden;overflow-y:auto;min-width:0;padding:10px 10px 12px;display:flex;justify-content:center;align-items:stretch;background:#f6f2e8}
@@ -133,7 +133,7 @@ body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .m
 .mp-inline .mp-ib:hover{background:rgba(0,0,0,.06)}
 .mp-inline .mp-ib svg{width:24px;height:24px}
 .mp-inline .mp-ib span{display:none}
-.mp-inline .mp-nav{direction:rtl;display:flex;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto 14px;padding:0 8px;font:500 13px 'Cairo','Tajawal',sans-serif;color:#57534b}
+.mp-inline .mp-nav{display:flex;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto 14px;padding:0 8px;font:500 13px 'Cairo','Tajawal',sans-serif;color:#57534b}
 .mp-inline .mp-nav button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;opacity:.85;display:inline-flex;gap:4px;align-items:center}
 .mp-inline .mp-nav button[disabled]{opacity:.3;cursor:default}
 .mp-inline .mp-nav .mp-mid{display:inline-flex;gap:6px;align-items:center;color:#222}
@@ -352,9 +352,8 @@ body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .m
     const c = cur(); const mid = document.getElementById('mpMid'); if (!mid) return;
     mid.textContent = surahLabel(c.s);
     const ps = document.getElementById('mpPS'), ns = document.getElementById('mpNS');
-    const lab = (b, n) => { b.querySelector('span').textContent = surahLabel(n); b.disabled = n < 1 || n > 114; b.style.visibility = n < 1 || n > 114 ? 'hidden' : ''; };
+    const lab = (b, n) => { b.querySelector('.mp-surah-label').textContent = surahLabel(n); b.disabled = n < 1 || n > 114; b.style.visibility = n < 1 || n > 114 ? 'hidden' : ''; };
     lab(ps, c.s - 1); lab(ns, c.s + 1);
-    ps.firstChild.textContent = isAr() ? '‹ ' : '‹ '; 
   }
   async function goSurah(n) {
     if (n < 1 || n > 114) return;
@@ -411,7 +410,7 @@ body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .m
       <button class="mp-ib" id="mpTaf" type="button" title="${T('تفسير الآية', 'Tafsir')}">${ICO.book}<span>${T('تفسير', 'Tafsir')}</span></button>
       <button class="mp-ib" id="mpFs" type="button" title="${T('ملء الشاشة', 'Fullscreen')}">${ICO.fs}<span></span></button>
     </div>
-    <div class="mp-nav"><button type="button" id="mpPS">‹ <span></span></button><span class="mp-mid"><span id="mpMid"></span><span class="mp-pg"><button id="mpPrev" type="button" aria-label="Previous page">›</button><input id="mpNum" type="number" min="1" max="604" inputmode="numeric" aria-label="Page"><button id="mpNext" type="button" aria-label="Next page">‹</button></span></span><button type="button" id="mpNS"><span></span> ›</button></div>
+    <div class="mp-nav"><button type="button" id="mpPS"><span class="dir-arrow" dir="ltr" aria-hidden="true">‹</span><span class="mp-surah-label"></span></button><span class="mp-mid"><span id="mpMid"></span><span class="mp-pg"><button id="mpPrev" type="button" aria-label="${T('الصفحة السابقة', 'Previous page')}" dir="ltr">›</button><input id="mpNum" type="number" min="1" max="604" inputmode="numeric" aria-label="Page"><button id="mpNext" type="button" aria-label="${T('الصفحة التالية', 'Next page')}" dir="ltr">‹</button></span></span><button type="button" id="mpNS"><span class="mp-surah-label"></span><span class="dir-arrow" dir="ltr" aria-hidden="true">›</span></button></div>
     <div class="mp-cards" id="mpCards" hidden></div>
     <div class="mp-info" id="mpInfoRow"><span id="mpTitle"></span></div><div class="mp-body" id="mpBody"></div><div class="mp-act" id="mpAct"></div>`;
     const wrap = host.closest('.mushaf-wrap'); if (wrap) wrap.classList.add('mp-wide');
@@ -446,9 +445,9 @@ body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .m
   async function open(s, a) {
     hooks = {}; close(); ensureStyle();
     const ov = document.createElement('div'); ov.id = 'mushafOv'; ov.className = 'mp-root'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-    ov.innerHTML = `<div class="mp-bar"><button id="mpX" aria-label="Close">✕</button><button id="mpPrev" aria-label="Previous page">›</button>
+    ov.innerHTML = `<div class="mp-bar"><button id="mpX" aria-label="Close">✕</button><button id="mpPrev" aria-label="${T('الصفحة السابقة', 'Previous page')}" dir="ltr">›</button>
       <span id="mpTitle" style="flex:1;text-align:center"></span>
-      <input id="mpNum" type="number" min="1" max="604" inputmode="numeric" aria-label="Page"><button id="mpGo">${T('اذهب', 'Go')}</button><button id="mpNext" aria-label="Next page">‹</button></div>
+      <input id="mpNum" type="number" min="1" max="604" inputmode="numeric" aria-label="Page"><button id="mpGo">${T('اذهب', 'Go')}</button><button id="mpNext" aria-label="${T('الصفحة التالية', 'Next page')}" dir="ltr">‹</button></div>
       <div class="mp-body" id="mpBody"></div><div class="mp-act" id="mpAct"></div>`;
     document.body.appendChild(ov);
     document.getElementById('mpX').onclick = close;
