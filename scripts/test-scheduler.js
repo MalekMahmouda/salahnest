@@ -36,7 +36,7 @@ function section(name) { console.log('\n— ' + name + ' —'); }
 
 const BASE_CFG = {
   lat: 21.3891, lon: 39.8579, method: '4', madhab: 'shafi',
-  offsets: {}, notif: true, notifMin: 10, adhan: true, adhanPerPrayer: {},
+  offsets: {}, notif: true, notifMin: 10, adhanEnabled: true, adhanPerPrayer: {},
   adhanVol: 0.5, adhanType: 'alafasy', lang: 'en', tz: '', preMin: {}, adhanProfiles: {},
 };
 
@@ -300,13 +300,13 @@ section('10. v1.3.2 azan switch contract (adhanEnabled, overlay decouple)');
     return app;
   };
 
-  // P10: the canonical switch drives the event; legacy `adhan` still works.
+  // P10: the canonical switch drives the event; legacy data is migrated before reaching the scheduler.
   const on = tickTo({ adhan: false, adhanEnabled: true }, dhuhr + 5000);
   ok(on.count('adhan', 'Dhuhr') === 1, 'adhanEnabled=true → adhan event fires (canonical switch wins)');
   const off = tickTo({ adhan: false, adhanEnabled: false }, dhuhr + 5000);
   ok(off.count('adhan', 'Dhuhr') === 0, 'adhanEnabled=false → NO adhan event');
-  const legacy = tickTo({ adhan: true }, dhuhr + 5000);
-  ok(legacy.count('adhan', 'Dhuhr') === 1, 'legacy adhan=true still honored when canonical absent');
+  const legacy = tickTo({ adhan: true, adhanEnabled: undefined }, dhuhr + 5000);
+  ok(legacy.count('adhan', 'Dhuhr') === 0, 'scheduler does not interpret the legacy key');
   const bothOff = tickTo({ adhan: true, adhanEnabled: false }, dhuhr + 5000);
   ok(bothOff.count('adhan', 'Dhuhr') === 0, 'canonical false overrides legacy true (no ambiguity)');
 
