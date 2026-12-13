@@ -1066,7 +1066,9 @@ function announceNextPrayer(info) {
   status.textContent = `${t('nextPrayer')}: ${name}, ${fmtAtLoc(info.next.at)}${info.isTomorrow ? ` · ${t('tomorrow')}` : ''}`;
 }
 function tick() {
-  if (!S.times) {
+  // Cached HH:MM strings cannot drive the countdown on devices in another
+  // timezone. Wait for real instants when a local engine is available.
+  if (!S.times || (!S.todaySchedule && (IS_DESKTOP || window.__ptAdhan))) {
     // Loading state: skeleton where the digits will be (no more "--:--:--").
     const M = window.PTMotion;
     if (M) { M.skeleton($('heroCd')); const mCd0 = $('mCd'); if (mCd0) M.skeleton(mCd0); }
