@@ -338,10 +338,7 @@ function createScheduler(opts = {}) {
           bus.emit('prayer-time', { prayer, time: fmtInTz(at, cfg.tz), lang: cfg.lang || 'en', dayKey });
           dlog('Notification: sent');
         }
-        // v1.3.2 P10: adhanEnabled is THE authoritative azan switch; legacy
-        // `adhan` is accepted only when the canonical name is absent.
-        const azanFlag = cfg.adhanEnabled !== undefined ? cfg.adhanEnabled : cfg.adhan;
-        const azanOn = azanFlag === true || azanFlag === 'true';
+        const azanOn = cfg.adhanEnabled === true;
         const perPrayerMuted = !!(cfg.adhanPerPrayer && cfg.adhanPerPrayer[prayer] === false);
         const adhanOn = azanOn && !perPrayerMuted;
         // v1.4.0 recovery cap: only replay the adhan if it is recent enough
@@ -352,7 +349,7 @@ function createScheduler(opts = {}) {
           if (tooLate) {
             // Boundary: sleep gap > 15 min → notification already covered the
             // prayer; replaying hours-old audio would be worse than silence.
-            log('adhan skipped', { prayer, time: hhmm(at), azanOn, perPrayerMuted, azanFlag, reason: 'missed-too-long', lateMs, dayKey });
+            log('adhan skipped', { prayer, time: hhmm(at), azanOn, perPrayerMuted, reason: 'missed-too-long', lateMs, dayKey });
           } else {
             const vol = resolveVolume(prayer);
             dlog(`Adhan: triggered (volume ${Math.round(vol * 100)}%)${recovered ? ' — recovered after gap' : ''}`);
@@ -365,7 +362,7 @@ function createScheduler(opts = {}) {
           }
         } else {
           // Boundary: WHY nothing fired — the #1 "why no azan?" answer.
-          log('adhan skipped', { prayer, time: hhmm(at), azanOn, perPrayerMuted, azanFlag, dayKey });
+          log('adhan skipped', { prayer, time: hhmm(at), azanOn, perPrayerMuted, dayKey });
         }
       }
     }
@@ -400,8 +397,8 @@ function createScheduler(opts = {}) {
       state.cfg = cfg;
       // Boundary: the EFFECTIVE config the scheduler will actually use.
       log('scheduler config accepted', {
-        adhanEnabled: cfg.adhanEnabled !== undefined ? cfg.adhanEnabled : cfg.adhan,
-        adhan: cfg.adhan, notif: cfg.notif, notifMin: cfg.notifMin,
+        adhanEnabled: cfg.adhanEnabled === true,
+        notif: cfg.notif, notifMin: cfg.notifMin,
         method: cfg.method, madhab: cfg.madhab, tz: cfg.tz || '',
         lat: cfg.lat, lon: cfg.lon,
         perPrayerMuted: cfg.adhanPerPrayer

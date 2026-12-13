@@ -56,6 +56,14 @@ test('Quran verses, search results, and bookmarks support keyboard activation', 
   assert.match(reader, /aria-label="\$\{S\.lang === 'ar' \? 'إزالة العلامة المرجعية' : 'Remove bookmark'\}"/);
 });
 
+test('next prayer changes have an atomic live region without announcing the countdown every second', () => {
+  assert.match(html, /id="prayerAnnouncement"[^>]*role="status"[^>]*aria-atomic="true"/);
+  assert.match(app, /if \(key === nextPrayerAnnouncementKey\) return;/);
+  assert.match(app, /!S\.todaySchedule && \(IS_DESKTOP \|\| window\.__ptAdhan\)/);
+  assert.doesNotMatch(html, /id="(?:heroCd|mCd)"[^>]*aria-live/);
+  assert.match(css, /\.azan-status\{[^}]*color:var\(--gold-ink\)/);
+});
+
 test('full-screen adhan dialog has focus handling, Escape close, and a tab trap', () => {
   assert.match(html, /id="azanOverlay"[^>]*role="dialog"[^>]*tabindex="-1"/);
   assert.match(app, /let _azanOpener = null/);

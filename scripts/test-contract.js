@@ -157,7 +157,7 @@ section('4. Midnight rollover & calendar parity');
   s.bus.on('prayer-time', (p) => events.push(p));
   let now = todayAt(0, 5);
   s._setClock(() => now);
-  s.updateConfig({ lat: 21.3891, lon: 39.8579, method: '4', madhab: 'shafi', offsets: {}, notif: true, notifMin: 10, adhan: false, tz: '' });
+  s.updateConfig({ lat: 21.3891, lon: 39.8579, method: '4', madhab: 'shafi', offsets: {}, notif: true, notifMin: 10, adhanEnabled: false, tz: '' });
   s.tick();
   // Fire Isha, then cross midnight: Isha must not re-fire.
   const pt = new adhan.PrayerTimes(new adhan.Coordinates(21.3891, 39.8579), new Date(), adhan.CalculationMethod.UmmAlQura());
@@ -256,7 +256,7 @@ section('6. netFetch query-key isolation + per-request timeout');
     .replace('NET_TIMEOUT_MS = 12000', 'NET_TIMEOUT_MS = 120'); // fast test timeout
   const files = ['shared/pt-engine.js', 'js/data.js', 'js/platform.js', 'js/compass.js'];
   const bundle = files.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n;\n') + '\n;\n' + appSrc;
-  const sandboxCode = bundle + '\n;globalThis.__exports = { netFetch, useGPS, resolveTz, activeLocTz, nextPrayerInfo, refreshTodaySchedule, msToNextLocationMidnight, fmtAtLoc, revGeo, fetchByCity, load, saveLoc, roundKey, _revGeo, S, setLoc: (lat, lon) => { S.lat = lat; S.lon = lon; } };';
+  const sandboxCode = bundle + '\n;globalThis.__exports = { netFetch, useGPS, resolveTz, activeLocTz, nextPrayerInfo, refreshTodaySchedule, msToNextLocationMidnight, fmtDate, fmtAtLoc, revGeo, fetchByCity, load, saveLoc, roundKey, _revGeo, S, setLoc: (lat, lon) => { S.lat = lat; S.lon = lon; } };';
   try { new Function(sandboxCode)(); } catch (e) { /* init continues async */ }
   const X = globalThis.__exports || {};
   ok(typeof X.netFetch === 'function', 'renderer sandbox booted (netFetch exposed)');
@@ -268,6 +268,14 @@ section('6. netFetch query-key isolation + per-request timeout');
     ok(startupGpsRequests.length === 0, 'empty-storage startup does not query browser geolocation');
     ok(X.S.lat === 21.3891 && X.S.lon === 39.8579 && X.S.city === 'Makkah',
       'empty-storage startup uses the announced Makkah fallback');
+
+    store.set('pts', JSON.stringify({ adhan: true, notif: true, adhanVol: 0.5 }));
+    X.load();
+    ok(X.S.cfg.adhanEnabled === true && X.S.cfg.notif && X.S.cfg.adhanVol === 0.5 && !('adhan' in JSON.parse(store.get('pts'))),
+      'existing enabled adhan is migrated without touching other preferences');
+    store.set('pts', JSON.stringify({ adhan: true, adhanEnabled: false }));
+    X.load();
+    ok(X.S.cfg.adhanEnabled === false, 'new explicit OFF wins over legacy ON');
 
     // Legacy ptl labels had no coordinate provenance; discard them rather
     // than display an Egypt locality against Riyadh GPS coordinates.
@@ -386,6 +394,20 @@ section('6. netFetch query-key isolation + per-request timeout');
     ok(cached._loc === '21.4225,39.8262' && cached['21.42,39.83'] === 'Asia/Riyadh',
       'tz cache keyed by rounded coordinates and location-stamped');
 
+    const lookup = window.tzLookup;
+    delete window.tzLookup;
+    window.tzlookup = lookup;
+    X.setLoc(35.6895, 139.6917);
+    store.set('pttz', JSON.stringify({ _loc: '35.6895,139.6917', '35.69,139.69': '' }));
+    ok(X.resolveTz() === 'Asia/Tokyo', 'desktop classic-script lookup recovers a legacy empty cache');
+    const realStorage = globalThis.localStorage;
+    globalThis.localStorage = { getItem() { throw new Error('blocked'); } };
+    X.setLoc(51.5072, -0.1276);
+    ok(X.resolveTz() === 'Europe/London', 'the offline lookup does not require localStorage');
+    globalThis.localStorage = realStorage;
+    delete window.tzlookup;
+    window.tzLookup = lookup;
+
     // 6e. Instant-based next-prayer logic (no device-tz re-parsing).
     const dISO = new Date().toISOString().slice(0, 10);
     const day = Engine.computeDayInstant({ lat: 21.3891, lon: 39.8579, method: '4', madhab: 'shafi' },
@@ -420,6 +442,18 @@ section('6. netFetch query-key isolation + per-request timeout');
     const zk = Engine.zonedToday('Asia/Tokyo', new Date('2026-09-29T15:30:00Z'));
     ok(X.S.todaySchedule && X.S.todaySchedule.date === '2026-09-30' && X.S.todaySchedule.date === zk.key,
       'refreshTodaySchedule uses the location-zoned day (Tokyo 2026-09-30, got ' + (X.S.todaySchedule && X.S.todaySchedule.date) + ')');
+
+    ok(X.fmtDate(new Date('2026-09-29T15:30:00Z'), { day: 'numeric' }) === '30',
+      'dashboard date heading follows the active location day');
+
+    X.setLoc(51.5072, -0.1276);
+    const evening = new Date('2026-10-24T22:30:00Z');
+    await X.refreshTodaySchedule(evening);
+    const next = X.nextPrayerInfo(evening);
+    const london = { lat: 51.5072, lon: -0.1276, method: X.S.cfg.method, madhab: X.S.cfg.madhab, offsets: X.S.cfg.offsets, tz: 'Europe/London' };
+    const realFajr = Engine.computeDayInstant(london, 2026, 10, 25, deps).instants.Fajr;
+    ok(next.isTomorrow && next.next.at.getTime() === realFajr && realFajr !== X.S.todaySchedule.instants.Fajr + 86400000,
+      'tomorrow’s Fajr comes from the next location calendar day, not today plus 24 hours');
 
     // 6h. B3: msToNextLocationMidnight — exact against a 1s reference scan.
     const scanMidnight = (tz, from, dayKey) => {
@@ -784,7 +818,7 @@ function runArtifactChecks() {
     'Arabic location copy and saved-place labels refresh with the selected language');
   ok(appSrc.includes("require('tz-lookup')") === false && read('main/main.js').includes("require('tz-lookup')"),
     'desktop main resolves tz offline via tz-lookup');
-  ok(read('preload.js').includes('tzLookup'), 'desktop preload exposes tzLookup to the renderer');
+  ok(html.includes('node_modules/tz-lookup/tz.js'), 'desktop loads its offline timezone database before app.js');
   ok(appSrc.includes('window.tzLookup'), 'renderer resolveTz uses the offline lookup');
 
   const tz = require('tz-lookup');
@@ -847,15 +881,16 @@ function runArtifactChecks() {
   ok(RES.resolveAdhanAudio('does-not-exist').kind === 'bundled', 'unknown reciter falls back to default.mp3');
 
   // P9/P10: one canonical switch renderer→preload→main→scheduler + dedup.
-  ok(appSrc.includes('adhanEnabled') && appSrc.includes('adhan: adhanEnabled'), 'renderer sends canonical adhanEnabled (+legacy twin)');
+  ok(appSrc.includes('adhanEnabled, adhanPerPrayer:') && !appSrc.includes('adhan: adhanEnabled'), 'renderer sends only canonical adhanEnabled');
   ok(appSrc.includes('lastPushedCfg'), 'renderer dedups identical config pushes (P9)');
   ok(appSrc.includes("PT.debug('config push'"), 'every real config push is logged with its trigger (P9)');
   ok(read('preload.js').includes('adhanEnabled'), 'preload bridge forwards adhanEnabled');
-  ok(mainSrc.includes('cfg.adhanEnabled !== undefined ? cfg.adhanEnabled'), 'main normalizes the azan switch once at the IPC boundary');
+  ok(read('preload.js').includes('adhanEnabled: c.adhanEnabled === true'), 'preload forwards a strict boolean');
+  ok(read('preload.js').includes('iqamaMin: parseNotifMin(c.iqamaMin, 0, 0, 60)'), 'desktop bridge forwards the iqama delay');
   ok(mainSrc.includes("azlog('azan switch changed'"), 'azan switch changes are logged');
-  ok(mainSrc.includes('adhanEnabled, adhan: adhanEnabled }'), 'scheduler receives the normalized boolean on both keys');
+  ok(mainSrc.includes('scheduler.updateConfig(toScheduler)'), 'scheduler receives the same canonical config');
   const schedSrc = read('main/scheduler.js');
-  ok(schedSrc.includes('cfg.adhanEnabled !== undefined ? cfg.adhanEnabled : cfg.adhan'), 'scheduler reads the canonical switch with legacy fallback');
+  ok(schedSrc.includes('const azanOn = cfg.adhanEnabled === true'), 'scheduler reads only the canonical switch');
 
   // P15: the overlay setting must never silently disable azan AUDIO.
   ok(!/overlay disabled by setting/.test(mainSrc), 'audio is no longer skipped when the overlay is off (P15 decouple)');
@@ -948,7 +983,7 @@ function runArtifactChecks() {
   // R3/R4/R5: tray, AppUserModelId, main-side tz.
   ok(!traySrc.includes('try { rebuild(null)'), 'tray click handler no longer wipes the menu');
   ok(mainSrc2.includes("setAppUserModelId('com.malek.prayertimes')"), 'AppUserModelId matches the electron-builder appId');
-  ok(mainSrc2.includes("require('tz-lookup')") && mainSrc2.includes('!cfg.tz'), 'empty cfg.tz is resolved in MAIN (sandboxed preload cannot require)');
+  ok(mainSrc2.includes("require('tz-lookup')") && mainSrc2.includes('withLocationTimezone(cfg)'), 'empty cfg.tz is resolved in MAIN (sandboxed preload cannot require)');
   ok(!/require\('tz-lookup'\)/.test(read('preload.js')) && !/exposeInMainWorld\('tzLookup'/.test(read('preload.js')), 'preload no longer bridges tz-lookup (no require, no expose)');
   ok(mainSrc2.includes("!process.argv.includes('--hidden')) win.show()"), '--hidden autostart never shows the window');
 
@@ -962,7 +997,7 @@ function runArtifactChecks() {
   ok(mobileSrc.includes('DAYS = 14') && mobileSrc.includes('MAX_NOTIFS = 215'), '14-day horizon with a 215-notification cap (adhan + pre + iqama)');
   ok(mobileSrc.includes('changeExactNotificationSetting'), 'exact-alarms settings path wired (requestExactAlarms)');
   ok(entrySrc.includes("App.addListener('backButton'"), 'Android back button closes overlays before exiting');
-  ok(read('js/app.js').includes('adhanEnabled: !!S.cfg.adhan, adhanType: S.cfg.adhanType'), 'pushMobile sends the adhan switch + reciter');
+  ok(read('js/app.js').includes('adhanEnabled: S.cfg.adhanEnabled, adhanType: S.cfg.adhanType'), 'pushMobile sends the adhan switch + reciter');
   ok(read('prayer-times.html').includes('androidAzanNote'), 'Android azan honesty note present');
 
   // Packaging / privacy / licensing.

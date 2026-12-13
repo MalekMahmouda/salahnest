@@ -3,7 +3,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -170,20 +169,33 @@ test('responsive mode changes preserve every page except the prayers/mobile-home
   assert.equal(transition('mhome', true, false), 'page-prayers');
 });
 
-test('GPS safeguards remain unchanged; arrival animation is added only on successful explicit updates', () => {
-  const baseline = execFileSync('git', ['show', '947d18d8aab2241fa30c5eb1e3b21215368dae11:js/app.js'], { cwd: root, encoding: 'utf8' });
-  const gpsRegion = (source) => {
-    const options = source.match(/^const GPS_OPTIONS = .*?;\nconst GPS_POOR_ACCURACY_M = .*?;$/m);
-    const handler = source.match(/^function applyGPSPosition\(pos, requestId, userInitiated\) \{[\s\S]*?^\}/m);
-    assert.ok(options && handler, 'GPS options and guarded position handler exist');
-    return `${options[0]}\n${handler[0]}`;
-  };
-  const baselineGps = gpsRegion(baseline);
-  const successTail = '  if (userInitiated) closeLocModal();\n  return true;\n}';
-  assert.ok(baselineGps.endsWith(successTail), 'baseline success branch is recognized');
-  const expectedGps = baselineGps.replace(successTail,
-    '  if (userInitiated) {\n    closeLocModal();\n    animateLocationArrival();\n  }\n  return true;\n}');
-  assert.equal(gpsRegion(app), expectedGps);
+test('GPS rejects stale, invalid and coarse positions, and animates only successful explicit updates', () => {
+  const events = [];
+  const S = { lat: 24.7, lon: 46.7, lang: 'en' };
+  const context = vm.createContext({
+    S, _locationRequestSeq: 7, GPS_POOR_ACCURACY_M: 5000,
+    isFiniteLat: (n) => Number.isFinite(n) && Math.abs(n) <= 90,
+    isFiniteLon: (n) => Number.isFinite(n) && Math.abs(n) <= 180,
+    ...Object.fromEntries(['showToast', 'updateLocNames', 'closeLocModal', 'makkahFallback',
+      'clearActiveSavedLocation', 'saveLoc', 'revGeo', 'fetchTimes', 'refreshTodaySchedule',
+      'animateLocationArrival'].map((name) => [name, () => events.push(name)])),
+  });
+  const apply = vm.runInContext(`${functionSource(app, 'applyGPSPosition')}\napplyGPSPosition`, context);
+  const fix = (latitude, accuracy) => ({ coords: { latitude, longitude: 139.6917, accuracy } });
+  assert.equal(apply(fix(35.6895, 50), 6, true), false);
+  assert.equal(events.length, 0, 'stale response does nothing');
+  assert.equal(apply(fix(100, 50), 7, true), false);
+  assert.equal(apply(fix(35.6895, 6000), 7, true), false);
+  assert.equal(S.lat, 24.7, 'invalid coordinates or poor accuracy preserve the prior location');
+  assert.ok(!events.includes('animateLocationArrival'));
+  events.length = 0;
+  assert.equal(apply(fix(35.6895, 50), 7, false), true);
+  assert.equal(S.lat, 35.6895);
+  assert.ok(!events.includes('animateLocationArrival'), 'automatic updates have no arrival animation');
+  events.length = 0;
+  assert.equal(apply(fix(35.7, 50), 7, true), true);
+  assert.ok(events.indexOf('animateLocationArrival') > events.indexOf('closeLocModal'));
+  assert.ok(events.includes('refreshTodaySchedule'));
 });
 
 test('PWA reports service-worker registration and offline-shell installation failures', () => {
