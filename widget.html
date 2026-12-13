@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy"
@@ -17,21 +17,21 @@
     display:flex; flex-direction:column;
     -webkit-app-region: drag; /* frameless: whole window drags */
   }
-  .top { display:flex; align-items:center; gap:7px; padding:9px 12px 0; }
+  .top { display:flex; align-items:center; gap:7px; padding:9px 12px 0; flex-shrink:0; }
   .badge { font-size:17px; display:inline-flex; align-items:center; }
   .badge svg { width:17px; height:17px; display:block; }
   .title { flex:1; font-size:10px; letter-spacing:1.4px; text-transform:uppercase; color:var(--wmut); font-weight:700; }
   .btn { -webkit-app-region:no-drag; width:24px; height:24px; border-radius:8px; border:none; background:rgba(255,255,255,.08); color:var(--wfg); font-size:12px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
   .btn:hover { background:rgba(255,255,255,.2); }
-  .card { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:6px 12px 12px; }
+  .card { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 12px; line-height:1.2; }
   .lbl { font-size:9.5px; letter-spacing:1.6px; text-transform:uppercase; color:var(--wmut); font-weight:700; }
   .prayer { font-size:30px; font-weight:700; line-height:1.2; }
   .time { font-size:14px; color:var(--wgold); font-weight:600; font-variant-numeric:tabular-nums; }
-  .cd { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:1px; margin-top:6px; }
+  .cd { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:1px; margin-top:3px; }
   .cdlbl { font-size:9px; color:var(--wmut); letter-spacing:1px; text-transform:uppercase; }
-  .times { display:none; gap:6px; padding:0 12px 12px; flex-wrap:wrap; justify-content:center; }
+  .times { display:none; gap:4px; padding:0 12px 6px; line-height:1.2; flex-wrap:wrap; justify-content:center; }
   .mini .times { display:flex; }
-  .tchip { background:rgba(255,255,255,.07); border-radius:8px; padding:4px 9px; font-size:10.5px; font-variant-numeric:tabular-nums; }
+  .tchip { background:rgba(255,255,255,.07); border-radius:8px; padding:3px 7px; font-size:10.5px; font-variant-numeric:tabular-nums; }
   .tchip b { color:var(--wgold); font-weight:700; }
   body.light { --wbg:#f4f6fa; --wfg:#0a2540; --wmut:#51708c; --wac:#0a6aaa; --wgold:#b45309; }
   body.light .btn, body.light .tchip { background:rgba(0,0,0,.06); }
@@ -48,8 +48,8 @@
   <div class="card">
     <div class="lbl" id="wLbl">Next Prayer</div>
     <div class="prayer" id="wPrayer">—</div>
-    <div class="time" id="wTime">—</div>
-    <div class="cd" id="wCd">--:--:--</div>
+    <div class="time" id="wTime" dir="ltr">—</div>
+    <div class="cd" id="wCd" dir="ltr">--:--:--</div>
     <div class="cdlbl" id="wCdLbl">starts in</div>
   </div>
   <div class="times" id="wTimes"></div>
