@@ -150,4 +150,53 @@ test('reduced-motion media query removes transitions', () => {
   assert.doesNotMatch(block[1], /transition-duration:\.15s/);
 });
 
+test('mobile and desktop prayer history have unique, localized hints', () => {
+  for (const id of ['histHintM', 'histHint']) {
+    assert.equal(html.match(new RegExp(`id="${id}"`, 'g'))?.length, 1, id);
+    assert.match(app, new RegExp(`\\$\\('${id}'\\)[^\\n]*textContent = t\\('hist\\.hint'\\)`));
+  }
+});
+
+test('navigation icons mirror once in RTL and keep their button labels', () => {
+  const icon = '<span class="dir-arrow" dir="ltr" aria-hidden="true">';
+  for (const [id, glyph] of Object.entries({ histPrevM: '‹', histNextM: '›',
+    histPrev: '‹', histNext: '›', calPrev: '‹', calNext: '›', rdBack: '←', rdPrev: '‹', rdNext: '›' })) {
+    const button = html.match(new RegExp(`<button[^>]*id="${id}"[^>]*>(.*?)</button>`));
+    assert.equal(button?.[1], `${icon}${glyph}</span>`, id);
+    assert.match(button[0], /title="[^"]+"/);
+  }
+  assert.match(css, /\[dir=rtl\] \.dir-arrow\{transform:scaleX\(-1\)\}/);
+  const mushaf = read('js/mushaf.js');
+  assert.ok(mushaf.includes(`id="mpPS">${icon}‹</span>`));
+  assert.ok(mushaf.includes(`<span class="mp-surah-label"></span>${icon}›</span></button>`));
+  assert.match(mushaf, /\.mp-inline \.mp-pg\{direction:rtl;/);
+});
+
+test('secondary windows respond to Arabic and English renderer payloads', () => {
+  const vm = require('node:vm');
+  for (const [htmlFile, scriptFile, bridge, event, label, arabic, english, time] of [
+    ['widget.html', 'js/widget.js', 'ptWidget', 'onInfo', 'wLbl', 'الصلاة القادمة', 'Next Prayer', 'wTime'],
+    ['adhan.html', 'js/overlay.js', 'ptOverlay', 'onShow', 'lbl', 'حان وقت الصلاة', 'It is time for prayer', 'timeLine'],
+  ]) {
+    let render;
+    const nodes = new Map();
+    const root = { lang: 'en', dir: 'ltr' };
+    const dom = { documentElement: root, addEventListener() {}, getElementById(id) {
+      if (!nodes.has(id)) nodes.set(id, { textContent: '', dataset: {}, addEventListener() {}, load() {}, play: async () => {} });
+      return nodes.get(id);
+    } };
+    const window = { [bridge]: { [event]: (fn) => { render = fn; }, onMode() {}, getTheme: async () => null } };
+    vm.runInNewContext(read(scriptFile), { document: dom, window, navigator: {}, setInterval() {}, setTimeout() {}, clearTimeout() {} });
+    assert.ok(render, event);
+    for (const [lang, dir, text] of [['en', 'ltr', english], ['ar', 'rtl', arabic], ['en', 'ltr', english]]) {
+      render({ lang, prayer: 'Fajr', time: '05:12', volume: 0.5,
+        next: { prayer: 'Fajr', hhmm: '05:12', countdown: '00:22:15' } });
+      assert.deepEqual(root, { lang, dir });
+      assert.equal(nodes.get(label).textContent, text);
+      assert.equal(nodes.get(time).textContent, '05:12');
+    }
+    assert.match(read(htmlFile), new RegExp(`id="${time}" dir="ltr"`));
+  }
+});
+
 console.log(`${tests} UI accessibility regression checks passed.`);
