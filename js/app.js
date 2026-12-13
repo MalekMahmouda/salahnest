@@ -450,16 +450,7 @@ if (PT) {
     try { localStorage.setItem('pts', JSON.stringify(S.cfg)); } catch (e) { /* keep UI usable */ }
     if (typeof renderSettings === 'function') renderSettings();
   });
-  // Scheduler push (same data the widget/mini get): keeps the hero prayer time
-  // correct when the active saved location uses a non-system timezone.
-  PT.onInfo((info) => {
-    if (!info || !info.next || !S.times) return;
-    const actLoc = (typeof DB3 !== 'undefined' && DB3) ? DB3.locations.find((l) => l.id === DB3.prefs.activeLoc) : null;
-    if (actLoc && actLoc.timezone) {
-      const ht = $('heroTime');
-      if (ht) ht.textContent = info.next.hhmm;
-    }
-  });
+
 }
 
 /* ═══ I18N ═══ */
@@ -484,11 +475,18 @@ window.setLayerOpen = setLayerOpen;
 
 const $ = (id) => document.getElementById(id);
 
-function fmtDate(d, opts) { return d.toLocaleDateString(S.lang === 'ar' ? 'ar-SA' : 'en-US', opts); }
+function fmtDate(d, opts) {
+  const zone = resolveTz();
+  return d.toLocaleDateString(S.lang === 'ar' ? 'ar-SA' : 'en-US', { ...opts, timeZone: zone || undefined });
+}
+function updateTopbarDate() {
+  const date = $('tbDate');
+  if (date) date.textContent = fmtDate(new Date(), { weekday: 'short', day: 'numeric', month: 'short' });
+}
 
 function hijriOf(date) {
   try {
-    return new Intl.DateTimeFormat(S.lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-US-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+    return new Intl.DateTimeFormat(S.lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-US-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: resolveTz() || undefined }).format(date);
   } catch (e) { return ''; }
 }
 function hijriDayNum(date) {
@@ -920,6 +918,7 @@ async function refreshTodaySchedule(now = new Date()) {
 
 /* ═══ DASHBOARD ═══ */
 function renderAll() {
+  updateTopbarDate();
   renderDashboard();
   // The mobile home is a separate DOM tree from the desktop dashboard, so it has
   // to be repainted by the same events. Without this, its hero (next prayer +
@@ -1657,7 +1656,7 @@ function applyLang() {
 
   // Topbar
   $('offBadge').textContent = t('offline');
-  $('tbDate').textContent = fmtDate(new Date(), { weekday: 'short', day: 'numeric', month: 'short' });
+  updateTopbarDate();
 
   // Dashboard labels
   $('lblToday').textContent = S.lang === 'ar' ? 'صلوات اليوم' : "Today's Prayers";
