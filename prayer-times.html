@@ -120,9 +120,9 @@
         <div class="card">
           <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px" id="histHintM">Switch a prayer on when you pray it. Tap the cross to mark it missed. Undo reverses your last change.</div>
           <div class="history-controls" id="histControlsM" role="group">
-            <button class="icon-btn" id="histPrevM" type="button" title="Previous day">‹</button>
+            <button class="icon-btn" id="histPrevM" type="button" title="Previous day"><span class="dir-arrow" dir="ltr" aria-hidden="true">‹</span></button>
             <input type="date" id="histDateM" class="inp">
-            <button class="icon-btn" id="histNextM" type="button" title="Next day">›</button>
+            <button class="icon-btn" id="histNextM" type="button" title="Next day"><span class="dir-arrow" dir="ltr" aria-hidden="true">›</span></button>
             <button class="btn sm" id="histTodayBtnM" type="button">Today</button>
           </div>
           <div id="histChipsM" style="display:flex;gap:8px;flex-wrap:wrap"></div>
@@ -192,9 +192,9 @@
         <div class="sec-lbl" style="margin-top:18px" id="lblHist">Prayer Record</div>
         <div class="card" id="histCard">
           <div class="history-controls" id="histControls" role="group">
-              <button class="icon-btn" id="histPrev" type="button" title="Previous day">‹</button>
+              <button class="icon-btn" id="histPrev" type="button" title="Previous day"><span class="dir-arrow" dir="ltr" aria-hidden="true">‹</span></button>
               <input type="date" id="histDate" class="inp" style="width:160px;padding:6px 10px">
-              <button class="icon-btn" id="histNext" type="button" title="Next day">›</button>
+              <button class="icon-btn" id="histNext" type="button" title="Next day"><span class="dir-arrow" dir="ltr" aria-hidden="true">›</span></button>
             <button class="btn sm" id="histTodayBtn">Today</button>
           </div>
           <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px" id="histHint">Switch a prayer on when you pray it. Tap the cross to mark it missed. Undo reverses your last change.</div>
@@ -208,9 +208,9 @@
         <div class="cal-head">
           <div class="cal-title" id="calTitle">—</div>
           <div class="cal-nav">
-            <button class="icon-btn" id="calPrev" title="Previous month">‹</button>
+            <button class="icon-btn" id="calPrev" title="Previous month"><span class="dir-arrow" dir="ltr" aria-hidden="true">‹</span></button>
             <button class="btn sm" id="calToday">Today</button>
-            <button class="icon-btn" id="calNext" title="Next month">›</button>             <button class="btn sm" id="calExport"><span data-icon="download"></span> CSV</button>
+            <button class="icon-btn" id="calNext" title="Next month"><span class="dir-arrow" dir="ltr" aria-hidden="true">›</span></button>             <button class="btn sm" id="calExport"><span data-icon="download"></span> CSV</button>
           </div>
         </div>
         <div class="cal-grid" id="calDowRow"></div>
@@ -328,13 +328,13 @@
         <div id="qtab-read" style="display:none">
           <p class="quran-font-status" id="quranFontStatus" role="status" aria-live="polite">KFGQPC Hafs by Quran Foundation loads on demand; SalahNest’s installed Arabic fonts remain available offline.</p>
           <div class="mushaf-ctl">
-            <button class="icon-btn" id="rdBack" title="Back to list">←</button>
-            <button class="icon-btn" id="rdPrev" title="Previous surah">‹</button>
+            <button class="icon-btn" id="rdBack" title="Back to list"><span class="dir-arrow" dir="ltr" aria-hidden="true">←</span></button>
+            <button class="icon-btn" id="rdPrev" title="Previous surah"><span class="dir-arrow" dir="ltr" aria-hidden="true">‹</span></button>
             <div style="flex:1;min-width:0;text-align:center">
               <div style="font-weight:700;font-size:15px;font-family:var(--font-ar);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rdTitle">—</div>
               <div style="font-size:10.5px;font-family:var(--font-ui);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rdMeta">—</div>
             </div>
-            <button class="icon-btn" id="rdNext" title="Next surah">›</button>
+            <button class="icon-btn" id="rdNext" title="Next surah"><span class="dir-arrow" dir="ltr" aria-hidden="true">›</span></button>
             <button class="icon-btn" id="rdFontMinus" title="Smaller text">A−</button>
             <button class="icon-btn" id="rdFontPlus" title="Larger text">A+</button>
             <button class="icon-btn" id="rdLine" title="Line spacing">↕</button>
