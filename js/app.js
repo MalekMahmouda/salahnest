@@ -27,10 +27,11 @@ const S = {
   lat: null, lon: null, city: '', country: '', locLabelKey: '',
   times: null, hijri: null,
   nextIdx: -1, lang: 'en',
-  todaySchedule: null, // { timings, sun } from main-process scheduler (offline)
+  todaySchedule: null, // { timings, sun } from the shared prayer engine
+  tomorrowFajr: null,
   cfg: {
     theme: 'islamic', method: '4', madhab: 'shafi',
-    notif: false, adhan: false, beep: true, pulse: true, autoTheme: false, h24: false,
+    notif: false, adhanEnabled: false, beep: true, pulse: true, autoTheme: false, h24: false,
     notifMin: 10, iqamaMin: 0, autoSilent: false, autoSilentMin: 20, adhanType: 'alafasy', adhanVol: 1,
     reciter: 'ar.alafasy',
     adhanPerPrayer: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true },
@@ -62,16 +63,13 @@ function pushCfg() {
       showToast((S.lang === 'ar' ? 'إحداثيات غير صالحة — تحقق من الموقع' : 'Invalid coordinates — check your location'));
       return;
     }
-    // v1.3.2 P10: adhanEnabled is THE authoritative azan switch — one name,
-    // one meaning, everywhere. `adhan` rides along unchanged so older
-    // desktop builds and the mobile adapter keep working during transition.
-    const adhanEnabled = !!S.cfg.adhan;
+    const adhanEnabled = S.cfg.adhanEnabled;
     const out = {
       lat: S.lat, lon: S.lon, method: S.cfg.method,
       madhab: S.cfg.madhab, offsets: S.cfg.offsets,
       notifMin: S.cfg.notifMin, notif: S.cfg.notif, beep: S.cfg.beep,
       iqamaMin: S.cfg.iqamaMin,
-      adhanEnabled, adhan: adhanEnabled, adhanPerPrayer: S.cfg.adhanPerPrayer,
+      adhanEnabled, adhanPerPrayer: S.cfg.adhanPerPrayer,
       adhanType: S.cfg.adhanType, adhanVol: S.cfg.adhanVol,
       lang: S.lang,
       tz: resolveTz(),
@@ -107,42 +105,49 @@ function activeLocTz() {
   return typeof actLoc.timezone === 'string' ? actLoc.timezone : '';
 }
 
-/* Resolve the IANA timezone for the current location:
-   1. saved location's explicit timezone (authoritative — never overwritten)
-   2. computed lookup (tz-lookup / geocoder) cached per rounded coordinates,
-      invalidated when the location changes
-   3. '' → device timezone (last resort; only for locations without a zone) */
+/* An explicit saved zone wins. Only cache valid coordinate lookups; do not
+   pin a missed lookup during startup or make it depend on localStorage. */
+let tzMemo = null;
+let tzWarningKey = '';
 function resolveTz() {
   const stored = activeLocTz();
   if (stored !== null) {
-    if (stored && typeof isValidTimezone === 'function' && isValidTimezone(stored)) return stored;
-    // A saved location with an intentionally blank zone means "use this
-    // device's system zone" (as the editor says), not a coordinate lookup.
+    if (stored && isValidTimezone(stored)) return stored;
+    // Blank on a saved location explicitly means this device's timezone.
     if (stored === '') {
       try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; }
     }
   }
-  if (S.lat == null || S.lon == null) return '';
+  if (S.lat == null || S.lon == null || !isFiniteLat(S.lat) || !isFiniteLon(S.lon)) return '';
+  const loc = `${S.lat.toFixed(4)},${S.lon.toFixed(4)}`;
+  const key = `${S.lat.toFixed(2)},${S.lon.toFixed(2)}`;
+  if (tzMemo && tzMemo.loc === loc) return tzMemo.zone;
   try {
-    const rk = S.lat.toFixed(2) + ',' + S.lon.toFixed(2);
-    const cached = localStorage.getItem('pttz');
-    const map = cached ? JSON.parse(cached) : {};
-    if (map._loc !== S.lat.toFixed(4) + ',' + S.lon.toFixed(4)) {
-      // Location changed → previous coordinate cache is meaningless.
-      Object.keys(map).forEach((k) => { delete map[k]; });
-      map._loc = S.lat.toFixed(4) + ',' + S.lon.toFixed(4);
-      localStorage.setItem('pttz', JSON.stringify(map));
+    const cache = JSON.parse(localStorage.getItem('pttz') || 'null');
+    const zone = cache && cache._loc === loc && cache[key];
+    if (isValidTimezone(zone)) {
+      tzMemo = { loc, zone };
+      return zone;
     }
-    if (map[rk] != null) return map[rk];
-    let tz = '';
-    if (typeof window !== 'undefined' && typeof window.tzLookup === 'function') {
-      tz = window.tzLookup(S.lat, S.lon) || '';
+  } catch (e) { /* storage not available: still use the bundled lookup */ }
+  try {
+    // Android and web expose the bundle as tzLookup; Electron loads the
+    // same dependency as a classic script, without opening the sandbox.
+    const lookup = window.tzLookup || window.tzlookup;
+    if (typeof lookup === 'function') {
+      const zone = lookup(S.lat, S.lon);
+      if (isValidTimezone(zone)) {
+        tzMemo = { loc, zone };
+        try { localStorage.setItem('pttz', JSON.stringify({ _loc: loc, [key]: zone })); } catch (e) { /* in-memory cache is enough */ }
+        return zone;
+      }
     }
-    if (tz && typeof isValidTimezone === 'function' && !isValidTimezone(tz)) tz = '';
-    map[rk] = tz;
-    localStorage.setItem('pttz', JSON.stringify(map));
-    return tz;
-  } catch (e) { return ''; }
+  } catch (e) { /* fall through to a device timezone */ }
+  if (tzWarningKey !== loc && (IS_DESKTOP || typeof (window.tzLookup || window.tzlookup) === 'function')) {
+    tzWarningKey = loc;
+    console.warn('[SalahNest] Could not resolve the location timezone; using the device timezone.');
+  }
+  return '';
 }
 
 /* Absolute "now" for all next/past logic: when the active location lives in
@@ -274,14 +279,14 @@ function pushMobile() {
       tz: resolveTz(),
       // v1.4.0: the adhan switch + reciter pick the Android notification
       // channel (per-reciter adhan sound) — previously not sent at all.
-      adhanEnabled: !!S.cfg.adhan, adhanType: S.cfg.adhanType, beep: S.cfg.beep,
+      adhanEnabled: S.cfg.adhanEnabled, adhanType: S.cfg.adhanType, beep: S.cfg.beep,
     });
   } catch (e) { /* never break the UI */ }
 }
 function pushWebAlerts() {
   if (!window.PTWebAlerts || IS_DESKTOP || (window.Capacitor && window.Capacitor.isNativePlatform())) return;
   window.PTWebAlerts.configure({
-    ...S.cfg, lat: S.lat, lon: S.lon, tz: resolveTz(), lang: S.lang, adhanEnabled: !!S.cfg.adhan,
+    ...S.cfg, lat: S.lat, lon: S.lon, tz: resolveTz(), lang: S.lang,
   }, {
     onAdhan: (prayer) => { showAzanScreen(prayer); playAdhanBrowser(prayer); },
     onBeep: beep,
@@ -402,7 +407,7 @@ function renderMHome() {
     : hijriOf(new Date());
   $('mNextLbl').textContent = t('nextPrayer');
   $('mName').textContent = S.lang === 'ar' ? AR_PRAYER[info.next.prayer] : info.next.prayer;
-  $('mTime').textContent = showAt(info.next.prayer) + (info.isTomorrow ? ` · ${t('tomorrow')}` : '');
+  $('mTime').textContent = ((I && Number.isFinite(I[info.next.prayer])) ? fmtAtLoc(info.next.at) : fmt(info.next.at)) + (info.isTomorrow ? ` · ${t('tomorrow')}` : '');
   $('mCdLbl').textContent = t('startsIn');
   const now = instantNow();
   $('mStrip').innerHTML = PRAYERS.map((p, i) => {
@@ -495,7 +500,19 @@ function hijriDayNum(date) {
 /* ═══ PERSISTENCE (same keys as Phase 1) ═══ */
 function load() {
   try {
-    const s = localStorage.getItem('pts'); if (s) S.cfg = deepMerge(defaultCfg(), JSON.parse(s));
+    const s = localStorage.getItem('pts');
+    if (s) {
+      const stored = JSON.parse(s);
+      if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+        const { adhan, ...cfg } = stored;
+        const flag = cfg.adhanEnabled ?? adhan;
+        cfg.adhanEnabled = flag === true || flag === 'true';
+        S.cfg = deepMerge(defaultCfg(), cfg);
+        if (Object.prototype.hasOwnProperty.call(stored, 'adhan')) {
+          try { localStorage.setItem('pts', JSON.stringify(S.cfg)); } catch (e) { /* valid for this session */ }
+        }
+      }
+    }
     if (s && S.cfg.methodAutoDone === undefined) S.cfg.methodAutoDone = true; // existing installs keep their method
     const l = localStorage.getItem('ptl');
     if (l) {
@@ -866,6 +883,7 @@ function autoMethodForCountry(code) {
 }
 
 /* ═══ OFFLINE SCHEDULE (platform adapter: main process on desktop, adhan lib on mobile/browser) ═══ */
+let scheduleRefreshId = 0;
 async function refreshTodaySchedule(now = new Date()) {
   if (S.lat == null || !window.Plat) return;
   try {
@@ -876,10 +894,17 @@ async function refreshTodaySchedule(now = new Date()) {
     const E = (typeof window !== 'undefined') ? window.PT_ENGINE : null;
     const tz = resolveTz();
     const locDay = (E && E.zonedToday) ? E.zonedToday(tz, now) : { key: localDateKey(now) };
-    S.todaySchedule = await window.Plat.getDay(locDay.key, {
-      lat: S.lat, lon: S.lon, method: S.cfg.method, madhab: S.cfg.madhab,
-      offsets: S.cfg.offsets, tz,
-    });
+    const refreshId = ++scheduleRefreshId;
+    const cfg = { lat: S.lat, lon: S.lon, method: S.cfg.method, madhab: S.cfg.madhab, offsets: S.cfg.offsets, tz };
+    const nextDay = new Date(`${locDay.key}T00:00:00Z`);
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+    const [today, tomorrow] = await Promise.all([
+      window.Plat.getDay(locDay.key, cfg),
+      window.Plat.getDay(nextDay.toISOString().slice(0, 10), cfg).catch(() => null),
+    ]);
+    if (refreshId !== scheduleRefreshId || cfg.lat !== S.lat || cfg.lon !== S.lon || tz !== resolveTz()) return;
+    S.todaySchedule = today;
+    S.tomorrowFajr = today && tomorrow && tomorrow.instants ? tomorrow.instants.Fajr : null;
     if (S.todaySchedule && S.todaySchedule.timings) {
       // SINGLE SOURCE OF TRUTH: what the dashboard shows is what the
       // scheduler fires (offsets already applied by the same engine).
@@ -914,9 +939,8 @@ function renderAll() {
   updateLocNames();
 }
 
-function nextPrayerInfo() {
+function nextPrayerInfo(now = instantNow()) {
   if (!S.times) return null;
-  const now = instantNow();
   // Absolute instants from the calculation contract when available — never
   // re-parse "HH:MM" through the device timezone. Fallback (plain browser
   // without the engine) keeps the legacy string path.
@@ -928,11 +952,11 @@ function nextPrayerInfo() {
   let next = list.find((x) => x.at > now);
   let isTomorrow = false;
   if (!next) {
-    // All of today's prayers passed → tomorrow's Fajr. With the contract,
-    // approximate its absolute instant as +24h on today's Fajr (drift well
-    // under a minute; refreshTodaySchedule corrects it hourly and at
-    // midnight). Legacy string path keeps the device-local +1 day.
-    if (I && Number.isFinite(I.Fajr)) {
+    // The next calendar day's Fajr can move relative to today, especially
+    // at a DST change. Only estimate if the calculation is unavailable.
+    if (Number.isFinite(S.tomorrowFajr) && S.tomorrowFajr > now) {
+      next = { prayer: 'Fajr', at: new Date(S.tomorrowFajr) };
+    } else if (I && Number.isFinite(I.Fajr)) {
       next = { prayer: 'Fajr', at: new Date(I.Fajr + 86400000) };
     } else {
       const d = adjTime('Fajr', S.times.Fajr); d.setDate(d.getDate() + 1);
@@ -953,7 +977,7 @@ function renderDashboard() {
   const atOf = (p) => (I && Number.isFinite(I[p])) ? new Date(I[p]) : adjTime(p, S.times[p]);
   const showAt = (p) => (I && Number.isFinite(I[p])) ? fmtAtLoc(atOf(p)) : fmt(atOf(p));
   $('heroName').textContent = S.lang === 'ar' ? AR_PRAYER[info.next.prayer] : info.next.prayer;
-  $('heroTime').textContent = showAt(info.next.prayer) + (info.isTomorrow ? ` · ${t('tomorrow')}` : '');
+  $('heroTime').textContent = ((I && Number.isFinite(I[info.next.prayer])) ? fmtAtLoc(info.next.at) : fmt(info.next.at)) + (info.isTomorrow ? ` · ${t('tomorrow')}` : '');
   $('heroGreg').textContent = fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   $('heroHijri').textContent = S.hijri
     ? `${S.hijri.day} ${(S.lang === 'ar' ? HMA : HME)[parseInt(S.hijri.month.number) - 1]} ${S.hijri.year} ${S.lang === 'ar' ? 'هـ' : 'AH'}`
@@ -1032,6 +1056,16 @@ function startCountdown() {
   cdTimer = setInterval(tick, 1000);
   tick();
 }
+let nextPrayerAnnouncementKey = '';
+function announceNextPrayer(info) {
+  const status = $('prayerAnnouncement');
+  if (!status) return;
+  const key = `${info.next.prayer}|${info.next.at.getTime()}|${S.lang}`;
+  if (key === nextPrayerAnnouncementKey) return;
+  nextPrayerAnnouncementKey = key;
+  const name = S.lang === 'ar' ? AR_PRAYER[info.next.prayer] : info.next.prayer;
+  status.textContent = `${t('nextPrayer')}: ${name}, ${fmtAtLoc(info.next.at)}${info.isTomorrow ? ` · ${t('tomorrow')}` : ''}`;
+}
 function tick() {
   if (!S.times) {
     // Loading state: skeleton where the digits will be (no more "--:--:--").
@@ -1041,6 +1075,7 @@ function tick() {
   }
   const info = nextPrayerInfo();
   if (!info) return;
+  announceNextPrayer(info);
   const cdStr = fmtCountdown(info.next.at - instantNow());
   const M = window.PTMotion;
   if (M) M.setCountdown($('heroCd'), cdStr); else $('heroCd').textContent = cdStr;
