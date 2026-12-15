@@ -98,7 +98,7 @@ Security model: `contextIsolation: true`, `sandbox: true`, `nodeIntegration: fal
 - `assets/`, `fonts/`, `data/` — bundled media, fonts, and Quran data.
 - `scripts/`, `.github/workflows/` — build, test, release, and CI automation.
 - `www/` — generated Capacitor web assets (`npm run www`); `dist-web/` — generated installable web/PWA build (`npm run web`).
-- `docs/` — project notes and reviews. Start with [versions](docs/VERSIONS.md), [Android](docs/ANDROID.md), [testing](docs/TESTING.md), the [release checklist](docs/RELEASE-CHECKLIST.md), or the [design-review gallery](docs/design-review/README.md).
+- `docs/` — project notes and reviews. Start with [versions](docs/VERSIONS.md), [Android](docs/ANDROID.md), [testing](docs/TESTING.md), the [release checklist](docs/RELEASE-CHECKLIST.md).
 
 ## Privacy
 
