@@ -1,5 +1,12 @@
 # Changes — SalahNest
 
+## 1.14.1 (Android) / 1.8.1 (Windows) — Settings labels say what each voice control really does
+
+- Fix: in Settings → Adhan, the select that chooses the Quran reciter was labeled "المؤذن" / "Reciter"; it is now "قارئ القرآن" / "Quran Reciter".
+- Fix: the select that chooses the muezzin voice for the prayer-time adhan was labeled "نمط الأذان" / "Adhan style"; it is now "صوت المؤذن" / "Muezzin Voice".
+- Only the labels changed; saved choices keep working as before.
+- Android `versionCode` is `33`, `versionName` `1.14.1`; desktop is `1.8.1`
+
 ## 1.13.0 (Android) / 1.8.0 (Windows) — In-app updates, releases are now "Latest"
 
 - New: Settings has an "App updates" card. The app also checks quietly at start (at most every 6 hours) and offers "Update now" or "Later" when a newer release exists.
