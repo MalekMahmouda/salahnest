@@ -7,8 +7,8 @@
 > 🇸🇦 العربية: [README.ar.md](README.ar.md)
 🌐 **Web app:** https://malekmahmouda.github.io/salahnest/ — installable PWA; its cached app shell is available offline after a successful service-worker install. Network-backed features such as city search and Quran audio still need internet.
 📥 **Downloads:** the production-signed Android APK and Windows installer are published in [GitHub Releases](https://github.com/MalekMahmouda/salahnest/releases). The Windows installer is not Authenticode-signed.
-**Versions:** desktop `1.9.0`; Android `1.15.0` (version code `34`); web/PWA has no separate product version. The GitHub release tag (currently `v1.15.0`) covers all platforms at once, so the Windows installer inside it keeps the desktop version in its file name (`SalahNest-Setup-1.9.0.exe`). See [version sources](docs/VERSIONS.md).
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Web-blue) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Desktop](https://img.shields.io/badge/desktop-1.9.0-green) ![Android](https://img.shields.io/badge/Android-1.15.0-green)
+**Versions:** desktop `1.10.0`; Android `1.16.0` (version code `35`); web/PWA has no separate product version. The GitHub release tag (currently `v1.16.0`) covers all platforms at once, so the Windows installer inside it keeps the desktop version in its file name (`SalahNest-Setup-1.10.0.exe`). See [version sources](docs/VERSIONS.md).
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Web-blue) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Desktop](https://img.shields.io/badge/desktop-1.10.0-green) ![Android](https://img.shields.io/badge/Android-1.16.0-green)
 
 ## Why SalahNest? A free, private Islamic prayer times app
 
@@ -65,7 +65,7 @@ npm start
 ### Build the Windows installer
 
 ```bash
-npm run package:installer   # → dist/SalahNest-Setup-1.9.0.exe
+npm run package:installer   # → dist/SalahNest-Setup-1.10.0.exe
 npm run release             # → release/ folder with SHA-256 checksums
 ```
 
@@ -101,6 +101,8 @@ Security model: `contextIsolation: true`, `sandbox: true`, `nodeIntegration: fal
 - `docs/` — project notes and reviews. Start with [versions](docs/VERSIONS.md), [Android](docs/ANDROID.md), [testing](docs/TESTING.md), the [release checklist](docs/RELEASE-CHECKLIST.md).
 
 ## Privacy
+
+The Ramadan and year-round planner stores its check-ins, water, tasks, habits, goals, and sleep on this device; planner entries are included in the local JSON backup.
 
 Everything personal — settings, prayer history, bookmarks, locations, custom themes — is stored locally on your device. There are no accounts, analytics, or trackers.
 
