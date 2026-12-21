@@ -119,7 +119,6 @@
     window.__recState = st;
     renderSetup(st);
     loadLib().then((lib) => { st.lib = lib; }).catch(() => {});
-    document.getElementById('recS').focus();
   }
   function close() {
     const st = window.__recState;
@@ -161,6 +160,7 @@
     $('recGo').onclick = () => { st.s = +$('recS').value; st.a = Math.max(1, Math.min(Math.trunc(+$('recA').value) || 1, QURAN_DATA.surahs[st.s - 1].ayahs.length)); st.mode = $('recM').value; startSession(st); };
     $('recMis').onclick = () => renderMistakes(st);
     $('recX').onclick = close;
+    $('recS').focus();
   }
 
   function renderMistakes(st) {
@@ -171,7 +171,8 @@
         <div><button class="rec-btn sec" data-s="${m.s}" data-a="${m.a}">${T('أعد المحاولة', 'Practise again')}</button></div></div>`;
     }).join('') : `<div class="rec-sub">${T('لا توجد أخطاء مسجلة.', 'No mistakes recorded.')}</div>`) +
       `<div class="rec-row"><button class="rec-btn sec" id="recBack">${T('رجوع', 'Back')}</button></div>`;
-    document.getElementById('recBack').onclick = () => renderSetup(st);
+    $('recBack').onclick = () => renderSetup(st);
+    $('recBack').focus();
     body().querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => { st.s = +b.dataset.s; st.a = +b.dataset.a; st.mode = 'memorize'; startSession(st); }; });
   }
 
