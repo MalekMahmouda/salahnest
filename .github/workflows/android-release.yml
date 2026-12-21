@@ -15,6 +15,10 @@ on:
         description: "Publish the APK as the Latest release (tag v<versionName>)"
         type: boolean
         default: false
+      draft:
+        description: "Stage the release as a draft for review before publishing"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -75,12 +79,18 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Publish release (Latest)
-        if: ${{ inputs.publish }}
+        if: ${{ inputs.publish || inputs.draft }}
         env:
           GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.draft }}
         run: |
           cd android/app/build/outputs/apk/release
-          gh release create "v${VERSION}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+          if [[ "$DRAFT" == true ]]; then
+            destination=(--draft)
+          else
+            destination=(--latest)
+          fi
+          gh release create "v${VERSION}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" "${destination[@]}" \
             --title "SalahNest Android ${VERSION}" \
             --notes "Android ${VERSION} (version code ${VERSION_CODE}), package com.malek.prayertimes. Sideload APK, not on Google Play. Signed with the existing SalahNest release key, built from main by GitHub Actions. Verify the download with the SHA-256 file." \
             ./*.apk ./*.sha256
