@@ -1,5 +1,11 @@
 # Changes — SalahNest
 
+## 1.15.0 (Android) / 1.9.0 (Windows) - Redesigned SalahNest
+
+- New phone navigation dock and desktop sidebar, with a redesigned Today screen and prayer check-in.
+- Reorganized the prayer calendar, Qibla, Quran reader and recitation, Dhikr, activity, settings and downloads.
+- The Android app keeps its package ID and release signing key (version code 34). The Windows x64 installer remains unsigned.
+
 ## 1.14.1 (Android) / 1.8.1 (Windows) — Settings labels say what each voice control really does
 
 - Fix: in Settings → Adhan, the select that chooses the Quran reciter was labeled "المؤذن" / "Reciter"; it is now "قارئ القرآن" / "Quran Reciter".

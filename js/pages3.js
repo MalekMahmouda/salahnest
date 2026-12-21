@@ -17,11 +17,85 @@ const HIST_META = {
   done: { icon: '', lbl: { en: 'Completed', ar: 'مكتملة' }, cls: 'hs-done' },
   missed: { icon: '', lbl: { en: 'Missed', ar: 'فائتة' }, cls: 'hs-missed' },
 };
-let histDate = dateKeyOf(new Date());
+let histDate = null; // null follows the active location’s current prayer date
+const viewedHistoryDay = () => histDate || locationDateKey(new Date());
 let histUndo = null;
+let homeCheckinPaint = '';
 
-function updateHistoryControls() {
-  ['histDate', 'histDateM'].forEach((id) => { const el = $(id); if (el) el.value = histDate; });
+function homeCheckinState(now = new Date()) {
+  const tz = resolveTz();
+  const day = locationDateKey(now, tz);
+  const schedule = S.todaySchedule;
+  const ready = schedule?.date === day && schedule.instants && S.todayScheduleSettings ===
+    scheduleSettingsKey({ ...S.cfg, lat: S.lat, lon: S.lon, tz });
+  // Catch-up logs belong in History. Quick check-in offers the most recently
+  // started prayer in this location's current-day timetable.
+  let prayer = '', latest = -Infinity;
+  if (ready) for (const p of PRAYERS) {
+    const at = schedule.instants[p];
+    if (Number.isFinite(at) && at <= +now && at > latest) { latest = at; prayer = p; }
+  }
+  return { day, prayer, ready: !!ready };
+}
+
+window.renderHomeCheckin = function renderHomeCheckin(force = false) {
+  const { day, prayer, ready } = homeCheckinState();
+  const paint = `${day}|${prayer}|${ready}|${S.lang}`;
+  if (!force && paint === homeCheckinPaint) return;
+  homeCheckinPaint = paint;
+  const ar = S.lang === 'ar';
+  const rec = Store3.historyGet(DB3, day);
+  const done = PRAYERS.filter((p) => rec[p] === 'done').length;
+  const streak = Store3.fullPrayerStreak(DB3, day);
+  const n = (value) => value.toLocaleString(ar ? 'ar-EG' : 'en');
+  const name = ar ? AR_PRAYER[prayer] : prayer;
+  const checked = !!prayer && rec[prayer] === 'done';
+  const recordLabel = !ready ? (ar ? 'في انتظار مواقيت الصلاة' : 'Waiting for prayer times')
+    : !prayer ? (ar ? 'لم يحن وقت أول صلاة بعد' : 'Before the first prayer')
+    : checked ? (ar ? `تم تسجيل ${name}` : `${name} logged`)
+    : ar ? `صليت ${name}` : `I prayed ${name}`;
+  document.querySelectorAll('[data-home-checkin]').forEach((panel) => {
+    const set = (sel, text) => {
+      const el = panel.querySelector(sel);
+      if (el.textContent !== text) el.textContent = text;
+    };
+    set('[data-check-title]', ar ? 'متابعة الصلاة' : 'Prayer tracker');
+    set('[data-check-caption]', ar ? 'سجّل صلاتك اليوم' : 'Your daily check-in');
+    set('[data-check-streak]', ar ? `السلسلة: ${n(streak)}` : `${n(streak)}-day streak`);
+    const pill = panel.querySelector('.check-streak');
+    pill.title = ar ? 'أيام متتالية سجلت فيها الصلوات الخمس' : 'Consecutive days with all five prayers logged';
+    set('[data-check-streak-hint]', pill.title);
+    set('[data-check-summary]', ar ? `سجلت ${n(done)} من ${n(5)} صلوات اليوم` : `${n(done)} of ${n(5)} prayers logged today`);
+    set('[data-check-done-label]', recordLabel);
+    set('[data-check-history]', ar ? 'السجل' : 'History');
+    set('[data-check-undo]', ar ? 'تراجع' : 'Undo');
+    panel.querySelectorAll('.check-progress i').forEach((bar, i) => { bar.dataset.state = rec[PRAYERS[i]]; });
+    const button = panel.querySelector('[data-check-done]');
+    button.setAttribute('aria-disabled', String(!ready || !prayer || checked));
+    button.dataset.checked = String(checked);
+    button.onclick = () => {
+      const actual = homeCheckinState();
+      // Repaint rather than log a different prayer or day if the timetable
+      // changed after the button was painted.
+      if (!ready || !actual.ready || !prayer || actual.day !== day || actual.prayer !== prayer ||
+          Store3.historyGet(DB3, day)[prayer] === 'done') { renderHomeCheckin(true); return; }
+      setPrayerState(null, prayer, 'done', day);
+    };
+    const history = panel.querySelector('[data-check-history]');
+    history.onclick = () => {
+      histToday();
+      const target = $(panel.dataset.history)?.querySelector('input');
+      if (target) { target.focus({ preventScroll: true }); target.scrollIntoView({ block: 'center' }); }
+    };
+    const undo = panel.querySelector('[data-check-undo]');
+    undo.hidden = !histUndo || histUndo.date !== day;
+    if (!undo.hidden) undo.setAttribute('aria-label', `${t('hist.undoLabel')} ${ar ? AR_PRAYER[histUndo.prayer] : histUndo.prayer}`);
+    undo.onclick = () => { if (histUndo?.date !== day) return; undoHistory(); button.focus({ preventScroll: true }); };
+  });
+};
+
+function updateHistoryControls(day) {
+  ['histDate', 'histDateM'].forEach((id) => { const el = $(id); if (el) el.value = day; });
   ['histUndo', 'histUndoM'].forEach((id) => {
     const el = $(id); if (!el) return;
     el.hidden = !histUndo;
@@ -85,14 +159,17 @@ function celebrateAllFive(viewId) {
   }, 2400);
   if (typeof showToast === 'function') showToast(t('hist.allDone'));
 }
-function setPrayerState(viewId, p, after) {
-  const before = Store3.historyGet(DB3, histDate)[p] || '';
+function setPrayerState(viewId, p, after, date) {
+  const before = Store3.historyGet(DB3, date)[p] || '';
   if (before === after) return;
-  const beforeCount = PRAYERS.filter((q) => Store3.historyGet(DB3, histDate)[q] === 'done').length;
-  Store3.historySet(DB3, histDate, p, after);
-  histUndo = { date: histDate, prayer: p, before, after };
+  const beforeCount = PRAYERS.filter((q) => Store3.historyGet(DB3, date)[q] === 'done').length;
+  if (!Store3.historySet(DB3, date, p, after)) return;
+  histUndo = { date, prayer: p, before, after };
   save3(); renderHistory(); renderStatsIfVisible();
-  if (after === 'done' && beforeCount === 4 && histDate === dateKeyOf(new Date())) celebrateAllFive(viewId);
+  if (after === 'done' && beforeCount === 4 && date === homeCheckinState().day) {
+    if (viewId) celebrateAllFive(viewId); else showToast(t('hist.allDone'));
+  }
+  if (!viewId) return;
   const focusRef = $(viewId)?.querySelector(`[data-p="${p}"] .ptog-switch`);
   if (focusRef && typeof focusRef.focus === 'function') focusRef.focus({ preventScroll: true });
   document.querySelectorAll(`.ptog[data-p="${p}"]`).forEach((ref) => {
@@ -115,7 +192,8 @@ function setPrayerState(viewId, p, after) {
 }
 const FLAME_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2c.6 3.2-1.2 4.9-2.7 6.6C7.7 10.4 6 12.2 6 15a6 6 0 0 0 12 0c0-2.3-1.1-3.9-2.2-5.1-.3 1.1-.9 1.9-1.8 2.3.4-3.6-.5-7.4-2-10.2z"/></svg>';
 window.renderHistory = function renderHistory() {
-  const rec = Store3.historyGet(DB3, histDate);
+  const day = viewedHistoryDay();
+  const rec = Store3.historyGet(DB3, day);
   const ar = S.lang === 'ar';
   const doneCount = PRAYERS.filter((p) => rec[p] === 'done').length;
   const streakInfo = Store3.streaks(DB3);
@@ -135,7 +213,7 @@ window.renderHistory = function renderHistory() {
       const m = HIST_META[st];
       const name = ar ? AR_PRAYER[p] : p;
       const lbl = ar ? m.lbl.ar : m.lbl.en;
-      const sk = prayerStreak(p, histDate);
+      const sk = prayerStreak(p, day);
       const missLbl = ar ? 'تسجيل كفائتة' : 'Mark as missed';
       return `<div class="ptog ${m.cls}" data-p="${p}">
         <button type="button" class="ptog-switch" role="switch" aria-checked="${st === 'done'}"
@@ -152,34 +230,35 @@ window.renderHistory = function renderHistory() {
     chips.querySelectorAll('.ptog').forEach((row) => {
       const p = row.dataset.p;
       row.querySelector('.ptog-switch').onclick = () => {
-        const cur = Store3.historyGet(DB3, histDate)[p] || '';
-        setPrayerState(id, p, cur === 'done' ? '' : 'done');
+        const cur = Store3.historyGet(DB3, day)[p] || '';
+        setPrayerState(id, p, cur === 'done' ? '' : 'done', day);
       };
       row.querySelector('.ptog-miss').onclick = () => {
-        const cur = Store3.historyGet(DB3, histDate)[p] || '';
-        setPrayerState(id, p, cur === 'missed' ? '' : 'missed');
+        const cur = Store3.historyGet(DB3, day)[p] || '';
+        setPrayerState(id, p, cur === 'missed' ? '' : 'missed', day);
       };
     });
   });
-  updateHistoryControls();
+  updateHistoryControls(day);
+  renderHomeCheckin(true);
 };
 
 function histShift(days) {
-  const d = new Date(histDate + 'T12:00:00');
-  d.setDate(d.getDate() + days);
-  histDate = dateKeyOf(d);
+  const d = new Date(viewedHistoryDay() + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  histDate = d.toISOString().slice(0, 10);
   renderHistory();
 }
-function histToday() { histDate = dateKeyOf(new Date()); renderHistory(); }
+function histToday() { histDate = null; renderHistory(); }
 
 /* ═══ DHIKR LIBRARY ═══ */
 let dhikrLibCat = 'morning';
 window.renderDhikrLibrary = function renderDhikrLibrary() {
   const catChips = $('dhikrLibChips'); if (!catChips) return;
   catChips.innerHTML = DHIKR_LIBRARY.map((c) =>
-    `<button class="chip${dhikrLibCat === c.id ? ' active' : ''}" data-cat="${c.id}">${S.lang === 'ar' ? c.ar : c.en}</button>`).join('');
+    `<button type="button" class="chip${dhikrLibCat === c.id ? ' active' : ''}" data-cat="${c.id}" aria-pressed="${dhikrLibCat === c.id}">${S.lang === 'ar' ? c.ar : c.en}</button>`).join('');
   catChips.querySelectorAll('[data-cat]').forEach((b) => {
-    b.onclick = () => { dhikrLibCat = b.dataset.cat; renderDhikrLibrary(); };
+    b.onclick = () => { dhikrLibCat = b.dataset.cat; renderDhikrLibrary(); catChips.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true }); };
   });
 
   const cat = DHIKR_LIBRARY.find((c) => c.id === dhikrLibCat) || DHIKR_LIBRARY[0];
@@ -194,8 +273,8 @@ window.renderDhikrLibrary = function renderDhikrLibrary() {
         ${it.tr ? `<div style="font-size:11px;color:var(--text-muted);font-style:italic">${it.tr} · ${t('dhikr.target')}: ${it.count}</div>` : ''}
         ${it.src ? `<div style="font-size:10.5px;color:var(--gold-ink);margin-top:3px">${S.lang === 'ar' ? it.src.ar : it.src.en}</div>` : ''}
       </div>
-      <button class="btn sm" data-count="${it.id}" title="Count">${ICONS.plus}${prog > 0 ? prog : ''}</button>
-      <button class="icon-btn" data-fav="${it.id}" title="Favorite" aria-pressed="${fav}" style="${fav ? 'color:var(--gold)' : ''}">${fav ? ICONS.starFill : ICONS.star}</button>
+      <button class="btn sm" data-count="${it.id}" title="${t('dhikr.count')}">${ICONS.plus}${prog > 0 ? prog : ''}</button>
+      <button class="icon-btn" data-fav="${it.id}" title="${S.lang === 'ar' ? 'المفضلة' : 'Favorite'}" aria-pressed="${fav}" style="${fav ? 'color:var(--gold)' : ''}">${fav ? ICONS.starFill : ICONS.star}</button>
     </div>`;
   }).join('');
   list.querySelectorAll('[data-fav]').forEach((b) => {

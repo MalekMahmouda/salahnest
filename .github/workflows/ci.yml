@@ -43,6 +43,8 @@ jobs:
         run: node scripts/test-cache-clear.js
       - name: Cache-clear UI tests
         run: node scripts/test-cache-clear-ui.js
+      - name: Prayer home check-in tests
+        run: node scripts/test-home-checkin.js
       - name: Location date regression tests
         run: node scripts/test-location-date.js
       - name: Location animation tests

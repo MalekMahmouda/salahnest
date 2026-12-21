@@ -255,10 +255,24 @@ function streaks(db) {
   return { current, longest: Math.max(longest, current) };
 }
 
+/* Count full days without ending the streak before an incomplete today ends.
+   UTC is only calendar arithmetic on an already resolved local date key. */
+function fullPrayerStreak(db, dateKey) {
+  if (!isDateKey(dateKey)) return 0;
+  const date = new Date(`${dateKey}T12:00:00Z`);
+  if (!Number.isFinite(+date) || date.toISOString().slice(0, 10) !== dateKey) return 0;
+  const full = () => P3.Prayer.every((p) => db.history[date.toISOString().slice(0, 10)]?.[p] === 'done');
+  const back = () => date.setUTCDate(date.getUTCDate() - 1);
+  if (!full()) back();
+  let total = 0;
+  while (full()) { total++; back(); }
+  return total;
+}
+
 /* export to window (plain script, no modules) */
 window.Store3 = {
   KEY: PT3_KEY, VERSION: PT3_VERSION, PRAYERS: P3.Prayer,
   load: pt3Load, save: pt3Save, merge: pt3Merge,
   historyGet, historySet, historyCycle, HISTORY_STATES,
-  statsForRange, streaks,
+  statsForRange, streaks, fullPrayerStreak,
 };

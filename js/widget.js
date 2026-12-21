@@ -29,6 +29,10 @@ function arabicName(p) {
 function renderInfo(info) {
   if (!info || !info.next) return;
   const ar = info.lang === 'ar';
+  document.documentElement.lang = ar ? 'ar' : 'en';
+  document.documentElement.dir = ar ? 'rtl' : 'ltr';
+  el('wExpand').title = ar ? 'تكبير' : 'Expand';
+  el('wClose').title = ar ? 'إغلاق' : 'Close';
   el('wPrayer').textContent = ar ? arabicName(info.next.prayer) : info.next.prayer;
   el('wTime').textContent = info.next.hhmm || '';
   el('wCd').textContent = info.next.countdown || '--:--:--';

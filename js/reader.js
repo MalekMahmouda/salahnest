@@ -358,9 +358,12 @@ window.wireQuranTabs = function wireQuranTabs() {
 };
 
 function switchQTab(name) {
-  document.querySelectorAll('.qtab').forEach((b) => b.classList.toggle('active', b.dataset.qtab === name));
+  document.querySelectorAll('.qtab').forEach((b) => {
+    b.classList.toggle('active', b.dataset.qtab === name);
+    b.setAttribute('aria-pressed', String(b.dataset.qtab === name));
+  });
   ['list', 'read', 'search', 'marks'].forEach((x) => { const el = $('qtab-' + x); if (el) el.style.display = x === name ? 'block' : 'none'; });
-  { const pq = $('page-quran'); if (pq) pq.classList.toggle('qt-read', name === 'read'); }
+  { const pq = $('page-quran'); if (pq) { pq.classList.toggle('qt-read', name === 'read'); pq.classList.toggle('qt-listen', name === 'listen'); } }
   if (name === 'marks') window.renderBookmarks();
   if (name === 'read' && !$('reader').innerHTML) window.quranOpenReader(rdSurah);
 }

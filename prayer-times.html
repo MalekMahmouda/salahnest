@@ -16,12 +16,26 @@
 <link rel="stylesheet" href="styles/motion.css">
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/companion.css">
+<link rel="stylesheet" href="styles/atlas.css">
 </head>
 <body data-theme="islamic">
+<svg class="prayer-symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="salahnest-skyline" viewBox="0 0 340 200">
+    <circle class="sky-disc" cx="250" cy="100" r="74"/>
+    <circle class="sky-orbit" cx="250" cy="100" r="85" fill="none"/>
+    <path class="sky-moon" d="M274 39a16 16 0 1 0 17 20c-12 3-20-6-17-20Z"/>
+    <path class="sky-stars" d="M223 49v12m-6-6h12m77 24v8m-4-4h8M189 73v6m-3-3h6M244 26v6m-3-3h6" fill="none" stroke-linecap="round"/>
+    <path class="sky-hill" d="M0 201c35-31 76-51 118-46 33 4 52 14 89 11 29-2 71-16 133-29v64Z"/>
+    <path class="sky-base" d="M32 201c47-14 104-33 151-29 34 3 49 4 84-7s54-15 73-17v53Z"/>
+    <path class="sky-mosque" d="M188 181v-23h10v-17c0-20 15-31 32-43 17 12 32 23 32 43v17h12v-12h10v-26h5V99h9v21h5v26h9v-10h10v-32h5V88h8v16h5v77Zm29 0h26v-18c0-8-6-14-13-20-7 6-13 12-13 20Z" fill-rule="evenodd"/>
+    <path class="sky-stars" d="M230 98V86m64 13V90m37-2v-7" fill="none" stroke-linecap="round"/>
+    <path class="sky-base" d="M0 200c45-8 106-20 166-19 77 1 137-8 174-17v36Z"/>
+  </symbol>
+</svg>
 
 <div class="toast" id="toast"></div>
 
-<div class="app">
+<div class="app" id="appShell">
 
   <!-- ══ SIDEBAR ══ -->
   <aside class="sb">
@@ -29,17 +43,22 @@
       <div class="sb-logo-title"><span class="lg" aria-hidden="true"><img src="assets/salahnest-mark.png" alt=""></span><span class="t" id="sbTitle">SalahNest</span></div>
       <div class="sb-sub sb-logo-sub" id="sbSub">Islamic Companion</div>
     </div>
-    <nav class="sb-nav">
+    <nav class="sb-nav" aria-label="Main navigation">
+      <div class="nav-group" role="group" aria-labelledby="dailyNav"><div class="nav-group-label" id="dailyNav" data-atlas="dailyNav">Daily</div>
       <button class="nav-item active" data-page="prayers"><span class="ni" data-icon="mosque"></span><span class="t">Prayers</span></button>
       <button class="nav-item" data-page="calendar"><span class="ni" data-icon="calendar"></span><span class="t">Calendar</span></button>
       <button class="nav-item" data-page="qibla"><span class="ni" data-icon="compass"></span><span class="t">Qibla</span></button>
-      <button class="nav-item" data-page="quran"><span class="ni" data-icon="book"></span><span class="t">Quran</span></button>
-      <button class="nav-item" data-page="names"><span class="ni" data-icon="star"></span><span class="t">99 Names</span></button>
-      <button class="nav-item" data-page="dhikr"><span class="ni" data-icon="beads"></span><span class="t">Dhikr</span></button>
       <button class="nav-item" data-page="stats"><span class="ni" data-icon="chart"></span><span class="t">Stats</span></button>
-      <div style="flex:1"></div>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="libraryNav"><div class="nav-group-label" id="libraryNav" data-atlas="libraryNav">Library</div>
+      <button class="nav-item" data-page="quran"><span class="ni" data-icon="book"></span><span class="t">Quran</span></button>
+      <button class="nav-item" data-page="dhikr"><span class="ni" data-icon="beads"></span><span class="t">Dhikr</span></button>
+      <button class="nav-item" data-page="names"><span class="ni" data-icon="star"></span><span class="t">99 Names</span></button>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="appNav"><div class="nav-group-label" id="appNav" data-atlas="appNav">SalahNest</div>
       <button class="nav-item nav-dl" data-page="downloads"><span class="ni" data-icon="download"></span><span class="t">Download</span></button>
       <button class="nav-item" data-page="settings"><span class="ni" data-icon="sliders"></span><span class="t">Settings</span></button>
+      </div>
     </nav>
     <div class="sb-foot">
       <div class="lbl" id="sbThemeLbl">Theme</div>
@@ -51,6 +70,8 @@
   <div class="main">
 
     <header class="topbar">
+      <button class="mobile-brand" data-page="prayers" type="button" aria-label="SalahNest, Today"><img src="assets/salahnest-mark.png" alt=""><span>SalahNest</span></button>
+      <span class="desktop-context" id="atlasContext" aria-hidden="true">Today</span>
       <button class="tb-loc" id="tbLoc" type="button" aria-label="Change location">
         <span data-icon="pin"></span><span class="loc-name" id="locName">Detecting…</span><span style="font-size:11px" data-icon="pencil"></span>
         <span class="loc-flight" aria-hidden="true">
@@ -63,7 +84,7 @@
       <span class="tb-date" id="tbDate">—</span>
       <span class="tb-spacer"></span>
       <span class="badge-off" id="offBadge">Offline</span>
-      <button class="icon-btn" id="langBtn" title="Language / اللغة"><span data-icon="globe"></span></button>
+      <button class="icon-btn" id="langBtn" title="Language / اللغة" aria-label="Language / اللغة"><span data-icon="globe"></span></button>
       <button class="icon-btn nav-jump" id="navSettingsJump" data-page="settings" title="Settings"><span data-icon="sliders"></span></button>
     </header>
 
@@ -72,35 +93,41 @@
 
       <!-- ══════════ MOBILE HOME (phones only — Android / ≤768px viewport) ══════════ -->
       <section class="page mhome" id="page-mhome">
-        <div class="day-heading mobile-heading"><div><p class="day-eyebrow" data-design-copy="eyebrow">YOUR DAILY COMPANION</p><h1 data-design-copy="title">Your day, in prayer.</h1></div></div>
         <div class="mhero">
+          <svg class="prayer-landscape" viewBox="0 0 340 200" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false"><use href="#salahnest-skyline"/></svg>
           <div class="mh-top">
             <button class="mh-loc" id="mLocChip"><span data-icon="pin"></span> <span id="mLocName">—</span></button>
             <span class="mh-hijri" id="mHijri">—</span>
           </div>
           <div class="mh-next-lbl" id="mNextLbl">Next Prayer</div>
-          <div class="mh-name" id="mName">—</div>
+          <h1 class="mh-name" id="mName">—</h1>
           <div class="mh-time" id="mTime">—</div>
           <div class="mh-cd" id="mCd">--:--:--</div>
           <div class="mh-cd-lbl" id="mCdLbl">Starts in</div>
           <div class="mh-iqama" id="mIqama" hidden></div>
         </div>
 
-        <button class="voice-recitation-card" type="button" data-recitation-open aria-haspopup="dialog">
-          <svg class="voice-recitation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-            <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/>
-          </svg>
-          <span><strong data-recitation-copy="title">Quran recitation</strong><small data-recitation-copy="subtitle">Read aloud and follow along word by word</small></span>
-          <span class="voice-recitation-arrow" aria-hidden="true">›</span>
-        </button>
+        <section class="prayer-checkin" aria-labelledby="checkinTitleM" data-home-checkin data-history="histControlsM">
+            <div class="check-head">
+              <div><h2 id="checkinTitleM" data-check-title>Prayer tracker</h2><p class="check-caption" data-check-caption>Today’s check-in</p></div>
+              <span class="check-streak"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2c.6 3.2-1.2 4.9-2.7 6.6C7.7 10.4 6 12.2 6 15a6 6 0 0 0 12 0c0-2.3-1.1-3.9-2.2-5.1-.3 1.1-.9 1.9-1.8 2.3.4-3.6-.5-7.4-2-10.2Z"/></svg><span data-check-streak>0 days</span><span class="sr-only" data-check-streak-hint></span></span>
+            </div>
+            <div class="check-progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="check-summary" data-check-summary role="status"></p>
+            <div class="check-actions">
+              <button type="button" class="check-primary" data-check-done aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span data-check-done-label>No prayer to log yet</span></button>
+              <button type="button" class="check-secondary" data-check-history>History</button>
+              <button type="button" class="check-secondary" data-check-undo hidden>Undo</button>
+            </div>
+          </section>
 
         <h2 class="sec-lbl" data-design-copy="schedule">Today’s prayer times</h2>
         <div class="mstrip" id="mStrip" role="list"></div>
+
         <div class="mquick">
           <button class="mq" id="mQiblaBtn"><span data-icon="compass"></span><span id="mQiblaLbl">Qibla</span></button>
-          <button class="mq" id="mHomeMore"><span data-icon="more"></span><span id="mHomeMoreLbl">More</span></button>
+          <button class="mq" data-page="stats"><span data-icon="chart"></span><span class="t">Stats</span></button>
         </div>
-        <div id="continueReadM" style="margin-top:12px"></div>
         <section class="setup-hub-feature">
           <div class="setup-hub-feature-copy">
             <p class="setup-hub-feature-label" data-setup-hub-copy="eyebrow" dir="auto">WINDOWS · UNSIGNED</p>
@@ -112,6 +139,15 @@
             <a class="btn" href="https://github.com/MalekMahmouda/salahnest-setup-hub/releases/tag/v2.0.0" rel="noopener noreferrer" target="_blank" data-setup-hub-copy="release">Release details</a>
           </div>
         </section>
+
+        <button class="voice-recitation-card" type="button" data-recitation-open aria-haspopup="dialog">
+          <svg class="voice-recitation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/>
+          </svg>
+          <span><strong data-recitation-copy="title">Quran recitation</strong><small data-recitation-copy="subtitle">Read aloud and follow along word by word</small></span>
+          <span class="voice-recitation-arrow" aria-hidden="true">›</span>
+        </button>
+        <div id="continueReadM" style="margin-top:12px"></div>
         <div class="sec-lbl" id="lblSunM">Sun &amp; Night</div>
         <div class="sun-grid" id="sunGridM"></div>
         <div id="ramadanCardM" style="display:none;margin-top:16px"></div>
@@ -136,34 +172,42 @@
           <div><p class="day-eyebrow" data-design-copy="eyebrow">YOUR DAILY COMPANION</p><h1 data-design-copy="title">Your day, in prayer.</h1></div>
           <div class="hero-dates"><span class="hero-hijri" id="heroHijri">—</span><span id="heroGreg">—</span></div>
         </div>
-        <div class="hero" id="heroCard">
-          <div class="hz">
-            <div class="hero-prayer">
-              <div class="hero-next-lbl" id="heroNextLbl">Next Prayer</div>
-              <h2 class="hero-name" id="heroName">—</h2>
-              <div class="hero-time" id="heroTime">—</div>
-              <button class="hero-loc" id="heroLoc" type="button"><span data-icon="pin"></span> <span id="heroLocName">—</span></button>
-            </div>
-            <div class="hero-glass">
-              <div class="hero-cd-lbl" id="heroCdLbl">Starts in</div>
-              <div class="hero-cd" id="heroCd">--:--:--</div>
-              <div class="cd-units" aria-hidden="true"><span data-design-copy="hours">HOURS</span><span data-design-copy="minutes">MINUTES</span><span data-design-copy="seconds">SECONDS</span></div>
-              <div class="hero-iqama" id="heroIqama" hidden></div>
+        <div class="prayer-top">
+          <div class="hero" id="heroCard">
+            <svg class="prayer-landscape" viewBox="0 0 340 200" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false"><use href="#salahnest-skyline"/></svg>
+            <div class="hz">
+              <div class="hero-prayer">
+                <div class="hero-next-lbl" id="heroNextLbl">Next Prayer</div>
+                <h2 class="hero-name" id="heroName">—</h2>
+                <div class="hero-time" id="heroTime">—</div>
+                <button class="hero-loc" id="heroLoc" type="button"><span data-icon="pin"></span> <span id="heroLocName">—</span></button>
+              </div>
+              <div class="hero-glass">
+                <div class="hero-cd-lbl" id="heroCdLbl">Starts in</div>
+                <div class="hero-cd" id="heroCd">--:--:--</div>
+                <div class="cd-units" aria-hidden="true"><span data-design-copy="hours">HOURS</span><span data-design-copy="minutes">MINUTES</span><span data-design-copy="seconds">SECONDS</span></div>
+                <div class="hero-iqama" id="heroIqama" hidden></div>
+              </div>
             </div>
           </div>
+          <section class="prayer-checkin" aria-labelledby="checkinTitle" data-home-checkin data-history="histControls">
+            <div class="check-head">
+              <div><h2 id="checkinTitle" data-check-title>Prayer tracker</h2><p class="check-caption" data-check-caption>Today’s check-in</p></div>
+              <span class="check-streak"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2c.6 3.2-1.2 4.9-2.7 6.6C7.7 10.4 6 12.2 6 15a6 6 0 0 0 12 0c0-2.3-1.1-3.9-2.2-5.1-.3 1.1-.9 1.9-1.8 2.3.4-3.6-.5-7.4-2-10.2Z"/></svg><span data-check-streak>0 days</span><span class="sr-only" data-check-streak-hint></span></span>
+            </div>
+            <div class="check-progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="check-summary" data-check-summary role="status"></p>
+            <div class="check-actions">
+              <button type="button" class="check-primary" data-check-done aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span data-check-done-label>No prayer to log yet</span></button>
+              <button type="button" class="check-secondary" data-check-history>History</button>
+              <button type="button" class="check-secondary" data-check-undo hidden>Undo</button>
+            </div>
+          </section>
         </div>
 
-
-        <button class="voice-recitation-card" type="button" data-recitation-open aria-haspopup="dialog">
-          <svg class="voice-recitation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-            <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/>
-          </svg>
-          <span><strong data-recitation-copy="title">Quran recitation</strong><small data-recitation-copy="subtitle">Read aloud and follow along word by word</small></span>
-          <span class="voice-recitation-arrow" aria-hidden="true">›</span>
-        </button>
-
-        <div class="sec-lbl" id="lblToday">Today's Prayers</div>
+        <h2 class="sec-lbl" id="lblToday">Today’s Prayers</h2>
         <div class="prayer-cards" id="prayerCards" role="list"></div>
+
 
         <section class="setup-hub-feature">
           <div class="setup-hub-feature-copy">
@@ -176,6 +220,14 @@
             <a class="btn" href="https://github.com/MalekMahmouda/salahnest-setup-hub/releases/tag/v2.0.0" rel="noopener noreferrer" target="_blank" data-setup-hub-copy="release">Release details</a>
           </div>
         </section>
+
+        <button class="voice-recitation-card" type="button" data-recitation-open aria-haspopup="dialog">
+          <svg class="voice-recitation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/>
+          </svg>
+          <span><strong data-recitation-copy="title">Quran recitation</strong><small data-recitation-copy="subtitle">Read aloud and follow along word by word</small></span>
+          <span class="voice-recitation-arrow" aria-hidden="true">›</span>
+        </button>
         <div class="sec-lbl" style="margin-top:18px" id="lblSun">Sun & Night</div>
         <div class="sun-grid" id="sunGrid"></div>
 
@@ -204,7 +256,15 @@
       </section>
 
       <!-- ══════════ CALENDAR ══════════ -->
-      <section class="page" id="page-calendar">
+      <section class="page" id="page-calendar" aria-labelledby="atlas-calendar-title">
+        <div class="atlas-head">
+          <div><p class="atlas-kicker" data-atlas="calendarKicker">Plan ahead</p>
+          <h1 id="atlas-calendar-title" tabindex="-1" data-atlas="calendarTitle">Prayer calendar</h1>
+          <p class="atlas-lead" data-atlas="calendarLead">Select a date to see its prayer times.</p></div>
+          <div class="atlas-index" aria-hidden="true"><span>01</span></div>
+        </div>
+        <div class="calendar-workspace">
+        <div class="calendar-board card">
         <div class="cal-head">
           <div class="cal-title" id="calTitle">—</div>
           <div class="cal-nav">
@@ -215,13 +275,25 @@
         </div>
         <div class="cal-grid" id="calDowRow"></div>
         <div class="cal-grid" id="calGrid" style="margin-top:4px"></div>
-        <div class="card cal-day-panel" id="calDayPanel" style="display:none"></div>
+        </div>
+        <div class="calendar-side">
+          <div class="atlas-section-head"><span data-icon="clock" aria-hidden="true"></span><h2 data-atlas="dayTimetable">Day timetable</h2></div>
+          <p id="calDayHint" data-atlas="dayHint">Pick a date on the calendar.</p>
+          <div class="card cal-day-panel" id="calDayPanel" style="display:none" aria-live="polite"></div>
+        </div>
+        </div>
       </section>
 
       <!-- ══════════ QIBLA ══════════ -->
-      <section class="page" id="page-qibla">
-        <div class="grid-2">
-          <div class="card">
+      <section class="page" id="page-qibla" aria-labelledby="atlas-qibla-title">
+        <div class="atlas-head">
+          <div><p class="atlas-kicker" data-atlas="qiblaKicker">Find your direction</p>
+          <h1 id="atlas-qibla-title" tabindex="-1" data-atlas="qiblaTitle">Qibla compass</h1>
+          <p class="atlas-lead" data-atlas="qiblaLead">Face the Kaaba using the bearing from your selected location.</p></div>
+          <div class="atlas-index" aria-hidden="true"><span>02</span></div>
+        </div>
+        <div class="qibla-workspace">
+          <div class="card qibla-instrument">
             <div class="qibla-wrap">
               <div class="compass">
                 <div class="compass-in" id="compassIn">
@@ -238,8 +310,8 @@
               </div>
             </div>
           </div>
-          <div>
-            <div class="card" style="margin-bottom:14px">
+          <aside class="qibla-details">
+            <div class="card">
               <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px" id="lblYc">Your coordinates</div>
               <div style="font-size:16px;font-weight:700" id="coordsDisp">—</div>
               <div style="margin-top:12px;font-size:12px;color:var(--text-muted)" id="lblKc">Kaaba coordinates</div>
@@ -249,12 +321,73 @@
               <div style="font-weight:700;font-size:14px;display:flex;gap:7px;margin-bottom:6px"><span data-icon="info"></span> <span id="lblHtu">How to use</span></div>
               <div style="font-size:13.5px;color:var(--text-muted);line-height:1.7" id="qHelp">—</div>
             </div>
-          </div>
+          </aside>
         </div>
       </section>
 
       <!-- ══════════ QURAN ══════════ -->
-      <section class="page" id="page-quran">
+      <section class="page" id="page-quran" aria-labelledby="atlas-quran-title">
+        <div class="atlas-head">
+          <div><p class="atlas-kicker" data-atlas="quranKicker">Read and listen</p>
+          <h1 id="atlas-quran-title" tabindex="-1" data-atlas="quranTitle">Quran library</h1>
+          <p class="atlas-lead" data-atlas="quranLead">Open the Mushaf, search verses, or listen and recite.</p></div>
+          <div class="atlas-index" aria-hidden="true"><span>03</span></div>
+        </div>
+        <div class="qtabs" role="group" aria-label="Quran library views">
+          <button class="qtab active" data-qtab="list" aria-controls="qtab-list" aria-pressed="true"><span data-icon="book"></span> <span id="qtList">Surahs</span></button>           <button class="qtab" data-qtab="read" aria-controls="qtab-read" aria-pressed="false"><span data-icon="doc"></span> <span id="qtRead">Read</span></button>           <button class="qtab" data-qtab="search" aria-controls="qtab-search" aria-pressed="false"><span data-icon="search"></span> <span id="qtSearch">Search</span></button>           <button class="qtab" data-qtab="marks" aria-controls="qtab-marks" aria-pressed="false"><span data-icon="bookmark"></span> <span id="qtMarks">Bookmarks</span></button>
+          <button class="qtab" type="button" data-qtab="listen" aria-controls="qtab-listen" aria-pressed="false"><span data-icon="speaker" aria-hidden="true"></span><span data-atlas="listenTab">Listen</span></button>
+        </div>
+
+        <div class="quran-workspace">
+        <div class="quran-library">
+        <!-- List tab -->
+        <div id="qtab-list">
+          <input class="inp" id="qrSearch" type="search" placeholder="Search surah…">
+          <div class="surah-list" id="surahList"></div>
+        </div>
+
+        <!-- Read tab (mushaf) -->
+        <div id="qtab-read" style="display:none">
+          <p class="quran-font-status" id="quranFontStatus" role="status" aria-live="polite">KFGQPC Hafs by Quran Foundation loads on demand; SalahNest’s installed Arabic fonts remain available offline.</p>
+          <div class="mushaf-ctl">
+            <button class="icon-btn" id="rdBack" title="Back to list">←</button>
+            <button class="icon-btn" id="rdPrev" title="Previous surah">‹</button>
+            <div style="flex:1;min-width:0;text-align:center">
+              <div style="font-weight:700;font-size:15px;font-family:var(--font-ar);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rdTitle">—</div>
+              <div style="font-size:10.5px;font-family:var(--font-ui);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rdMeta">—</div>
+            </div>
+            <button class="icon-btn" id="rdNext" title="Next surah">›</button>
+            <button class="icon-btn" id="rdFontMinus" title="Smaller text">A−</button>
+            <button class="icon-btn" id="rdFontPlus" title="Larger text">A+</button>
+            <button class="icon-btn" id="rdLine" title="Line spacing">↕</button>
+            <button class="icon-btn" id="rdTr" title="Translation"><span data-icon="globe"></span></button>
+            <button class="icon-btn" id="rdDark" title="Paper tone: normal / sepia / night">◑</button>
+            <button class="icon-btn" id="rdImm" title="Immersive reading (Esc to exit)" aria-pressed="false">⤢</button>
+          </div>
+          <div class="mushaf-wrap">
+            <div class="mushaf">
+              <div class="mushaf-page">
+                <div class="mushaf-frame-t"></div>
+                <div id="reader"></div>
+                <div class="mushaf-frame-b"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search tab -->
+        <div id="qtab-search" style="display:none">
+          <input class="inp" id="qsInput" type="text" style="margin-bottom:12px" placeholder="Search the Quran (Arabic or English)…">
+          <div id="qsResults"></div>
+        </div>
+
+        <!-- Bookmarks tab -->
+        <div id="qtab-marks" style="display:none">
+          <div id="bmList"></div>
+        </div>
+        </div>
+        <aside class="quran-listen" id="qtab-listen">
+          <div class="atlas-section-head"><span data-icon="speaker" aria-hidden="true"></span><h2 data-atlas="quranListen">Listen &amp; recite</h2></div>
         <!-- ══ QURAN RADIO ══
              Two live stations, played by their own <audio> element so they never
              touch the adhan or the surah player. Buttons (not links): the state
@@ -315,58 +448,19 @@
           <span class="voice-recitation-arrow" aria-hidden="true">›</span>
         </button>
 
-        <div class="qtabs">           <button class="qtab active" data-qtab="list"><span data-icon="book"></span> <span id="qtList">Surahs</span></button>           <button class="qtab" data-qtab="read"><span data-icon="doc"></span> <span id="qtRead">Read</span></button>           <button class="qtab" data-qtab="search"><span data-icon="search"></span> <span id="qtSearch">Search</span></button>           <button class="qtab" data-qtab="marks"><span data-icon="bookmark"></span> <span id="qtMarks">Bookmarks</span></button>
-        </div>
-
-        <!-- List tab -->
-        <div id="qtab-list">
-          <input class="inp" id="qrSearch" type="text" style="margin-bottom:12px;max-width:420px" placeholder="Search surah…">
-          <div class="surah-list" id="surahList"></div>
-        </div>
-
-        <!-- Read tab (mushaf) -->
-        <div id="qtab-read" style="display:none">
-          <p class="quran-font-status" id="quranFontStatus" role="status" aria-live="polite">KFGQPC Hafs by Quran Foundation loads on demand; SalahNest’s installed Arabic fonts remain available offline.</p>
-          <div class="mushaf-ctl">
-            <button class="icon-btn" id="rdBack" title="Back to list">←</button>
-            <button class="icon-btn" id="rdPrev" title="Previous surah">‹</button>
-            <div style="flex:1;min-width:0;text-align:center">
-              <div style="font-weight:700;font-size:15px;font-family:var(--font-ar);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rdTitle">—</div>
-              <div style="font-size:10.5px;font-family:var(--font-ui);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rdMeta">—</div>
-            </div>
-            <button class="icon-btn" id="rdNext" title="Next surah">›</button>
-            <button class="icon-btn" id="rdFontMinus" title="Smaller text">A−</button>
-            <button class="icon-btn" id="rdFontPlus" title="Larger text">A+</button>
-            <button class="icon-btn" id="rdLine" title="Line spacing">↕</button>
-            <button class="icon-btn" id="rdTr" title="Translation"><span data-icon="globe"></span></button>
-            <button class="icon-btn" id="rdDark" title="Paper tone: normal / sepia / night">◑</button>
-            <button class="icon-btn" id="rdImm" title="Immersive reading (Esc to exit)" aria-pressed="false">⤢</button>
-          </div>
-          <div class="mushaf-wrap">
-            <div class="mushaf">
-              <div class="mushaf-page">
-                <div class="mushaf-frame-t"></div>
-                <div id="reader"></div>
-                <div class="mushaf-frame-b"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Search tab -->
-        <div id="qtab-search" style="display:none">
-          <input class="inp" id="qsInput" type="text" style="margin-bottom:12px" placeholder="Search the Quran (Arabic or English)…">
-          <div id="qsResults"></div>
-        </div>
-
-        <!-- Bookmarks tab -->
-        <div id="qtab-marks" style="display:none">
-          <div id="bmList"></div>
+        </aside>
         </div>
       </section>
 
       <!-- ══════════ 99 NAMES ══════════ -->
-      <section class="page" id="page-names">
+      <section class="page" id="page-names" aria-labelledby="atlas-names-title">
+        <div class="atlas-head">
+          <div><p class="atlas-kicker" data-atlas="namesKicker">Reflect</p>
+          <h1 id="atlas-names-title" tabindex="-1" data-atlas="namesTitle">The 99 Names</h1>
+          <p class="atlas-lead" data-atlas="namesLead">Explore the names, their meanings, and related dhikr.</p></div>
+          <div class="atlas-index" aria-hidden="true"><span>04</span></div>
+        </div>
+        <div class="names-workspace">
         <div class="name-hero">
           <span class="badge-day" id="nhBadge">Name of the Day</span>
           <div class="nar" id="nhAr">—</div>
@@ -374,17 +468,24 @@
           <div class="nen" id="nhEn">—</div>
           <div class="ndh" id="nhDh">—</div>
         </div>
-        <input class="inp" id="nmSearch" type="text" style="margin-bottom:12px;max-width:420px" placeholder="Search by name or meaning…">
-        <div class="names-grid" id="namesGrid"></div>
+        <div class="names-library">
+          <input class="inp" id="nmSearch" type="search" placeholder="Search by name or meaning…">
+          <div class="names-grid" id="namesGrid"></div>
+        </div>
+        </div>
       </section>
 
       <!-- ══════════ STATS ══════════ -->
-      <section class="page" id="page-stats">
-        <div class="set-grid" style="margin-bottom:16px">
+      <section class="page" id="page-stats" aria-labelledby="atlas-stats-title">
+        <div class="atlas-head">
+          <div><p class="atlas-kicker" data-atlas="statsKicker">Your prayer record</p>
+          <h1 id="atlas-stats-title" tabindex="-1" data-atlas="statsTitle">Prayer activity</h1>
+          <p class="atlas-lead" data-atlas="statsLead">See your check-ins and streaks, saved on this device.</p></div>
+          <div class="atlas-index" aria-hidden="true"><span>05</span></div>
+        </div>
+        <div class="stats-overview">
           <div class="card set-card"><div class="card-h" id="stTodayH">Today</div><div id="stToday" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"></div></div>
           <div class="card set-card"><div class="card-h" id="stStreakH">Streaks</div><div id="stStreak" style="display:flex;gap:10px;margin-top:8px"></div></div>
-        </div>
-        <div class="set-grid" style="margin-bottom:16px">
           <div class="card set-card"><div class="card-h" id="stWeekH">This Week</div><div id="stWeek" style="margin-top:8px"></div></div>
           <div class="card set-card"><div class="card-h" id="stMonthH">This Month</div><div id="stMonth" style="margin-top:8px"></div></div>
         </div>
@@ -413,10 +514,11 @@
            things a first-time visitor is looking for, so they get room, a clear
            heading, and nothing competing beside them. Release version/size values
            are owned by js/extras.js so they cannot drift from published artifacts. -->
-      <section class="page" id="page-downloads">
+      <section class="page" id="page-downloads" aria-labelledby="dlTitle">
         <div class="dl-page">
           <header class="dl-head">
-            <h2 class="dl-title" id="dlTitle" tabindex="-1">Get SalahNest</h2>
+            <p class="atlas-kicker" data-atlas="downloadsKicker">On your devices</p>
+            <h1 class="dl-title" id="dlTitle" tabindex="-1">Get SalahNest</h1>
             <p class="dl-lead" id="dlLead">Install it on your phone, read the source, or pick an older release.</p>
           </header>
 
@@ -430,9 +532,9 @@
               </span>
               <span class="dlb-txt">
                 <span class="dlb-name" id="dlAndroidT">Android app</span>
-                <span class="dlb-meta" id="dlAndroidMeta">Version 1.14.1 · 62.26 MB · Android 7.0+</span>
+                <span class="dlb-meta" id="dlAndroidMeta">Version 1.15.0 · Android 7.0+</span>
               </span>
-              <a class="btn dlb-btn" id="dlAndroidBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.14.1/SalahNest-Android-1.14.1-production-signed.apk" rel="noopener noreferrer" target="_blank">
+              <a class="btn dlb-btn" id="dlAndroidBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.15.0/SalahNest-Android-1.15.0-production-signed.apk" rel="noopener noreferrer" target="_blank">
                 <svg class="dl-btni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/></svg><span id="dlAndroidBtnT">Download APK for Android</span>
               </a>
             </li>
@@ -444,9 +546,9 @@
               </span>
               <span class="dlb-txt">
                 <span class="dlb-name" id="dlWindowsT">Windows x64 installer</span>
-                <span class="dlb-meta" id="dlWindowsMeta">Version 1.8.1</span>
+                <span class="dlb-meta" id="dlWindowsMeta">Version 1.9.0</span>
               </span>
-              <a class="btn dlb-btn" id="dlWindowsBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.14.1/SalahNest-Setup-1.8.1.exe" rel="noopener noreferrer" target="_blank">
+              <a class="btn dlb-btn" id="dlWindowsBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.15.0/SalahNest-Setup-1.9.0.exe" rel="noopener noreferrer" target="_blank">
                 <svg class="dl-btni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/></svg><span id="dlWindowsBtnT">Download installer</span>
               </a>
             </li>
@@ -502,7 +604,7 @@
               </span>
               <span class="dlb-txt">
                 <span class="dlb-name" id="dlRelT">All versions</span>
-                <span class="dlb-meta" id="dlRelTag">Latest: v1.14.1</span>
+                <span class="dlb-meta" id="dlRelTag">Latest: v1.15.0</span>
               </span>
               <a class="btn dlb-btn" id="dlRelBtn" href="https://github.com/MalekMahmouda/salahnest/releases" rel="noopener noreferrer" target="_blank">
                 <svg class="dl-btni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg><span id="dlRelBtnT">View all releases</span>
@@ -535,11 +637,17 @@
       </section>
 
       <!-- ══════════ DHIKR ══════════ -->
-      <section class="page" id="page-dhikr">
-        <div class="dhikr-chips" id="dhikrChips"></div>
-        <div class="dhikr-chips" id="dhikrLibChips" style="margin-bottom:12px"></div>
-        <div id="dhikrLibList" style="margin-bottom:18px"></div>
-        <div class="card" style="display:flex;flex-direction:column;align-items:center">
+      <section class="page" id="page-dhikr" aria-labelledby="atlas-dhikr-title">
+        <div class="atlas-head">
+          <div><p class="atlas-kicker" data-atlas="dhikrKicker">Remember</p>
+          <h1 id="atlas-dhikr-title" tabindex="-1" data-atlas="dhikrTitle">Dhikr studio</h1>
+          <p class="atlas-lead" data-atlas="dhikrLead">Count at your own pace, or open the adhkar library.</p></div>
+          <div class="atlas-index" aria-hidden="true"><span>06</span></div>
+        </div>
+        <div class="dhikr-workspace">
+        <div class="card dhikr-counter">
+          <div class="atlas-section-head"><span data-icon="beads" aria-hidden="true"></span><h2 data-atlas="counterTitle">Counter</h2></div>
+          <div class="dhikr-chips" id="dhikrChips"></div>
           <div class="dhikr-stage">
             <button class="dhikr-ring" id="dhikrRing" type="button" aria-describedby="dhikrHint" aria-label="Count dhikr">
               <svg viewBox="0 0 230 230" width="230" height="230">
@@ -562,7 +670,7 @@
               <div class="stat-mini"><div class="v" id="dhTotal">0</div><div class="l" id="dhTotalLbl">All time</div></div>
               <div class="stat-mini"><div class="v" id="dhRound">0/33</div><div class="l" id="dhRoundLbl">Target</div></div>
             </div>
-            <div style="display:flex;gap:8px;align-items:center">
+            <div class="dhikr-options">
               <button class="btn sm" id="dhResetBtn">↺ Reset</button>
               <select class="select" id="dhTargetSel">
                 <option value="33">33</option>
@@ -575,13 +683,33 @@
             <div style="font-size:11.5px;color:var(--text-muted)" id="dhikrHint">Tap the counter or press Space</div>
           </div>
         </div>
+        <div class="dhikr-library">
+          <div class="atlas-section-head"><span data-icon="book" aria-hidden="true"></span><h2 data-atlas="adhkarTitle">Adhkar library</h2></div>
+        <div class="dhikr-chips" id="dhikrLibChips" style="margin-bottom:12px"></div>
+        <div id="dhikrLibList" style="margin-bottom:18px"></div>
+        </div>
+        </div>
       </section>
 
       <!-- ══════════ SETTINGS ══════════ -->
-      <section class="page" id="page-settings">
-        <div class="set-grid">
+      <section class="page" id="page-settings" aria-labelledby="atlas-settings-title">
+        <div class="atlas-head">
+          <div><p class="atlas-kicker" data-atlas="settingsKicker">Make it yours</p>
+          <h1 id="atlas-settings-title" tabindex="-1" data-atlas="settingsTitle">Settings</h1>
+          <p class="atlas-lead" data-atlas="settingsLead">Choose how SalahNest looks, calculates prayer times, and alerts you.</p></div>
+          <div class="atlas-index" aria-hidden="true"><span>07</span></div>
+        </div>
+        <div class="settings-workspace">
+          <div class="settings-index" role="group" aria-label="Settings sections">
+            <button class="settings-tab" type="button" data-setting-tab="general" aria-pressed="true" aria-controls="settingsPanels"><span data-icon="palette" aria-hidden="true"></span><span data-atlas="setgeneral">Appearance</span></button>
+            <button class="settings-tab" type="button" data-setting-tab="prayer" aria-pressed="false" aria-controls="settingsPanels"><span data-icon="bell" aria-hidden="true"></span><span data-atlas="setprayer">Prayer &amp; adhan</span></button>
+            <button class="settings-tab" type="button" data-setting-tab="location" aria-pressed="false" aria-controls="settingsPanels"><span data-icon="pin" aria-hidden="true"></span><span data-atlas="setlocation">Location</span></button>
+            <button class="settings-tab" type="button" data-setting-tab="devices" aria-pressed="false" aria-controls="settingsPanels"><span data-icon="monitor" aria-hidden="true"></span><span data-atlas="setdevices">Recitation &amp; devices</span></button>
+            <button class="settings-tab" type="button" data-setting-tab="data" aria-pressed="false" aria-controls="settingsPanels"><span data-icon="disk" aria-hidden="true"></span><span data-atlas="setdata">Data &amp; about</span></button>
+          </div>
+        <div class="set-grid settings-panels" id="settingsPanels">
 
-          <div class="card set-card">             <div class="card-h"><span data-icon="globe"></span><span id="shGeneral">General</span></div>
+          <div class="card set-card" data-setting-group="general">             <div class="card-h"><span data-icon="globe"></span><span id="shGeneral">General</span></div>
             <div class="row"><span class="lbl" id="slLang">Language</span>
               <select class="select" id="setLang"><option value="en">English</option><option value="ar">العربية</option></select></div>
             <div class="row"><span class="lbl" id="slTheme">Theme</span>
@@ -592,7 +720,7 @@
               <button class="toggle" id="tg24" type="button" role="switch" aria-checked="false" aria-labelledby="sl24"></button></div>
           </div>
 
-          <div class="card set-card">             <div class="card-h"><span data-icon="chart"></span><span id="shCalc">Prayer Calculation</span></div>
+          <div class="card set-card" data-setting-group="prayer">             <div class="card-h"><span data-icon="chart"></span><span id="shCalc">Prayer Calculation</span></div>
             <div class="row"><span class="lbl" id="slMethod">Method</span>
               <select class="select" id="setMethod"></select></div>
             <div class="row"><div><span class="lbl" id="slMadhab">Asr school</span><div class="sub" id="slMadhabS">Used by ISNA and custom methods</div></div>
@@ -601,7 +729,7 @@
             <div id="offsetRows"></div>
           </div>
 
-          <div class="card set-card">             <div class="card-h"><span data-icon="bell"></span><span id="shNotif">Notifications</span></div>
+          <div class="card set-card" data-setting-group="prayer">             <div class="card-h"><span data-icon="bell"></span><span id="shNotif">Notifications</span></div>
             <div class="row"><div><span class="lbl" id="slNotif">Prayer Alerts</span><div class="sub" id="slNotifS">Notify before each prayer</div></div>
               <button class="toggle" id="tgNotif" type="button" role="switch" aria-checked="false" aria-labelledby="slNotif"></button></div>
             <div class="row"><span class="lbl" id="slMinBefore">Minutes before</span>
@@ -620,12 +748,12 @@
               <button class="toggle" id="tgAdhan" type="button" role="switch" aria-checked="false" aria-labelledby="slAdhan"></button></div>
           </div>
 
-          <div class="card set-card">             <div class="card-h"><span data-icon="book"></span><span id="shTajw">Recitation</span></div>
+          <div class="card set-card" data-setting-group="devices">             <div class="card-h"><span data-icon="book"></span><span id="shTajw">Recitation</span></div>
             <div class="row"><div><span class="lbl" id="slTajw">Tajweed hints</span><div class="sub" id="slTajwS">Soft tajweed feedback after each recitation; one-time 23 MB on-device download, offline afterwards</div></div>
               <button class="toggle" id="tgTajw" type="button" role="switch" aria-checked="false" aria-labelledby="slTajw"></button></div>
           </div>
 
-          <div class="card set-card">             <div class="card-h"><span data-icon="mosque"></span><span id="shAdhan">Adhan</span></div>
+          <div class="card set-card" data-setting-group="prayer">             <div class="card-h"><span data-icon="mosque"></span><span id="shAdhan">Adhan</span></div>
             <div class="row"><span class="lbl" id="slReciter">Reciter</span>
               <select class="select" id="setReciterSel"></select></div>
             <div class="row"><span class="lbl" id="slAdhanStyle">Adhan style</span>
@@ -645,7 +773,7 @@
             </div>
           </div>
 
-          <div class="card set-card only-desktop">             <div class="card-h"><span data-icon="monitor"></span><span id="shDesktop">Desktop</span></div>
+          <div class="card set-card only-desktop" data-setting-group="devices">             <div class="card-h"><span data-icon="monitor"></span><span id="shDesktop">Desktop</span></div>
             <div class="row"><div><span class="lbl" id="slSww">Start with Windows</span><div class="sub" id="slSwwS">Launch automatically at login</div></div>
               <button class="toggle" id="tgSww" type="button" role="switch" aria-checked="false" aria-labelledby="slSww"></button></div>
             <div class="row"><div><span class="lbl" id="slCtt">Close to Tray</span><div class="sub" id="slCttS">Keep running in the system tray when closed</div></div>
@@ -656,47 +784,47 @@
             <div class="note" style="border-top:none;padding-top:6px" id="aboutLine">SalahNest</div>
           </div>
 
-          <div class="card set-card" id="updCard" hidden>
+          <div class="card set-card" id="updCard" hidden data-setting-group="devices">
             <div class="card-h"><span data-icon="download"></span><span id="updHead">App updates</span></div>
             <div class="row"><div><span class="lbl" id="updLbl">SalahNest</span><div class="sub" id="updStatus"></div></div>
               <button class="btn sm" id="updBtn" type="button"><span id="updBtnT">Check for updates</span></button></div>
             <div class="note" id="updNote"></div>
           </div>
 
-          <div class="card set-card">             <div class="card-h"><span data-icon="pin"></span><span id="shLocs">Saved Locations</span></div>
+          <div class="card set-card" data-setting-group="location">             <div class="card-h"><span data-icon="pin"></span><span id="shLocs">Saved Locations</span></div>
             <div id="locsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"></div>
             <button class="btn sm" id="btnAddLoc" style="width:100%"><span data-icon="plus"></span><span id="slAddLoc">Save current as location</span></button>
           </div>
 
-          <div class="card set-card">             <div class="card-h"><span data-icon="disk"></span><span id="shData">Data Management</span></div>             <button class="btn" id="btnExport" style="width:100%;margin-bottom:9px"><span data-icon="upload"></span> <span id="slExport">Export backup (JSON)</span></button>             <button class="btn" id="btnImport" style="width:100%;margin-bottom:9px"><span data-icon="download"></span> <span id="slImport">Import backup</span></button>
+          <div class="card set-card" data-setting-group="data">             <div class="card-h"><span data-icon="disk"></span><span id="shData">Data Management</span></div>             <button class="btn" id="btnExport" style="width:100%;margin-bottom:9px"><span data-icon="upload"></span> <span id="slExport">Export backup (JSON)</span></button>             <button class="btn" id="btnImport" style="width:100%;margin-bottom:9px"><span data-icon="download"></span> <span id="slImport">Import backup</span></button>
             <input type="file" id="importFile" accept=".json,application/json" style="display:none">
             <button class="btn" id="btnClearCache" type="button" style="width:100%;margin-bottom:9px"><span data-icon="trash"></span> <span id="slClearCache">Clear SalahNest cache</span></button>
             <div class="note" id="cacheNote">Clears SalahNest offline assets and its service worker; the desktop app also clears Chromium’s cache. Offline assets may need to be downloaded again. A web page cannot clear the general browser cache.</div>
             <div class="note" id="backupNote">Backup includes settings, locations, prayer record, dhikr data, bookmarks, and themes. Import shows a preview before replacing anything.</div>
           </div>
 
-          <div class="card set-card">             <div class="card-h"><span data-icon="palette"></span><span id="shThemeBuilder">Theme Builder</span></div>
+          <div class="card set-card" data-setting-group="general">             <div class="card-h"><span data-icon="palette"></span><span id="shThemeBuilder">Theme Builder</span></div>
             <div id="themeBuilderBody"></div>
           </div>
 
-          <div class="card set-card">
+          <div class="card set-card" data-setting-group="data">
             <div class="card-h"><span data-icon="keys"></span> <span id="shKeys">Keyboard Shortcuts</span></div>
             <div id="keysList" style="font-size:12.5px;line-height:2.1"></div>
           </div>
 
-          <div class="card set-card only-desktop">             <div class="card-h"><span data-icon="monitor"></span><span id="shWidget">Widget & Mini Mode</span></div>
+          <div class="card set-card only-desktop" data-setting-group="devices">             <div class="card-h"><span data-icon="monitor"></span><span id="shWidget">Widget & Mini Mode</span></div>
             <div class="row"><div><span class="lbl" id="slWidget">Desktop Mini Widget</span><div class="sub" id="slWidgetS">Compact always-on-top next-prayer card</div></div>
               <button class="toggle" id="tgWidget" type="button" role="switch" aria-checked="false" aria-labelledby="slWidget"></button></div>
             <div class="row"><div><span class="lbl" id="slMini">Mini Mode</span><div class="sub" id="slMiniS">Compact always-on-top window</div></div>
               <button class="toggle" id="tgMini" type="button" role="switch" aria-checked="false" aria-labelledby="slMini"></button></div>
           </div>
 
-          <div class="card set-card">             <div class="card-h"><span data-icon="pin"></span><span id="shLocation">Location</span></div>
+          <div class="card set-card" data-setting-group="location">             <div class="card-h"><span data-icon="pin"></span><span id="shLocation">Location</span></div>
             <div style="font-size:15px;font-weight:700;margin-bottom:4px" id="setLocName">—</div>
             <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px" id="setCoords" dir="ltr">—</div>             <button class="btn" id="btnGps" style="width:100%;margin-bottom:9px"><span data-icon="pin"></span> <span id="slGps">Use GPS / Current Location</span></button>             <button class="btn" id="btnCitySearch" style="width:100%"><span data-icon="search"></span> <span id="slCitySearch">Search city</span></button>
           </div>
 
-          <div class="card set-card" id="aboutCard">
+          <div class="card set-card" id="aboutCard" data-setting-group="data">
             <div class="card-h"><span data-icon="info"></span> <span id="shAbout">About</span></div>
             <div class="about-dua" id="aboutDua" dir="rtl">يرجى الدعاء ليا ولوالدي</div>
             <div class="about-dev" id="aboutDev" dir="ltr">Developed by Malek Mahmoud</div>
@@ -704,11 +832,12 @@
             <div class="note"><span data-recitation-copy="credit">Recitation engine:</span> <a href="https://tilawa.dev/" target="_blank" rel="noopener noreferrer">Tilawa (tilawa.dev)</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> <span data-recitation-copy="weights">(model weights)</span> · <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">Tanzil</a></div>
           </div>
 
-          <footer class="site-foot" id="siteFoot">
+          <footer class="site-foot" id="siteFoot" data-setting-group="data">
             <span id="footDua" dir="rtl">يرجى الدعاء ليا ولوالدي</span>
             <span id="footDev" dir="ltr">Developed by Malek Mahmoud</span>
           </footer>
 
+        </div>
         </div>
       </section>
 
@@ -717,23 +846,23 @@
 </div>
 
 <!-- ══ BOTTOM NAV (mobile: 5 tabs + More sheet) ══ -->
-<nav class="bnav">
+<nav class="bnav" aria-label="Mobile navigation">
   <div class="bnav-inner">
     <button class="bbtn active" data-page="prayers"><span class="bi" data-icon="mosque"></span><span class="t">Prayers</span></button>
     <button class="bbtn" data-page="quran"><span class="bi" data-icon="book"></span><span class="t">Quran</span></button>
-    <button class="bbtn" data-page="qibla"><span class="bi" data-icon="compass"></span><span class="t">Qibla</span></button>
+    <button class="bbtn" data-page="calendar"><span class="bi" data-icon="calendar"></span><span class="t">Calendar</span></button>
     <button class="bbtn" data-page="dhikr"><span class="bi" data-icon="beads"></span><span class="t">Dhikr</span></button>
-    <button class="bbtn" id="mMoreTab"><span class="bi" data-icon="more"></span><span class="t" id="mMoreTabLbl">More</span></button>
+    <button class="bbtn" type="button" id="mMoreTab" aria-haspopup="dialog" aria-controls="mMoreSheet" aria-expanded="false"><span class="bi" data-icon="more"></span><span class="t" id="mMoreTabLbl">Explore</span></button>
   </div>
 </nav>
 
 <!-- ══ MOBILE MORE SHEET ══ -->
 <div class="overlay msheet-overlay" id="mMoreSheet" inert aria-hidden="true">
-  <div class="msheet">
-    <div class="msheet-grab"></div>
-    <div class="msheet-title" id="mMoreTitle">More</div>
+  <div class="msheet" role="dialog" aria-modal="true" aria-labelledby="mMoreTitle">
+    <div class="msheet-grab" aria-hidden="true"></div>
+    <div class="msheet-head"><div><p class="atlas-kicker">SalahNest</p><h2 class="msheet-title" id="mMoreTitle">Explore</h2></div><button class="icon-btn" type="button" id="mMoreClose" title="Close" aria-label="Close">×</button></div>
     <div class="msheet-grid">
-      <button class="msq" data-page="calendar"><span class="msi" data-icon="calendar"></span><span class="mst">Calendar</span></button>
+      <button class="msq" data-page="qibla"><span class="msi" data-icon="compass"></span><span class="mst">Qibla</span></button>
       <button class="msq" data-page="names"><span class="msi" data-icon="star"></span><span class="mst">Names</span></button>
       <button class="msq" data-page="stats"><span class="msi" data-icon="chart"></span><span class="mst">Stats</span></button>
       <button class="msq" data-page="downloads"><span class="msi" data-icon="download"></span><span class="mst">Download</span></button>
@@ -764,7 +893,7 @@
 
 <!-- ══ NAME DETAIL MODAL ══ -->
 <div class="overlay" id="nameOverlay" inert aria-hidden="true">
-  <div class="modal" style="text-align:center">
+  <div class="modal name-dialog" role="dialog" aria-modal="true" aria-labelledby="nmArabic">
     <div id="nmNum" style="font-size:11.5px;color:var(--text-muted);font-weight:700"></div>
     <div id="nmArabic" style="font-size:48px;font-weight:800;color:var(--primary);font-family:var(--font-ar);line-height:1.3;margin:6px 0 2px"></div>
     <div id="nmTr" style="font-size:17px;font-weight:700;color:var(--gold)"></div>
@@ -847,6 +976,7 @@
 <script src="js/motion.js"></script>
 <script src="js/web-alerts.js"></script>
 <script src="js/cache-clear.js"></script>
+<script src="js/atlas.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pages.js"></script>
 <script src="js/pages3.js"></script>
