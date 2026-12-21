@@ -15,15 +15,14 @@
   html, body { height: 100%; overflow: hidden; }
   body {
     background:
-      radial-gradient(ellipse at 50% 18%, rgba(240,204,112,.12) 0%, transparent 55%),
-      radial-gradient(circle at 30% 20%, #16306b 0%, #0d1640 55%, #060a1c 100%);
+      radial-gradient(ellipse at 50% 18%, #2c5b48 0%, transparent 62%), #0d221d;
     color: #fff;
     font-family: 'Cairo', 'Segoe UI', system-ui, -apple-system, sans-serif;
     display: flex; align-items: center; justify-content: center;
     user-select: none; cursor: default;
   }
   [dir="rtl"] body, .ar { font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif; }
-  .card { text-align: center; padding: 40px 60px; animation: rise .5s ease-out; }
+  .card { text-align:center; width:min(94vw,560px); max-height:96vh; overflow-y:auto; padding:clamp(16px,5vh,40px) clamp(18px,5vw,55px); border:1px solid #d6bd8255; border-radius:130px 130px 25px 25px; background:#142f27; animation:rise .5s ease-out; }
   @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
   .kaaba { color: #f0cc70; display: inline-block; line-height: 1;
@@ -67,12 +66,12 @@
   .stop-btn {
     margin-top: 28px; padding: 13px 46px; font-size: 15px; font-weight: 700;
     border-radius: 14px; border: 1px solid rgba(255,255,255,.25);
-    background: rgba(255,255,255,.95); color: #0d1640; cursor: pointer;
+    background: rgba(255,255,255,.95); color: #142f27; cursor: pointer;
     transition: transform .15s, background .2s; letter-spacing: .4px;
   }
   .stop-btn:hover { transform: translateY(-1px); background: #fff; }
-  .hint { margin-top: 14px; font-size: 11.5px; color: rgba(255,255,255,.38); letter-spacing: .5px; }
-  .esc { display: inline-block; border: 1px solid rgba(255,255,255,.25); border-radius: 5px; padding: 1px 7px; font-size: 10.5px; margin-inline-start: 6px; }
+  .hint { margin-top: 14px; font-size: 11.5px; color: rgba(255,255,255,.60); letter-spacing: .5px; }
+  .esc { display: inline-block; border: 1px solid rgba(255,255,255,.25); border-radius: 5px; padding: 1px 7px; font-size: 10.5px; margin-inline: 5px; }
   .err { margin-top: 10px; font-size: 12px; color: #ff9d9d; min-height: 15px; }
 
   /* Reduced motion: the screen arrives as a fade (no rise, no glow spring),
@@ -96,7 +95,7 @@
     <div class="row">
       <button class="icon-btn" id="playPause" title="Play / Pause" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M9 5.6v12.8"/><path d="M15 5.6v12.8"/></svg></button>
       <span style="opacity:.8" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 9.5h3.5L12 5.6v12.8l-4.1-3.9H4.4z"/><path d="M15.6 9.4a4 4 0 0 1 0 5.2"/><path d="M18.1 7a7.4 7.4 0 0 1 0 10"/></svg></span>
-      <input type="range" class="vol" id="vol" min="0" max="1" step="0.05" value="1">
+      <input type="range" class="vol" id="vol" aria-label="Volume" min="0" max="1" step="0.05" value="1">
     </div>
     <button class="stop-btn" id="stopBtn">Stop Adhan</button>
     <div class="err" id="errLine"></div>
