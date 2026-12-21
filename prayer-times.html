@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/companion.css">
 <link rel="stylesheet" href="styles/atlas.css">
+<link rel="stylesheet" href="styles/ramadan-planner.css">
 </head>
 <body data-theme="islamic">
 <svg class="prayer-symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
@@ -46,6 +47,7 @@
     <nav class="sb-nav" aria-label="Main navigation">
       <div class="nav-group" role="group" aria-labelledby="dailyNav"><div class="nav-group-label" id="dailyNav" data-atlas="dailyNav">Daily</div>
       <button class="nav-item active" data-page="prayers"><span class="ni" data-icon="mosque"></span><span class="t">Prayers</span></button>
+      <button class="nav-item" data-page="planner"><span class="ni" data-icon="moon"></span><span class="t">Planner</span></button>
       <button class="nav-item" data-page="calendar"><span class="ni" data-icon="calendar"></span><span class="t">Calendar</span></button>
       <button class="nav-item" data-page="qibla"><span class="ni" data-icon="compass"></span><span class="t">Qibla</span></button>
       <button class="nav-item" data-page="stats"><span class="ni" data-icon="chart"></span><span class="t">Stats</span></button>
@@ -126,6 +128,7 @@
 
         <div class="mquick">
           <button class="mq" id="mQiblaBtn"><span data-icon="compass"></span><span id="mQiblaLbl">Qibla</span></button>
+          <button class="mq" data-page="planner"><span data-icon="moon"></span><span class="t">Planner</span></button>
           <button class="mq" data-page="stats"><span data-icon="chart"></span><span class="t">Stats</span></button>
         </div>
         <section class="setup-hub-feature">
@@ -841,6 +844,10 @@
         </div>
       </section>
 
+      <section class="page" id="page-planner" aria-labelledby="plannerTitle">
+        <div id="plannerMount" class="planner"></div>
+      </section>
+
     </main>
   </div>
 </div>
@@ -862,6 +869,7 @@
     <div class="msheet-grab" aria-hidden="true"></div>
     <div class="msheet-head"><div><p class="atlas-kicker">SalahNest</p><h2 class="msheet-title" id="mMoreTitle">Explore</h2></div><button class="icon-btn" type="button" id="mMoreClose" title="Close" aria-label="Close">×</button></div>
     <div class="msheet-grid">
+      <button class="msq" data-page="planner"><span class="msi" data-icon="moon"></span><span class="mst">Planner</span></button>
       <button class="msq" data-page="qibla"><span class="msi" data-icon="compass"></span><span class="mst">Qibla</span></button>
       <button class="msq" data-page="names"><span class="msi" data-icon="star"></span><span class="mst">Names</span></button>
       <button class="msq" data-page="stats"><span class="msi" data-icon="chart"></span><span class="mst">Stats</span></button>
@@ -971,6 +979,7 @@
 <script src="js/data.js"></script>
 <script src="js/search-utils.js"></script>
 <script src="js/platform.js"></script>
+<script src="js/ramadan-planner.js"></script>
 <script src="js/store3.js"></script>
 <script src="js/compass.js"></script>
 <script src="js/motion.js"></script>
