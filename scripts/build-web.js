@@ -22,6 +22,7 @@ const SITE_TITLE = 'SalahNest | Prayer Times — أوقات الصلاة، مس�
 const SITE_DESC = 'Free offline prayer times app: accurate Muslim prayer times with adhan notifications, Qibla compass, full Quran reader with mushaf verses, electronic tasbih (dhikr counter), Hijri calendar, and 99 Names of Allah. Works with no account — install or use right in the browser.';
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist-web');
+const BUILD = new Date().toISOString().replace(/[^0-9]/g, '');
 
 // ── 1. Reuse the www pipeline, but into dist-web/ ──
 // build-www.js hardcodes www/, so build there and copy, then add PWA files.
@@ -135,6 +136,15 @@ html = replaceOnce(html, '    </main>', `${contactPage}\n    </main>`, 'contact 
 html = replaceOnce(html, '<link rel="stylesheet" href="styles/web.css">', '<link rel="stylesheet" href="styles/web.css">\n<link rel="stylesheet" href="styles/contact.css">', 'contact stylesheet');
 html = replaceOnce(html, 'https://nominatim.openstreetmap.org https://service.webvideocore.net https://cdnvideo.webvideocore.net;', 'https://nominatim.openstreetmap.org https://service.webvideocore.net https://cdnvideo.webvideocore.net https://formspree.io;', 'Formspree CSP permission');
 html = replaceOnce(html, '  <script src="sw-reg.js"></script>', '  <script src="js/contact-config.js"></script>\n  <script src="js/contact.js"></script>\n  <script src="sw-reg.js"></script>', 'contact form scripts');
+// Give each entry stylesheet and script a build-specific URL. An earlier
+// service worker or the browser's HTTP cache must not pair new HTML with old UI assets.
+const entryAssets = [];
+html = html.replace(/\b(href|src)="((?:styles\/[^"?]+\.css)|(?:(?:js\/)?[^"?:]+\.js))"/g, (_, attr, file) => {
+  const url = `${file}?v=${BUILD}`;
+  entryAssets.push(url);
+  return `${attr}="${url}"`;
+});
+html = html.replace('</head>', `<meta name="salahnest-build" content="${BUILD}">\n</head>`);
 fs.writeFileSync(path.join(DIST, 'index.html'), html);
 
 // ── 3. web.css — polish layer on top of the app's own tokens ──
@@ -235,10 +245,10 @@ const notFoundHtml = `<!doctype html>
 `;
 fs.writeFileSync(path.join(DIST, '404.html'), notFoundHtml);
 
-// ── 5. sw.js — offline app shell (cache key changes every build) ──
-const CACHE = 'pt-cache-' + new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+// ── 5. sw.js — keep the offline document and its assets in one build cache ──
+const CACHE = 'pt-cache-' + BUILD;
 const SHELL = [
-  'index.html', 'styles/app.css', 'styles/motion.css', 'styles/fonts.css',
+  'index.html', 'sw-reg.js', 'styles/app.css', 'styles/motion.css', 'styles/fonts.css',
   'styles/companion.css', 'styles/atlas.css', 'styles/web.css', 'styles/contact.css', 'js/early-locale.js',
   'js/web-alerts.js', 'js/cache-clear.js', 'js/app.js', 'js/motion.js', 'js/pages.js', 'js/pages3.js',
   'js/reader.js', 'js/store3.js', 'js/data.js', 'js/search-utils.js', 'js/vendor/hls.min.js', 'js/platform.js', 'js/adhan-bundle.js',
@@ -249,11 +259,29 @@ const SHELL = [
   ...fs.readdirSync(path.join(ROOT, 'fonts')).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`),
   ...fs.readdirSync(path.join(ROOT, 'assets')).filter((f) => /^icon-(16|32|48|64|128|192|256|512)\.png$/.test(f)).map((f) => `icons/${f}`),
 ];
+const versioned = new Map(entryAssets.map((url) => [url.split('?')[0], url]));
+const indexUrl = `index.html?v=${BUILD}`;
+versioned.set('index.html', indexUrl);
+if (entryAssets.some((url) => !SHELL.includes(url.split('?')[0]))) {
+  throw new Error('An entry stylesheet or script is missing from the offline shell');
+}
+const PRECACHE = SHELL.map((file) => versioned.get(file) || file);
 fs.writeFileSync(path.join(DIST, 'sw.js'), `/* Prayer Times service worker — offline app shell (v1) */
 const CACHE = '${CACHE}';
+const INDEX = '${indexUrl}';
 const SHELL = ${JSON.stringify(SHELL)};
+const PRECACHE = ${JSON.stringify(PRECACHE)};
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()).catch((error) => {
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(PRECACHE.map((url) => new Request(new URL(url, self.registration.scope), { cache: 'reload' })));
+    const index = await cache.match(INDEX);
+    if (!(await index.text()).includes('<meta name="salahnest-build" content="${BUILD}">')) {
+      throw new Error('The server returned HTML from a different build');
+    }
+    await self.skipWaiting();
+  })().catch(async (error) => {
+    await caches.delete(CACHE);
     console.error('SalahNest offline shell installation failed:', error);
     throw error;
   }));
@@ -273,15 +301,21 @@ self.addEventListener('notificationclick', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return; // remote model is cached explicitly by Tilawa
-  e.respondWith(
-    caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
-      if (!res.ok) return res;
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
-      return res;
-    }).catch(() => caches.match('./index.html')))
-  );
+  const scope = new URL(self.registration.scope);
+  if (url.origin !== location.origin) return;
+  if (!url.pathname.startsWith(scope.pathname)) return;
+  const isAppNavigation = e.request.mode === 'navigate' &&
+    (url.pathname === scope.pathname || url.pathname === scope.pathname + 'index.html');
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(isAppNavigation ? INDEX : e.request);
+    if (hit) return hit;
+    const response = await fetch(e.request);
+    if (response.ok && e.request.mode !== 'navigate') {
+      await cache.put(e.request, response.clone()).catch(() => {});
+    }
+    return response;
+  })());
 });
 `);
 
@@ -290,7 +324,7 @@ fs.writeFileSync(path.join(DIST, 'sw-reg.js'), `/* PWA registration (web build o
 document.body.classList.add('web-mode');
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((error) => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch((error) => {
       console.warn('SalahNest service worker registration failed; offline support is unavailable for this visit:', error);
     });
   });
