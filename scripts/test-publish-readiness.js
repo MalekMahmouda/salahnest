@@ -124,10 +124,10 @@ test('mobile prayer history has date navigation and a reversible last state upda
 
 test('selecting a surah opens reading; audio remains on the explicit Listen control', () => {
   const block = pages.slice(pages.indexOf('window.renderSurahList ='), pages.indexOf('function qrSetPlayerVisibility'));
-  assert.match(block, /role="button" tabindex="0"/);
+  assert.match(block, /<button type="button" class="surah-open"[^>]*aria-label=/);
   assert.match(block, /window\.quranOpenReader\(surah\.n\)/);
   assert.match(block, /window\.switchQTab\('read'\)/);
-  assert.match(block, /e\.key === 'Enter' \|\| e\.key === ' '/);
+  assert.match(block, /querySelector\('\.surah-open'\)\.onclick = openForReading/);
   assert.doesNotMatch(block, /qrLoadAndPlay/);
   assert.match(reader, /mshPlay[\s\S]*?qrLoadAndPlay\(surahN - 1\)/);
 });
@@ -156,6 +156,7 @@ test('responsive mode changes preserve every page except the prayers/mobile-home
         querySelector: () => ({ id: active }),
       },
       buildMSwatches: () => {},
+      moreSheetOpen: () => false,
       gotoPage: (page) => { active = `page-${mobile && page === 'prayers' ? 'mhome' : page}`; },
     });
     vm.runInContext(`${fn}\napplyMMode(${nextMobile});`, context);
