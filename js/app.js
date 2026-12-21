@@ -27,10 +27,12 @@ const S = {
   lat: null, lon: null, city: '', country: '', locLabelKey: '',
   times: null, hijri: null,
   nextIdx: -1, lang: 'en',
-  todaySchedule: null, // { timings, sun } from main-process scheduler (offline)
+  todaySchedule: null, // { timings, sun } from the shared prayer engine
+  todayScheduleSettings: '',
+  tomorrowFajr: null,
   cfg: {
     theme: 'islamic', method: '4', madhab: 'shafi',
-    notif: false, adhan: false, beep: true, pulse: true, autoTheme: false, h24: false,
+    notif: false, adhanEnabled: false, beep: true, pulse: true, autoTheme: false, h24: false,
     notifMin: 10, iqamaMin: 0, autoSilent: false, autoSilentMin: 20, adhanType: 'alafasy', adhanVol: 1,
     reciter: 'ar.alafasy',
     adhanPerPrayer: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true },
@@ -62,16 +64,13 @@ function pushCfg() {
       showToast((S.lang === 'ar' ? 'إحداثيات غير صالحة — تحقق من الموقع' : 'Invalid coordinates — check your location'));
       return;
     }
-    // v1.3.2 P10: adhanEnabled is THE authoritative azan switch — one name,
-    // one meaning, everywhere. `adhan` rides along unchanged so older
-    // desktop builds and the mobile adapter keep working during transition.
-    const adhanEnabled = !!S.cfg.adhan;
+    const adhanEnabled = S.cfg.adhanEnabled;
     const out = {
       lat: S.lat, lon: S.lon, method: S.cfg.method,
       madhab: S.cfg.madhab, offsets: S.cfg.offsets,
       notifMin: S.cfg.notifMin, notif: S.cfg.notif, beep: S.cfg.beep,
       iqamaMin: S.cfg.iqamaMin,
-      adhanEnabled, adhan: adhanEnabled, adhanPerPrayer: S.cfg.adhanPerPrayer,
+      adhanEnabled, adhanPerPrayer: S.cfg.adhanPerPrayer,
       adhanType: S.cfg.adhanType, adhanVol: S.cfg.adhanVol,
       lang: S.lang,
       tz: resolveTz(),
@@ -107,42 +106,49 @@ function activeLocTz() {
   return typeof actLoc.timezone === 'string' ? actLoc.timezone : '';
 }
 
-/* Resolve the IANA timezone for the current location:
-   1. saved location's explicit timezone (authoritative — never overwritten)
-   2. computed lookup (tz-lookup / geocoder) cached per rounded coordinates,
-      invalidated when the location changes
-   3. '' → device timezone (last resort; only for locations without a zone) */
+/* An explicit saved zone wins. Only cache valid coordinate lookups; do not
+   pin a missed lookup during startup or make it depend on localStorage. */
+let tzMemo = null;
+let tzWarningKey = '';
 function resolveTz() {
   const stored = activeLocTz();
   if (stored !== null) {
-    if (stored && typeof isValidTimezone === 'function' && isValidTimezone(stored)) return stored;
-    // A saved location with an intentionally blank zone means "use this
-    // device's system zone" (as the editor says), not a coordinate lookup.
+    if (stored && isValidTimezone(stored)) return stored;
+    // Blank on a saved location explicitly means this device's timezone.
     if (stored === '') {
       try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; }
     }
   }
-  if (S.lat == null || S.lon == null) return '';
+  if (S.lat == null || S.lon == null || !isFiniteLat(S.lat) || !isFiniteLon(S.lon)) return '';
+  const loc = `${S.lat.toFixed(4)},${S.lon.toFixed(4)}`;
+  const key = `${S.lat.toFixed(2)},${S.lon.toFixed(2)}`;
+  if (tzMemo && tzMemo.loc === loc) return tzMemo.zone;
   try {
-    const rk = S.lat.toFixed(2) + ',' + S.lon.toFixed(2);
-    const cached = localStorage.getItem('pttz');
-    const map = cached ? JSON.parse(cached) : {};
-    if (map._loc !== S.lat.toFixed(4) + ',' + S.lon.toFixed(4)) {
-      // Location changed → previous coordinate cache is meaningless.
-      Object.keys(map).forEach((k) => { delete map[k]; });
-      map._loc = S.lat.toFixed(4) + ',' + S.lon.toFixed(4);
-      localStorage.setItem('pttz', JSON.stringify(map));
+    const cache = JSON.parse(localStorage.getItem('pttz') || 'null');
+    const zone = cache && cache._loc === loc && cache[key];
+    if (isValidTimezone(zone)) {
+      tzMemo = { loc, zone };
+      return zone;
     }
-    if (map[rk] != null) return map[rk];
-    let tz = '';
-    if (typeof window !== 'undefined' && typeof window.tzLookup === 'function') {
-      tz = window.tzLookup(S.lat, S.lon) || '';
+  } catch (e) { /* storage not available: still use the bundled lookup */ }
+  try {
+    // Android and web expose the bundle as tzLookup; Electron loads the
+    // same dependency as a classic script, without opening the sandbox.
+    const lookup = window.tzLookup || window.tzlookup;
+    if (typeof lookup === 'function') {
+      const zone = lookup(S.lat, S.lon);
+      if (isValidTimezone(zone)) {
+        tzMemo = { loc, zone };
+        try { localStorage.setItem('pttz', JSON.stringify({ _loc: loc, [key]: zone })); } catch (e) { /* in-memory cache is enough */ }
+        return zone;
+      }
     }
-    if (tz && typeof isValidTimezone === 'function' && !isValidTimezone(tz)) tz = '';
-    map[rk] = tz;
-    localStorage.setItem('pttz', JSON.stringify(map));
-    return tz;
-  } catch (e) { return ''; }
+  } catch (e) { /* fall through to a device timezone */ }
+  if (tzWarningKey !== loc && (IS_DESKTOP || typeof (window.tzLookup || window.tzlookup) === 'function')) {
+    tzWarningKey = loc;
+    console.warn('[SalahNest] Could not resolve the location timezone; using the device timezone.');
+  }
+  return '';
 }
 
 /* Absolute "now" for all next/past logic: when the active location lives in
@@ -274,14 +280,14 @@ function pushMobile() {
       tz: resolveTz(),
       // v1.4.0: the adhan switch + reciter pick the Android notification
       // channel (per-reciter adhan sound) — previously not sent at all.
-      adhanEnabled: !!S.cfg.adhan, adhanType: S.cfg.adhanType, beep: S.cfg.beep,
+      adhanEnabled: S.cfg.adhanEnabled, adhanType: S.cfg.adhanType, beep: S.cfg.beep,
     });
   } catch (e) { /* never break the UI */ }
 }
 function pushWebAlerts() {
   if (!window.PTWebAlerts || IS_DESKTOP || (window.Capacitor && window.Capacitor.isNativePlatform())) return;
   window.PTWebAlerts.configure({
-    ...S.cfg, lat: S.lat, lon: S.lon, tz: resolveTz(), lang: S.lang, adhanEnabled: !!S.cfg.adhan,
+    ...S.cfg, lat: S.lat, lon: S.lon, tz: resolveTz(), lang: S.lang,
   }, {
     onAdhan: (prayer) => { showAzanScreen(prayer); playAdhanBrowser(prayer); },
     onBeep: beep,
@@ -325,15 +331,20 @@ function initMobileUI() {
     mWired = true;
     const wire = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
     wire('mMoreTab', openMoreSheet);
-    wire('mHomeMore', openMoreSheet);
+    wire('mMoreClose', () => closeMoreSheet());
     wire('mQiblaBtn', () => gotoPage('qibla'));
     wire('mLocChip', onLocChip);
-    wire('mLoc', openLocModal);
+    wire('mLoc', () => { closeMoreSheet(); openLocModal(); });
     wire('mLang', () => $('langBtn').click());
     const sheet = $('mMoreSheet');
     if (sheet) sheet.addEventListener('click', (e) => { if (e.target === sheet) closeMoreSheet(); });
-    document.querySelectorAll('#mMoreSheet [data-page]').forEach((b) => {
-      b.addEventListener('click', () => { closeMoreSheet(); gotoPage(b.dataset.page); });
+    if (sheet) sheet.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMoreSheet(); return; }
+      if (e.key !== 'Tab') return;
+      const buttons = [...sheet.querySelectorAll('button:not(:disabled)')].filter((b) => b.getClientRects().length);
+      const first = buttons[0], last = buttons[buttons.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
     });
     buildMSwatches();
   }
@@ -347,6 +358,7 @@ function applyMMode(on) {
   const current = (document.querySelector('.page.active') || {}).id || 'page-prayers';
   let page = current.replace(/^page-/, '');
   document.body.classList.toggle('m-mode', on);
+  if (!on && moreSheetOpen()) closeMoreSheet(false);
   if (on) buildMSwatches();
   if (on && page === 'prayers') page = 'mhome';
   else if (!on && page === 'mhome') page = 'prayers';
@@ -358,8 +370,20 @@ function openMoreSheet() {
   const sh = $('mMoreSheet'); if (!sh) return;
   buildMSwatches();
   setLayerOpen(sh, true);
+  $('mMoreTab').setAttribute('aria-expanded', 'true');
+  $('mMoreClose').focus();
+  $('appShell').inert = true;
+  document.querySelector('.bnav').inert = true;
 }
-function closeMoreSheet() { const sh = $('mMoreSheet'); if (sh) setLayerOpen(sh, false); }
+function closeMoreSheet(restoreFocus = true) {
+  const sh = $('mMoreSheet'); if (!sh || !moreSheetOpen()) return;
+  $('appShell').inert = false;
+  document.querySelector('.bnav').inert = false;
+  $('mMoreTab').setAttribute('aria-expanded', 'false');
+  if (restoreFocus) $('mMoreTab').focus();
+  else if (sh.contains(document.activeElement)) document.activeElement.blur();
+  setLayerOpen(sh, false);
+}
 
 function buildMSwatches() {
   const wrap = $('mSwatches'); if (!wrap) return;
@@ -402,7 +426,7 @@ function renderMHome() {
     : hijriOf(new Date());
   $('mNextLbl').textContent = t('nextPrayer');
   $('mName').textContent = S.lang === 'ar' ? AR_PRAYER[info.next.prayer] : info.next.prayer;
-  $('mTime').textContent = showAt(info.next.prayer) + (info.isTomorrow ? ` · ${t('tomorrow')}` : '');
+  $('mTime').textContent = ((I && Number.isFinite(I[info.next.prayer])) ? fmtAtLoc(info.next.at) : fmt(info.next.at)) + (info.isTomorrow ? ` · ${t('tomorrow')}` : '');
   $('mCdLbl').textContent = t('startsIn');
   const now = instantNow();
   $('mStrip').innerHTML = PRAYERS.map((p, i) => {
@@ -445,16 +469,7 @@ if (PT) {
     try { localStorage.setItem('pts', JSON.stringify(S.cfg)); } catch (e) { /* keep UI usable */ }
     if (typeof renderSettings === 'function') renderSettings();
   });
-  // Scheduler push (same data the widget/mini get): keeps the hero prayer time
-  // correct when the active saved location uses a non-system timezone.
-  PT.onInfo((info) => {
-    if (!info || !info.next || !S.times) return;
-    const actLoc = (typeof DB3 !== 'undefined' && DB3) ? DB3.locations.find((l) => l.id === DB3.prefs.activeLoc) : null;
-    if (actLoc && actLoc.timezone) {
-      const ht = $('heroTime');
-      if (ht) ht.textContent = info.next.hhmm;
-    }
-  });
+
 }
 
 /* ═══ I18N ═══ */
@@ -479,11 +494,18 @@ window.setLayerOpen = setLayerOpen;
 
 const $ = (id) => document.getElementById(id);
 
-function fmtDate(d, opts) { return d.toLocaleDateString(S.lang === 'ar' ? 'ar-SA' : 'en-US', opts); }
+function fmtDate(d, opts) {
+  const zone = resolveTz();
+  return d.toLocaleDateString(S.lang === 'ar' ? 'ar-SA' : 'en-US', { ...opts, timeZone: zone || undefined });
+}
+function updateTopbarDate() {
+  const date = $('tbDate');
+  if (date) date.textContent = fmtDate(new Date(), { weekday: 'short', day: 'numeric', month: 'short' });
+}
 
 function hijriOf(date) {
   try {
-    return new Intl.DateTimeFormat(S.lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-US-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+    return new Intl.DateTimeFormat(S.lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-US-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: resolveTz() || undefined }).format(date);
   } catch (e) { return ''; }
 }
 function hijriDayNum(date) {
@@ -495,7 +517,19 @@ function hijriDayNum(date) {
 /* ═══ PERSISTENCE (same keys as Phase 1) ═══ */
 function load() {
   try {
-    const s = localStorage.getItem('pts'); if (s) S.cfg = deepMerge(defaultCfg(), JSON.parse(s));
+    const s = localStorage.getItem('pts');
+    if (s) {
+      const stored = JSON.parse(s);
+      if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+        const { adhan, ...cfg } = stored;
+        const flag = cfg.adhanEnabled ?? adhan;
+        cfg.adhanEnabled = flag === true || flag === 'true';
+        S.cfg = deepMerge(defaultCfg(), cfg);
+        if (Object.prototype.hasOwnProperty.call(stored, 'adhan')) {
+          try { localStorage.setItem('pts', JSON.stringify(S.cfg)); } catch (e) { /* valid for this session */ }
+        }
+      }
+    }
     if (s && S.cfg.methodAutoDone === undefined) S.cfg.methodAutoDone = true; // existing installs keep their method
     const l = localStorage.getItem('ptl');
     if (l) {
@@ -647,7 +681,9 @@ function gotoPage(name) {
   if (window.PTCompass && name !== 'qibla') window.PTCompass.stop();
   // Sidebar active states update instantly (responsiveness); the page swap
   // itself rides a shared-axis View Transition when supported + motion OK.
-  document.querySelectorAll('[data-page]').forEach((b) => b.classList.toggle('active', b.dataset.page === name));
+  const dest = name === 'mhome' ? 'prayers' : name;
+  document.querySelectorAll('[data-page]').forEach((b) => b.classList.toggle('active', b.dataset.page === dest));
+  window.PTAtlas?.navigate(name);
   if (window.PTMotion) {
     const prevName = ((document.querySelector('.page.active') || {}).id || '').replace('page-', '');
     PTMotion.navigate(() => _activatePage(name), PAGE_ORDER.indexOf(name), PAGE_ORDER.indexOf(prevName));
@@ -659,6 +695,7 @@ function _activatePage(name) {
   if (window.PTMotion && pg && (name === 'prayers' || name === 'mhome')) PTMotion.revealHome(pg);
   const content = document.querySelector('main.content');
   if (content) content.scrollTop = 0;
+  syncMiniBar();
   if (name === 'mhome') { renderMHome(); renderMHomeCards(); }
   if (window.PTMotion && name === 'mhome') PTMotion.stagger($('mStrip'));
   // Sidebar indicator + list stagger + sun arc — the motion module keeps one
@@ -866,6 +903,10 @@ function autoMethodForCountry(code) {
 }
 
 /* ═══ OFFLINE SCHEDULE (platform adapter: main process on desktop, adhan lib on mobile/browser) ═══ */
+let scheduleRefreshId = 0;
+function scheduleSettingsKey({ lat, lon, tz, method, madhab, offsets }) {
+  return JSON.stringify([lat, lon, tz, method, madhab, PRAYERS.map((p) => offsets?.[p] ?? 0)]);
+}
 async function refreshTodaySchedule(now = new Date()) {
   if (S.lat == null || !window.Plat) return;
   try {
@@ -876,10 +917,18 @@ async function refreshTodaySchedule(now = new Date()) {
     const E = (typeof window !== 'undefined') ? window.PT_ENGINE : null;
     const tz = resolveTz();
     const locDay = (E && E.zonedToday) ? E.zonedToday(tz, now) : { key: localDateKey(now) };
-    S.todaySchedule = await window.Plat.getDay(locDay.key, {
-      lat: S.lat, lon: S.lon, method: S.cfg.method, madhab: S.cfg.madhab,
-      offsets: S.cfg.offsets, tz,
-    });
+    const refreshId = ++scheduleRefreshId;
+    const cfg = { lat: S.lat, lon: S.lon, method: S.cfg.method, madhab: S.cfg.madhab, offsets: S.cfg.offsets, tz };
+    const nextDay = new Date(`${locDay.key}T00:00:00Z`);
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+    const [today, tomorrow] = await Promise.all([
+      window.Plat.getDay(locDay.key, cfg),
+      window.Plat.getDay(nextDay.toISOString().slice(0, 10), cfg).catch(() => null),
+    ]);
+    if (refreshId !== scheduleRefreshId || cfg.lat !== S.lat || cfg.lon !== S.lon || tz !== resolveTz()) return;
+    S.todaySchedule = today;
+    S.todayScheduleSettings = scheduleSettingsKey(cfg);
+    S.tomorrowFajr = today && tomorrow && tomorrow.instants ? tomorrow.instants.Fajr : null;
     if (S.todaySchedule && S.todaySchedule.timings) {
       // SINGLE SOURCE OF TRUTH: what the dashboard shows is what the
       // scheduler fires (offsets already applied by the same engine).
@@ -895,6 +944,7 @@ async function refreshTodaySchedule(now = new Date()) {
 
 /* ═══ DASHBOARD ═══ */
 function renderAll() {
+  updateTopbarDate();
   renderDashboard();
   // The mobile home is a separate DOM tree from the desktop dashboard, so it has
   // to be repainted by the same events. Without this, its hero (next prayer +
@@ -914,9 +964,8 @@ function renderAll() {
   updateLocNames();
 }
 
-function nextPrayerInfo() {
+function nextPrayerInfo(now = instantNow()) {
   if (!S.times) return null;
-  const now = instantNow();
   // Absolute instants from the calculation contract when available — never
   // re-parse "HH:MM" through the device timezone. Fallback (plain browser
   // without the engine) keeps the legacy string path.
@@ -928,11 +977,11 @@ function nextPrayerInfo() {
   let next = list.find((x) => x.at > now);
   let isTomorrow = false;
   if (!next) {
-    // All of today's prayers passed → tomorrow's Fajr. With the contract,
-    // approximate its absolute instant as +24h on today's Fajr (drift well
-    // under a minute; refreshTodaySchedule corrects it hourly and at
-    // midnight). Legacy string path keeps the device-local +1 day.
-    if (I && Number.isFinite(I.Fajr)) {
+    // The next calendar day's Fajr can move relative to today, especially
+    // at a DST change. Only estimate if the calculation is unavailable.
+    if (Number.isFinite(S.tomorrowFajr) && S.tomorrowFajr > now) {
+      next = { prayer: 'Fajr', at: new Date(S.tomorrowFajr) };
+    } else if (I && Number.isFinite(I.Fajr)) {
       next = { prayer: 'Fajr', at: new Date(I.Fajr + 86400000) };
     } else {
       const d = adjTime('Fajr', S.times.Fajr); d.setDate(d.getDate() + 1);
@@ -953,7 +1002,7 @@ function renderDashboard() {
   const atOf = (p) => (I && Number.isFinite(I[p])) ? new Date(I[p]) : adjTime(p, S.times[p]);
   const showAt = (p) => (I && Number.isFinite(I[p])) ? fmtAtLoc(atOf(p)) : fmt(atOf(p));
   $('heroName').textContent = S.lang === 'ar' ? AR_PRAYER[info.next.prayer] : info.next.prayer;
-  $('heroTime').textContent = showAt(info.next.prayer) + (info.isTomorrow ? ` · ${t('tomorrow')}` : '');
+  $('heroTime').textContent = ((I && Number.isFinite(I[info.next.prayer])) ? fmtAtLoc(info.next.at) : fmt(info.next.at)) + (info.isTomorrow ? ` · ${t('tomorrow')}` : '');
   $('heroGreg').textContent = fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   $('heroHijri').textContent = S.hijri
     ? `${S.hijri.day} ${(S.lang === 'ar' ? HMA : HME)[parseInt(S.hijri.month.number) - 1]} ${S.hijri.year} ${S.lang === 'ar' ? 'هـ' : 'AH'}`
@@ -1032,8 +1081,21 @@ function startCountdown() {
   cdTimer = setInterval(tick, 1000);
   tick();
 }
+let nextPrayerAnnouncementKey = '';
+function announceNextPrayer(info) {
+  const status = $('prayerAnnouncement');
+  if (!status) return;
+  const key = `${info.next.prayer}|${info.next.at.getTime()}|${S.lang}`;
+  if (key === nextPrayerAnnouncementKey) return;
+  nextPrayerAnnouncementKey = key;
+  const name = S.lang === 'ar' ? AR_PRAYER[info.next.prayer] : info.next.prayer;
+  status.textContent = `${t('nextPrayer')}: ${name}, ${fmtAtLoc(info.next.at)}${info.isTomorrow ? ` · ${t('tomorrow')}` : ''}`;
+}
 function tick() {
-  if (!S.times) {
+  window.renderHomeCheckin?.();
+  // Cached HH:MM strings cannot drive the countdown on devices in another
+  // timezone. Wait for real instants when a local engine is available.
+  if (!S.times || (!S.todaySchedule && (IS_DESKTOP || window.__ptAdhan))) {
     // Loading state: skeleton where the digits will be (no more "--:--:--").
     const M = window.PTMotion;
     if (M) { M.skeleton($('heroCd')); const mCd0 = $('mCd'); if (mCd0) M.skeleton(mCd0); }
@@ -1041,6 +1103,8 @@ function tick() {
   }
   const info = nextPrayerInfo();
   if (!info) return;
+  const previousAnnouncement = nextPrayerAnnouncementKey;
+  announceNextPrayer(info);
   const cdStr = fmtCountdown(info.next.at - instantNow());
   const M = window.PTMotion;
   if (M) M.setCountdown($('heroCd'), cdStr); else $('heroCd').textContent = cdStr;
@@ -1048,7 +1112,9 @@ function tick() {
   const miniTxt = $('miniTxt');
   if (miniTxt) {
     const miniName = S.lang === 'ar' ? AR_PRAYER[info.next.prayer] : info.next.prayer;
+    const wasEmpty = miniTxt.textContent === '—';
     miniTxt.textContent = `${miniName} ${t('miniIn')} ${cdStr}`;
+    if (wasEmpty) syncMiniBar();
   }
   // Progress arc / strip bar: fraction elapsed between the previous and next prayer.
   if (M) {
@@ -1078,8 +1144,8 @@ function tick() {
     for (const el of [$('heroCd'), mCd]) if (el) el.classList.toggle('cd-soon', soon); }
   updateIqamaTick();
   if (tickN % 30 === 0) autoThemeTick();
-  // Refresh card states (next/past) every 30s; full re-render keeps headers fresh.
-  if (++tickN % 30 === 0) { renderDashboard(); renderMHome(); }
+  // Keep the label, timetable and check-in in sync at a prayer boundary.
+  if (++tickN % 30 === 0 || previousAnnouncement !== nextPrayerAnnouncementKey) { renderDashboard(); renderMHome(); }
 }
 
 /* Live iqama countdown: after a prayer's adhan, count down to adhan+iqamaMin.
@@ -1175,19 +1241,20 @@ function updateMethodBadges() {
 
 /* Compact sticky bar: once the hero scrolls out of view, a thin pill at the
    top of the content keeps the live next-prayer countdown in sight. */
+function syncMiniBar() {
+  const bar = $('miniBar'), root = $('content'), text = $('miniTxt');
+  if (!bar || !root?.getBoundingClientRect || !text) return;
+  const hero = root.querySelector('#page-prayers.active #heroCard, #page-mhome.active .mhero');
+  const heroBottom = hero?.getBoundingClientRect?.().bottom;
+  const rootTop = root.getBoundingClientRect().top;
+  const scrolled = !hero || (Number.isFinite(heroBottom) && Number.isFinite(rootTop) && heroBottom < rootTop + 4);
+  bar.classList.toggle('show', text.textContent !== '—' && scrolled);
+}
 function initMiniBar() {
-  const hero = $('heroCard'), bar = $('miniBar'), root = $('content');
-  if (!hero || !bar || !root) return;
-  const check = () => {
-    const hb = hero.getBoundingClientRect(), rb = root.getBoundingClientRect();
-    const heroBottom = (hb && typeof hb.bottom === 'number') ? hb.bottom : NaN;
-    const rootTop = (rb && typeof rb.top === 'number') ? rb.top : NaN;
-    if (!Number.isFinite(heroBottom) || !Number.isFinite(rootTop)) return;
-    bar.classList.toggle('show', heroBottom < rootTop + 4);
-  };
-  root.addEventListener('scroll', check, { passive: true });
-  window.addEventListener('resize', check);
-  check();
+  const root = $('content'); if (!root) return;
+  root.addEventListener('scroll', syncMiniBar, { passive: true });
+  window.addEventListener('resize', syncMiniBar);
+  syncMiniBar();
 }
 
 /* Calculation-method picker: the topbar pill doubles as a button that opens a
@@ -1248,7 +1315,8 @@ function updateLocNames() {
   // v1.4.0: the top-bar chip ellipsized from the START under RTL, so users
   // saw ".udi Arabia" and lost the city. Truncate in JS from the END instead.
   const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
-  $('locName').textContent = trunc(name, 26);
+  const compact = document.body.classList.contains('m-mode') && S.city ? S.city : name;
+  $('locName').textContent = trunc(compact, 26);
   $('heroLocName').textContent = trunc(name, 26);
   $('setLocName').textContent = name; // settings card has room for the full name
   $('setCoords').textContent = fmtCoords(4);
@@ -1609,7 +1677,6 @@ function applyLang() {
   // Mobile home + More sheet labels
   const mMore = $('mMoreTabLbl'); if (mMore) mMore.textContent = t('more');
   const mMoreSheet = $('mMoreTitle'); if (mMoreSheet) mMoreSheet.textContent = t('more');
-  const mMoreHome = $('mHomeMoreLbl'); if (mMoreHome) mMoreHome.textContent = t('more');
   const mQibla = $('mQiblaLbl'); if (mQibla) mQibla.textContent = t('nav.qibla');
   const mLang = $('mLangLbl'); if (mLang) mLang.textContent = t('language');
   const mLoc = $('mLocLbl'); if (mLoc) mLoc.textContent = t('location');
@@ -1622,7 +1689,7 @@ function applyLang() {
 
   // Topbar
   $('offBadge').textContent = t('offline');
-  $('tbDate').textContent = fmtDate(new Date(), { weekday: 'short', day: 'numeric', month: 'short' });
+  updateTopbarDate();
 
   // Dashboard labels
   $('lblToday').textContent = S.lang === 'ar' ? 'صلوات اليوم' : "Today's Prayers";
@@ -1762,6 +1829,7 @@ function applyLang() {
   $('btnCancelLoc').textContent = t('set.cancel');
 
   $('setTheme') && ($('setTheme').value = S.cfg.theme);
+  window.PTAtlas?.locale(S.lang === 'ar');
   const sidebarTheme = $('sbThemeLbl'); if (sidebarTheme) sidebarTheme.textContent = t('set.theme');
 
   // Text modal
@@ -1779,7 +1847,10 @@ function applyLang() {
     window.renderHistory();
   }
   if (window.renderNames && document.getElementById('page-names').classList.contains('active')) renderNames();
-  if (window.renderDhikr && document.getElementById('page-dhikr').classList.contains('active')) renderDhikr();
+  if (document.getElementById('page-dhikr').classList.contains('active')) {
+    window.renderDhikr?.();
+    window.renderDhikrLibrary?.();
+  }
   if (window.renderCalendar && document.getElementById('page-calendar').classList.contains('active')) renderCalendar();
   if (window.renderSurahList && document.getElementById('page-quran').classList.contains('active')) renderSurahList();
   if (window.renderSettings && document.getElementById('page-settings').classList.contains('active')) renderSettings();
@@ -1828,11 +1899,14 @@ async function init() {
   let mqTick = null;
   window.addEventListener('resize', () => {
     clearTimeout(mqTick);
-    mqTick = setTimeout(() => applyMMode(window.innerWidth <= 768), 120);
+    mqTick = setTimeout(() => { applyMMode(window.innerWidth <= 768); updateLocNames(); }, 120);
   });
 
   // Navigation wiring
-  document.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => gotoPage(b.dataset.page)));
+  document.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => {
+    if (b.closest('#mMoreSheet')) closeMoreSheet();
+    gotoPage(b.dataset.page);
+  }));
   $('tbLoc').onclick = onLocChip;
   const tbMethodBtn = $('tbMethod');
   if (tbMethodBtn) tbMethodBtn.onclick = (e) => { e.stopPropagation(); toggleMethodPop(); };
@@ -1984,8 +2058,7 @@ function wireKeyboardShortcuts() {
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || document.activeElement.isContentEditable) return;
     if (e.ctrlKey && !e.shiftKey && e.key >= '1' && e.key <= '9') {
       e.preventDefault();
-      // Same order as the sidebar — including Stats, which used to be skipped
-      // here, so ⌘/Ctrl+7 opened Settings while the seventh row said Stats.
+      // Keep the established shortcut mapping independent of visual groups.
       const pages = ['prayers', 'calendar', 'qibla', 'quran', 'names', 'dhikr', 'stats', 'downloads', 'settings'];
       const page = pages[+e.key - 1];
       if (page) gotoPage(page);

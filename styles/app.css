@@ -745,7 +745,7 @@ hr.sep{border:none;border-top:1px solid var(--border);margin:14px 0}
 .azan-en{font-size:16px;font-weight:650;color:var(--text-muted);margin-top:2px}
 .azan-clock{font-size:clamp(34px,10vw,54px);font-weight:750;letter-spacing:1px;font-variant-numeric:tabular-nums;
   color:var(--text);margin-top:14px;direction:ltr}
-.azan-status{font-size:14px;font-weight:600;color:var(--gold);margin-top:4px}
+.azan-status{font-size:14px;font-weight:600;color:var(--gold-ink);margin-top:4px}
 .azan-controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
 .azan-controls .btn{min-height:46px;min-width:120px;justify-content:center}
 .about-dua{font-family:var(--font-ar);font-size:22px;font-weight:700;color:var(--primary);text-align:center;

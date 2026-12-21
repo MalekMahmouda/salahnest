@@ -44,7 +44,6 @@ window.renderCalendar = function renderCalendar() {
   const first = new Date(CAL.y, CAL.m, 1);
   const daysInMonth = new Date(CAL.y, CAL.m + 1, 0).getDate();
   const startCol = (first.getDay() + 6) % 7; // Monday-first index
-  const todayKey = `${CAL.y}-${pad2(CAL.m + 1)}`;
 
   const stripYear = (s) => s.replace(/[,،]?\s*\d{4}\s*(هـ|AH)?\.?\s*$/, '');
   $('calTitle').innerHTML =
@@ -65,9 +64,10 @@ window.renderCalendar = function renderCalendar() {
   }
   $('calGrid').innerHTML = html;
   $('calGrid').querySelectorAll('.cal-cell[data-d]').forEach((el) => {
-    el.onclick = () => { CAL.sel = +el.dataset.d; renderCalendar(); showCalDay(new Date(CAL.y, CAL.m, CAL.sel)); };
+    el.onclick = () => { CAL.sel = +el.dataset.d; renderCalendar(); $('calGrid').querySelector('.sel')?.focus({ preventScroll: true }); };
   });
   if (CAL.sel) showCalDay(new Date(CAL.y, CAL.m, CAL.sel));
+  else { $('calDayPanel').style.display = 'none'; $('calDayHint').hidden = false; }
 };
 
 const PRAYERS_CAL = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -78,6 +78,7 @@ let calDaySeq = 0;
 
 async function showCalDay(date) {
   const panel = $('calDayPanel');
+  $('calDayHint').hidden = true;
   panel.style.display = 'block';
   const key = localDateKey(date);
   const seq = ++calDaySeq;
@@ -195,11 +196,12 @@ window.renderSurahList = function renderSurahList() {
     s.ar.includes($('qrSearch').value.trim()) || s.en.toLowerCase().includes(q) || s.tr.toLowerCase().includes(q) || String(s.n) === q);
   $('surahList').innerHTML = list.length ? list.map((s) => {
     const gi = SURAHS.indexOf(s);
-    return `<div class="surah-item${gi === qrIdx && qrPlaying ? ' playing' : ''}" data-idx="${gi}" role="button" tabindex="0" aria-label="${S.lang === 'ar' ? 'قراءة سورة' : 'Read surah'} ${S.lang === 'ar' ? s.ar : s.en}">
-      <div class="num">${s.n}</div>
-      <div class="meta"><div class="ar">${s.ar}</div><div class="en">${s.en} · ${s.tr}</div></div>
-      <div class="side"><span class="tag ${s.t === 'M' ? 'mc' : 'md'}">${s.t === 'M' ? t('quran.meccan') : t('quran.medinan')}</span>
-      <span class="vs">${s.v} ${t('quran.verses')}</span>${dlButton(s.n)}</div>
+    return `<div class="surah-item${gi === qrIdx && qrPlaying ? ' playing' : ''}" data-idx="${gi}">
+      <button type="button" class="surah-open" aria-label="${S.lang === 'ar' ? 'قراءة سورة' : 'Read surah'} ${S.lang === 'ar' ? s.ar : s.en}">
+        <span class="num">${s.n}</span>
+        <span class="meta"><span class="ar" lang="ar" dir="rtl">${s.ar}</span><span class="en" lang="en" dir="ltr">${s.en} · ${s.tr}</span></span>
+        <span class="side"><span class="tag ${s.t === 'M' ? 'mc' : 'md'}">${s.t === 'M' ? t('quran.meccan') : t('quran.medinan')}</span><span class="vs">${s.v} ${t('quran.verses')}</span></span>
+      </button>${dlButton(s.n)}
     </div>`;
   }).join('') : `<div class="muted" style="padding:20px;text-align:center">${t('quran.noResults')}</div>`;
   $('surahList').querySelectorAll('.surah-dl').forEach((b) => {
@@ -213,8 +215,7 @@ window.renderSurahList = function renderSurahList() {
       window.quranOpenReader(surah.n);
       if (QURAN_DATA && window.switchQTab) window.switchQTab('read');
     };
-    el.onclick = openForReading;
-    el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openForReading(); } };
+    el.querySelector('.surah-open').onclick = openForReading;
   });
 };
 
@@ -303,12 +304,12 @@ window.renderNames = function renderNames() {
     || window.normalizeSearchText(x.ar).includes(normalizedQuery)
     || window.normalizeSearchText(x.ar2).includes(normalizedQuery) || String(x.n) === q);
   $('namesGrid').innerHTML = list.length ? list.map((x) => `
-    <div class="ncard${x.n === hero.n ? ' today' : ''}" data-n="${x.n}">
-      <div class="nn">${String(x.n).padStart(2, '0')}</div>
-      <div class="nar">${x.ar}</div>
-      <div class="ntr">${x.tr}</div>
-      <div class="nen">${x.en.split('—')[0]}</div>
-    </div>`).join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px">${t('names.noResults')}</div>`;
+    <button type="button" class="ncard${x.n === hero.n ? ' today' : ''}" data-n="${x.n}">
+      <span class="nn">${String(x.n).padStart(2, '0')}</span>
+      <span class="nar" lang="ar" dir="rtl">${x.ar}</span>
+      <span class="ntr" lang="en" dir="ltr">${x.tr}</span>
+      <span class="nen" lang="en" dir="ltr">${x.en.split('—')[0]}</span>
+    </button>`).join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px">${t('names.noResults')}</div>`;
   $('namesGrid').querySelectorAll('.ncard').forEach((el) => {
     el.onclick = () => openName(+el.dataset.n);
   });
@@ -325,13 +326,14 @@ function openName(n) {
   $('nmDhikr').textContent = x.dhikr;
   $('nmDhikrLbl').textContent = t('names.dhikr');
   window.setLayerOpen(overlay, true);
+  $('nmClose').focus();
 }
 function closeNameOverlay() {
   const overlay = $('nameOverlay');
   if (!overlay || !overlay.classList.contains('open')) return;
-  window.setLayerOpen(overlay, false);
   const opener = window._nameModalOpener; window._nameModalOpener = null;
   if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
+  window.setLayerOpen(overlay, false);
 }
 
 /* ═══ DHIKR ═══ */
@@ -342,10 +344,10 @@ window.renderDhikr = function renderDhikr() {
   const chips = $('dhikrChips');
   chips.innerHTML = DHIKR_PRESETS.map((p) => {
     const lbl = S.lang === 'ar' ? p.arLabel : p.en;
-    return `<button class="chip${dh.preset === p.id ? ' active' : ''}" data-id="${p.id}">${lbl}</button>`;
+    return `<button type="button" class="chip${dh.preset === p.id ? ' active' : ''}" data-id="${p.id}" aria-pressed="${dh.preset === p.id}">${lbl}</button>`;
   }).join('');
   chips.querySelectorAll('.chip').forEach((c) => {
-    c.onclick = () => { dh.preset = c.dataset.id; dh.count = 0; saveCfg(); renderDhikr(); };
+    c.onclick = () => { dh.preset = c.dataset.id; dh.count = 0; saveCfg(); renderDhikr(); chips.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true }); };
   });
 
   const preset = DHIKR_PRESETS.find((p) => p.id === dh.preset) || DHIKR_PRESETS[0];
@@ -358,6 +360,8 @@ window.renderDhikr = function renderDhikr() {
   $('dhVal').textContent = dh.count;
   $('dhTargetSel').value = [33, 100, 300].includes(+dh.target) ? String(dh.target) : 'custom';
   $('dhCustom').style.display = [33, 100, 300].includes(+dh.target) ? 'none' : 'inline-block';
+  $('dhResetBtn').textContent = `↺ ${t('dhikr.reset')}`;
+  $('dhTargetSel').querySelector('[value=custom]').textContent = `${t('dhikr.custom')}…`;
 
   const today = localDateKey();
   $('dhDaily').textContent = (dh.daily[today] || {}).all || 0;
@@ -491,7 +495,7 @@ window.renderSettings = function renderSettings() {
   syncSettingsSwitch('tgBeep', S.cfg.beep);
   syncSettingsSwitch('tgPulse', S.cfg.pulse !== false);
   syncSettingsSwitch('tgAutoTheme', !!S.cfg.autoTheme);
-  syncSettingsSwitch('tgAdhan', S.cfg.adhan);
+  syncSettingsSwitch('tgAdhan', S.cfg.adhanEnabled);
   syncSettingsSwitch('tgOverlay', S.cfg.desktop.overlay);
   syncSettingsSwitch('tgSww', S.cfg.desktop.startWithWindows);
   syncSettingsSwitch('tgCtt', S.cfg.desktop.closeToTray);
@@ -618,7 +622,7 @@ function wireSettings() {
   { const tgP = $('tgPulse'); if (tgP) tgP.onclick = () => { S.cfg.pulse = S.cfg.pulse === false; saveCfg(); renderSettings(); }; }
   $('tgBeep').onclick = () => { S.cfg.beep = !S.cfg.beep; saveCfg(); renderSettings(); };
   $('tgAdhan').onclick = async () => {
-    if (!S.cfg.adhan) {
+    if (!S.cfg.adhanEnabled) {
       unlockBrowserAudio();
       if (window.Capacitor && window.Capacitor.isNativePlatform()) {
         if (!window.ptMobile || !await window.ptMobile.requestPermissions()) {
@@ -626,7 +630,7 @@ function wireSettings() {
         }
       }
     }
-    S.cfg.adhan = !S.cfg.adhan; saveCfg(); renderSettings();
+    S.cfg.adhanEnabled = !S.cfg.adhanEnabled; saveCfg(); renderSettings();
   };
   $('tgOverlay').onclick = () => { S.cfg.desktop.overlay = !S.cfg.desktop.overlay; if (PT) PT.setOverlayEnabled(S.cfg.desktop.overlay); saveCfg(); renderSettings(); };
   $('tgSww').onclick = () => { S.cfg.desktop.startWithWindows = !S.cfg.desktop.startWithWindows; if (PT) PT.setStartWithWindows(S.cfg.desktop.startWithWindows); saveCfg(); renderSettings(); };
@@ -714,11 +718,15 @@ function wireSettings() {
   $('nmSearch').oninput = renderNames;
   $('nmClose').onclick = closeNameOverlay;
   $('nameOverlay').addEventListener('click', (e) => { if (e.target === $('nameOverlay')) closeNameOverlay(); });
+  $('nameOverlay').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeNameOverlay(); }
+    if (e.key === 'Tab') { e.preventDefault(); $('nmClose').focus(); }
+  });
 
   // Calendar
   $('calPrev').onclick = () => calNav(-1);
   $('calNext').onclick = () => calNav(1);
-  $('calToday').onclick = () => { const n = new Date(); CAL.y = n.getFullYear(); CAL.m = n.getMonth(); CAL.sel = n.getDate(); renderCalendar(); showCalDay(n); };
+  $('calToday').onclick = () => { const n = new Date(); CAL.y = n.getFullYear(); CAL.m = n.getMonth(); CAL.sel = n.getDate(); renderCalendar(); };
   $('calExport').onclick = window.exportMonthCsv;
 
   // Dhikr

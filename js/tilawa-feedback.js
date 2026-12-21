@@ -1,39 +1,65 @@
-/* Convert the versioned Tilawa event API into conservative recitation UI state. */
+/* Convert Tilawa events into separate position, confirmed warnings, and retry guidance. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.PTTilawaFeedback = factory();
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  // Tilawa's declared-session default is 0.6. Prefer no feedback to lower
-  // confidence corrections; this is a spike policy, not an accuracy claim.
   const MIN_CONFIDENCE = 0.8;
+  const RETRY_CONFIDENCE = 0.6;
+  const RETRY_STABILITY_MS = 600;
+  const UNTRACKED_VOICE_MS = 3500;
   const REVIEW = Object.freeze({ wrong_word: 'wrong', omitted_word: 'missed', skipped_passage: 'missed', added_word: 'added' });
   const key = (loc) => `${loc.surah}:${loc.ayah}:${loc.word}`;
 
   function create(surah, fromAyah, toAyah, wordsAt) {
     const heard = new Set();
     const issues = new Map();
+    const candidates = new Map();
     let ayah = fromAyah;
     let tracking = 'acquiring';
+    let locked = false, partial = false, epoch = 0;
+    let lastAdvanced = 0, voicedAt = -Infinity, voicedMs = 0;
+    let position = null;
     const contains = (r) => r && r.surah === surah && r.ayah >= fromAyah && r.ayah <= toAyah &&
       Number.isInteger(r.word) && r.word >= 1 && r.word <= wordsAt(r.ayah).length;
+    const near = (r) => position && r.surah === position.surah && Math.abs(r.ayah - position.ayah) <= 1;
+    const invalidateHints = () => { epoch += 1; candidates.clear(); };
+
+    // The meter yields short frames. Use session audio time, not wall clock, and
+    // do not infer an unchecked passage from a quiet pause or an early stop.
+    function observeAudio(ms, db) {
+      if (!Number.isFinite(ms) || !Number.isFinite(db) || !locked || ms <= lastAdvanced || ms <= voicedAt) return;
+      if (db < -40) { voicedAt = -Infinity; voicedMs = 0; return; }
+      voicedMs = Number.isFinite(voicedAt) && ms - voicedAt <= 120 ? voicedMs + ms - voicedAt : 0;
+      voicedAt = ms;
+      if (voicedMs >= UNTRACKED_VOICE_MS) partial = true;
+    }
 
     function apply(e) {
       if (e.v !== 1) return false;
       if (e.type === 'position') {
         const previous = tracking;
         const prevAyah = ayah;
-        tracking = e.state;
         let changed = false;
-        for (const w of e.withdrawn || []) changed = heard.delete(key(w)) || changed;
+        for (const w of e.withdrawn || []) {
+          changed = heard.delete(key(w)) || changed;
+          for (const [id, c] of candidates) if (key(c.location) === key(w)) candidates.delete(id);
+        }
         if (e.relocated && key(e.relocated.from) !== key(e.relocated.to)) {
-          // Re-evaluate the displayed hypothesis instead of carrying its color
-          // forward when a similar passage turns out to be a different one.
           changed = heard.size > 0 || changed;
           heard.clear();
+          position = null;
+          invalidateHints();
         }
         const best = e.observed?.[0];
+        tracking = e.state;
         if (e.state === 'locked' && !e.hold && contains(best?.word)) {
+          locked = true;
+          if (!position || key(best.word) !== key(position)) {
+            position = best.word;
+            if (Number.isFinite(e.timeMs)) lastAdvanced = e.timeMs;
+            voicedAt = -Infinity; voicedMs = 0;
+          }
           ayah = best.word.ayah;
           const start = best.span?.start;
           if (contains(start) && start.ayah === ayah && start.word <= best.word.word) {
@@ -42,31 +68,44 @@
               if (!heard.has(word)) { heard.add(word); changed = true; }
             }
           } else if (!heard.has(key(best.word))) {
-            // Do not infer that intermediate verses were read on a jump.
             heard.add(key(best.word)); changed = true;
           }
-        } else if (e.state === 'locked') {
-          tracking = e.hold ? 'ambiguous' : 'outside';
+        } else {
+          if (e.state === 'locked') tracking = e.hold ? 'ambiguous' : 'outside';
+          if (previous === 'locked' || previous !== tracking) invalidateHints();
+          // A real loss after earlier speech is independent of a word verdict.
+          if (locked && (tracking === 'lost' || tracking === 'outside')) partial = true;
         }
         return changed || ayah !== prevAyah || previous !== tracking;
       }
-      if (e.type !== 'checker' || !contains(e.location)) return false;
-      if (e.state === 'resolved' || e.state === 'uncertain') return issues.delete(e.id);
-      // Even a "due" suspicion can be reversed. Never paint, vibrate or store it.
-      if (e.state !== 'confirmed' || !Object.hasOwn(REVIEW, e.errorClass) || !(e.confidence >= MIN_CONFIDENCE)) return false;
-      issues.set(e.id, e);
-      return true;
+      if (e.type !== 'checker' || !contains(e.location) || !Object.hasOwn(REVIEW, e.errorClass)) return false;
+      if (e.state === 'resolved') { candidates.delete(e.id); return issues.delete(e.id); }
+      if (e.state === 'confirmed') {
+        candidates.delete(e.id);
+        if (!(e.confidence >= MIN_CONFIDENCE)) return false;
+        issues.set(e.id, e);
+        return true;
+      }
+      const before = candidates.get(e.id);
+      const stable = tracking === 'locked' && near(e.location) && Number.isFinite(e.timeMs);
+      if (e.state === 'suspected' && stable && (e.errorClass === 'wrong_word' || e.errorClass === 'omitted_word') && e.confidence >= RETRY_CONFIDENCE) {
+        const same = before && before.epoch === epoch && before.errorClass === e.errorClass && key(before.location) === key(e.location);
+        candidates.set(e.id, { ...e, epoch, since: same ? before.since : e.timeMs });
+      } else if (e.state === 'uncertain') {
+        if (stable && before?.state === 'suspected' && before.epoch === epoch && before.errorClass === e.errorClass &&
+            key(before.location) === key(e.location) && e.timeMs - before.since >= RETRY_STABILITY_MS && e.confidence >= RETRY_CONFIDENCE) {
+          candidates.set(e.id, { ...e, epoch });
+        } else { candidates.delete(e.id); }
+        return issues.delete(e.id);
+      } else { candidates.delete(e.id); }
+      return false;
     }
 
     function status(a, i) {
-      const loc = key({surah, ayah: a, word: i + 1});
-      if (heard.has(loc)) return 'ok';
-      return '';
+      return heard.has(key({surah, ayah: a, word: i + 1})) ? 'followed' : '';
     }
 
     function results(engineMistakes) {
-      // The engine's terminal list is the source of truth after the audio is
-      // drained. Never persist hunches, partial readings or de-anchored items.
       const valid = new Map();
       for (const e of Array.isArray(engineMistakes) ? engineMistakes : []) {
         if (!issues.has(e.id)) continue;
@@ -78,7 +117,16 @@
       return [...valid.values()];
     }
 
-    return { apply, status, results, get ayah() { return ayah; }, get tracking() { return tracking; } };
+    function review(mistakes, showHints) {
+      const warned = new Set(mistakes.map((m) => m.a));
+      const unresolved = [...candidates.values()].filter((c) => c.state === 'uncertain' && c.epoch === epoch && !warned.has(c.location.ayah));
+      const incomplete = partial || unresolved.length > 0;
+      return { locked, incomplete, retry: !locked || incomplete || mistakes.length === 0,
+        ayahs: showHints && !partial && tracking === 'locked'
+          ? [...new Set(unresolved.map((c) => c.location.ayah))].sort((a, b) => a - b).slice(0, 3) : [] };
+    }
+
+    return { apply, observeAudio, status, results, review, get ayah() { return ayah; }, get tracking() { return tracking; } };
   }
   return { create, MIN_CONFIDENCE };
 }));

@@ -1,0 +1,242 @@
+/* SalahNest Atlas: theme-aware page layouts and controls. The ornamental rail
+   is original geometry. Reader paper and the stored theme contract are separate. */
+:root{--atlas-line:1px solid var(--border);--atlas-radius:20px;--atlas-gap:clamp(16px,2.4vw,30px);--atlas-serif:Georgia,'Times New Roman',serif;--atlas-dock-space:85px}
+[dir=rtl]{--atlas-serif:var(--font-ar)}
+.atlas-kicker,.nav-group-label{margin:0;color:var(--primary);font-size:10px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}
+[dir=rtl] :is(.atlas-kicker,.nav-group-label){font-size:11px;letter-spacing:0}
+.atlas-head{margin-block-end:clamp(18px,2.6vw,32px);min-height:132px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:var(--atlas-line);padding-block:0 22px}
+.atlas-head h1,.dl-page h1{font:500 clamp(34px,4.35vw,72px)/1.07 var(--atlas-serif);letter-spacing:-.042em;color:var(--text);margin:5px 0 0}
+[dir=rtl] :is(.atlas-head h1,.dl-page h1){letter-spacing:0;font-weight:700}
+.atlas-lead{color:var(--text-muted);font-size:13px;line-height:1.6;margin:9px 0 0;max-width:48ch;text-wrap:pretty}
+.atlas-index{flex:none;display:grid;place-items:center;position:relative;width:70px;height:70px;color:var(--primary);font:400 24px/1 Georgia,serif;margin-inline-end:14px;isolation:isolate}
+.atlas-index::before,.atlas-index::after{content:'';position:absolute;inset:7px;border:1px solid currentColor;border-radius:17px;opacity:.26;z-index:-1}
+.atlas-index::after{transform:rotate(45deg);background:var(--primary-soft)}
+.atlas-section-head{display:flex;align-items:center;gap:10px;margin-block-end:14px;min-width:0;color:var(--text)}
+.atlas-section-head h2{font:650 16px/1.45 var(--font);margin:0}
+.atlas-section-head>span{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;color:var(--primary);background:var(--primary-soft);font-size:16px}
+.app #atlasContext{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-inline-end:auto}
+.mobile-brand{display:none}
+.app .topbar{background:var(--surface);border-bottom:var(--atlas-line);padding-inline:clamp(22px,4vw,52px)}
+.app .topbar .tb-date{margin-inline-start:0}
+.app .topbar :is(.tb-loc,.tb-method,.icon-btn){border:var(--atlas-line);border-radius:12px;background:var(--bg);padding-inline:10px;min-height:34px}
+.app .topbar .tb-loc.needs-loc{background:var(--primary);color:var(--on-primary)}
+.app .topbar .tb-loc.needs-loc:hover .loc-name{color:var(--on-primary)}
+.app .topbar :is(.tb-loc:not(.needs-loc),.tb-method,.icon-btn):hover{background:var(--primary-soft);color:var(--primary)}
+.topbar .tb-method{max-width:33%;overflow:hidden;text-overflow:ellipsis}
+.sb{background:var(--surface);width:clamp(192px,18vw,244px)}
+.sb-logo{margin:0 14px;border-bottom:var(--atlas-line);padding:26px 8px 20px}
+.sb-logo-title .lg{background:var(--primary);width:36px;height:36px;border-radius:11px;padding:2px}
+.sb-logo-title .t{font:600 22px/1.1 var(--atlas-serif);letter-spacing:-.035em}
+[dir=rtl] .sb-logo-title .t{letter-spacing:0}
+.sb-logo-sub{padding-inline-start:46px;margin-top:-4px;font-size:10px}
+.sb-nav{display:flex;flex-direction:column;gap:19px;padding:18px 13px;flex:1}
+.nav-group{display:grid;gap:2px;min-width:0}
+.nav-group-label{margin:0 9px 4px;color:var(--text-muted)}
+.sb-nav .nav-item{position:relative;min-height:41px;border-radius:10px;color:var(--text-muted);padding:9px 10px;font-weight:550;font-size:12px;gap:10px}
+.sb-nav .nav-item .ni{display:grid;place-items:center;width:25px;height:23px;border-radius:6px;font-size:16px}
+.sb-nav .nav-item:is(:hover,.active){background:var(--primary-soft);color:var(--primary);box-shadow:none}
+.sb-nav .nav-item.active{font-weight:750}
+.sb-nav .nav-item.active::after{position:absolute;content:'';inset-inline-end:10px;width:5px;height:5px;border-radius:50%;background:var(--primary)}
+.sb-foot{padding:12px 18px 16px;background:var(--bg)}
+.sb-foot .lbl{margin-bottom:6px}
+.sb-foot .swatches{gap:3px}
+.sb-foot .sw{min-height:30px}
+.content:has(>.page.active:not(.mhome):not(#page-prayers)){padding-block-start:clamp(18px,3vw,42px)}
+.app .content .page .card:is(.calendar-board,.qibla-instrument,.set-card,.dhikr-counter,.stats-chart-card){border:var(--atlas-line);background:var(--surface);border-radius:var(--atlas-radius);box-shadow:none}
+.calendar-workspace,.qibla-workspace,.quran-workspace,.names-workspace,.dhikr-workspace,.settings-workspace{display:grid;gap:var(--atlas-gap);align-items:start;min-width:0}
+.calendar-workspace{grid-template-columns:minmax(0,1.75fr) minmax(220px,.9fr)}
+.calendar-workspace .calendar-board{padding:clamp(10px,2.2vw,24px)}
+.calendar-board .cal-head{align-items:flex-start;margin-block-end:16px;gap:9px}
+.calendar-board .cal-title{font:600 30px/1.15 var(--atlas-serif);letter-spacing:-.025em}
+.calendar-board .cal-title .hj{display:block;margin:5px 0 0;font:500 11px/1.4 var(--font);letter-spacing:0}
+.calendar-board .cal-nav{gap:4px;flex-wrap:wrap}
+.calendar-board .cal-nav .icon-btn,.calendar-board .cal-nav .btn{min-height:40px;border:var(--atlas-line);border-radius:9px}
+.calendar-board .cal-grid{gap:5px}
+.calendar-board .cal-cell{aspect-ratio:1.03;min-height:44px;max-height:80px;border-radius:10px;padding-block:6px;align-items:center;justify-content:center;text-align:center;background:var(--bg)}
+.calendar-board .cal-cell.sel{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.calendar-board .cal-cell.sel .hj{color:inherit}
+.calendar-board .cal-cell.today:not(.sel){background:var(--primary-soft);border-color:var(--primary)}
+.calendar-board .cal-cell.today::after{display:none}
+.calendar-side{border:var(--atlas-line);border-radius:var(--atlas-radius);background:var(--surface);padding:16px;min-width:0}
+.calendar-side>p{color:var(--text-muted);font-size:13px;margin:0 0 6px}
+.calendar-workspace .calendar-side .cal-day-panel{padding:0;background:none;border-radius:0;box-shadow:none;margin-top:7px}
+.calendar-side .cal-day-panel .times{display:flex;flex-direction:column;gap:0;margin-top:10px}
+.calendar-side .cal-day-panel .sun-cell{display:flex;align-items:center;justify-content:space-between;text-align:start;gap:10px;border:0;border-top:var(--atlas-line);border-radius:0;padding:11px 2px;background:none}
+.calendar-side .sun-cell .tm{font-size:13px;margin:0}
+.qibla-workspace{grid-template-columns:minmax(0,1.65fr) minmax(200px,.9fr)}
+.app .qibla-instrument{background:radial-gradient(ellipse at center,var(--primary-soft),transparent 70%),var(--surface)!important}
+.qibla-instrument .qibla-wrap{display:flex;flex-direction:column;padding:8px 0;gap:23px}
+.qibla-instrument .compass{--compass-size:clamp(184px,28vw,310px);width:var(--compass-size);height:var(--compass-size);margin-inline:auto;background:var(--surface);outline:1px dashed var(--border);outline-offset:6px}
+.qibla-instrument .compass-in{background:repeating-conic-gradient(from 0deg,var(--border) 0deg 1deg,transparent 1deg 15deg);background-clip:border-box}
+.qibla-instrument .compass-in::before{content:'';position:absolute;inset:14%;border-radius:50%;border:1px solid var(--border);background:var(--surface)}
+.qibla-instrument .qibla-deg{font:500 clamp(44px,5vw,72px)/1 Georgia,serif;color:var(--primary)}
+.qibla-details{display:grid;gap:12px}
+.qibla-details .card{padding:18px;border:var(--atlas-line);background:var(--surface);border-radius:var(--atlas-radius)}
+#page-quran .qtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:5px;margin:0 0 16px;border:var(--atlas-line);border-radius:15px;background:var(--surface);width:100%;overflow:visible}
+#page-quran .qtab{display:flex;align-items:center;justify-content:center;gap:7px;background:none;border-radius:10px;min-height:44px;min-width:0;font-weight:650;padding:4px;text-wrap:balance}
+#page-quran .qtab.active{background:var(--primary);color:var(--on-primary)}
+#page-quran .qtab [data-icon]{flex:none;font-size:15px}
+.quran-workspace{grid-template-columns:minmax(0,1.7fr) minmax(225px,.83fr)}
+.quran-library{min-width:0}
+.quran-listen{min-width:0;border:var(--atlas-line);background:var(--surface);padding:14px;border-radius:var(--atlas-radius)}
+.qt-read .quran-workspace,.qt-listen .quran-workspace{grid-template-columns:minmax(0,1fr)}
+.qt-read .quran-listen,.qt-listen .quran-library{display:none}
+.qt-listen .quran-listen{max-width:620px;width:100%;margin-inline:auto}
+.qt-read .atlas-head{min-height:0;padding-block-end:12px;margin-block-end:13px}
+.qt-read .atlas-head h1{font-size:clamp(27px,3vw,47px)}
+.qt-read .atlas-head :is(.atlas-index,.atlas-lead,.atlas-kicker){display:none}
+.quran-listen .radio-bar{padding:12px;background:var(--bg);margin:0 0 12px;border:var(--atlas-line);border-radius:14px}
+.quran-listen .rb-eyebrow{font-size:15px}
+.quran-listen .rb-stations{grid-template-columns:1fr;gap:6px;margin-top:9px}
+.quran-listen .rb-st{padding:8px;min-height:60px}
+.quran-listen .voice-recitation-card{margin:0;min-height:64px;padding:10px;border-radius:13px}
+.quran-listen .voice-recitation-card strong{font-size:13px}
+.quran-listen .voice-recitation-card small{font-size:11px}
+.quran-library :is(#qrSearch,#qsInput),.names-library #nmSearch{width:100%;max-width:none;min-height:48px;margin-bottom:12px;background:var(--surface);border-radius:12px;padding-inline:13px}
+#surahList{border:var(--atlas-line);background:var(--surface);border-radius:var(--atlas-radius);overflow:hidden}
+#surahList .surah-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 9px 0 0;background:none}
+[dir=rtl] #surahList .surah-item{padding:0 0 0 9px}
+#surahList .surah-item:last-child{border-bottom:0}
+#surahList .surah-item .surah-open{padding:10px;display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;flex:1;min-width:0;min-height:63px;text-align:start}
+#surahList .surah-item .surah-open:focus-visible{outline-offset:-3px;border-radius:10px}
+#surahList .surah-item .num{width:36px;height:36px;background:var(--primary-soft);color:var(--primary);border-radius:10px;font-weight:750}
+#surahList .surah-item .meta>span{display:block;text-align:start;overflow-wrap:anywhere}
+#surahList .surah-item .meta>span[dir=ltr]{text-align:inherit}
+[dir=rtl] #surahList .surah-item .meta>span[dir=ltr]{text-align:right}
+#surahList .surah-item .surah-dl{flex:none}
+body.rd-immersive #page-quran .atlas-head{display:none!important}
+.names-workspace{grid-template-columns:minmax(215px,.95fr) minmax(0,1.7fr)}
+.names-workspace .name-hero{position:relative;isolation:isolate;text-align:start;margin:0;overflow:hidden;border:var(--atlas-line);border-radius:80px 80px 20px 20px;background:var(--surface);padding:38px 21px 23px}
+.names-workspace .name-hero::before{display:block;content:'';position:absolute;inset:7px;border:var(--atlas-line);border-radius:73px 73px 15px 15px;background:radial-gradient(ellipse at 50% 18%,var(--primary-soft),transparent 65%);z-index:-1}
+.names-workspace .name-hero :is(.nar,.ntr,.badge-day){color:var(--primary);display:block;text-align:center}
+.names-workspace .name-hero .nar{font:600 clamp(42px,5vw,68px)/1.55 var(--font-quran)}
+.names-workspace .name-hero .nen{margin-block:12px}
+.names-library .names-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:8px}
+.names-library .ncard{min-height:102px;display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:0;padding:10px 12px;border-radius:13px;background:var(--surface)}
+.names-library .ncard .nn{position:static;color:var(--primary);font-weight:700;font-size:10px;letter-spacing:.11em;margin:0}
+.names-library .ncard .nar{font-size:24px;line-height:1.5}
+.names-library .ncard :is(.ntr,.nen){font-size:11px;margin:0;color:var(--text-muted)}
+.names-library .ncard:hover{border-color:var(--primary);background:var(--primary-soft)}
+.name-dialog{text-align:center;border-top:4px solid var(--primary)!important}
+.stats-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}
+#page-stats .stats-overview .set-card{padding:14px;border-inline-start:3px solid var(--primary);min-width:0}
+#page-stats .stats-overview .card-h{padding:0 0 9px;margin:0;font-size:14px;min-height:0}
+#page-stats .stats-overview :is(#stToday,#stStreak){flex-wrap:wrap}
+#page-stats .stats-details>.stats-detail{min-width:0}
+#page-stats .stats-details .sec-lbl{margin:13px 0 8px}
+.dhikr-workspace{grid-template-columns:minmax(260px,1fr) minmax(0,1.3fr)}
+.dhikr-counter{display:grid;min-width:0;justify-items:center;padding:16px!important}
+.dhikr-counter .atlas-section-head{justify-self:stretch}
+.dhikr-counter .dhikr-chips{justify-content:center;margin:0;gap:6px}
+.dhikr-counter .chip,.dhikr-library .chip{font-size:12px;min-height:38px;padding:5px 12px}
+.dhikr-counter .dhikr-stage{gap:13px;padding:16px 0 2px;width:100%;max-width:390px}
+.dhikr-counter .dhikr-ring{width:min(220px,90%);height:auto;aspect-ratio:1}
+.dhikr-counter .dhikr-ring svg{width:100%;height:100%}
+.dhikr-counter .dhikr-ring .inner{width:78%;height:78%;background:var(--primary-soft);border:var(--atlas-line)}
+.dhikr-counter .dhikr-ring .circle-fg{stroke-width:6}
+.dhikr-counter .dhikr-stats{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-block:var(--atlas-line)}
+.dhikr-counter .stat-mini{padding:8px 3px;min-width:0}
+.dhikr-counter .stat-mini .v{font-size:17px}
+.dhikr-counter .dhikr-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.dhikr-library .dhikr-chips{margin-bottom:10px!important;gap:5px}
+.dhikr-library #dhikrLibList .card{background:var(--surface);border:var(--atlas-line);border-radius:14px;box-shadow:none}
+.dhikr-library #dhikrLibList .card [data-count]{min-width:42px}
+.settings-workspace{grid-template-columns:minmax(154px,.64fr) minmax(0,2fr)}
+.settings-index{display:grid;gap:4px;background:var(--surface);border:var(--atlas-line);border-radius:15px;padding:6px;position:sticky;top:0}
+.settings-index .settings-tab{display:flex;gap:9px;min-height:44px;text-align:start;align-items:center;padding:8px 10px;color:var(--text-muted);font-size:12px;font-weight:650;border-radius:9px}
+.settings-index .settings-tab span:first-child{flex:none;font-size:17px}
+.settings-index .settings-tab[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+.settings-index .settings-tab:hover:not([aria-pressed=true]){background:var(--primary-soft);color:var(--primary)}
+#page-settings .settings-panels{display:grid;columns:auto;grid-template-columns:minmax(0,1fr);gap:10px;max-width:690px}
+#page-settings .settings-panels .set-card{padding:16px 19px;margin:0}
+#page-settings .settings-panels .card-h{margin:0;padding:0 0 9px;font:700 16px/1.5 var(--font)}
+#page-settings .settings-panels .row{min-width:0;gap:9px}
+#page-settings .settings-panels select{max-width:58%;text-overflow:ellipsis;min-width:70px}
+#page-settings .atlas-filtered{display:none!important}
+#page-settings .site-foot{grid-column:1/-1}
+.dl-page .dl-head,.contact-head{background:var(--surface);border:var(--atlas-line);border-inline-start:4px solid var(--primary);border-radius:var(--atlas-radius);padding:22px;margin-block-end:17px}
+.dl-page .dlb-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dl-page .dlb-list .dlb-item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:14px;border:var(--atlas-line);border-radius:14px;background:var(--surface);align-content:start}
+.dl-page .dlb-list .dlb-item .dlb-btn{grid-column:2;justify-self:start;white-space:normal;text-align:start;max-width:100%}
+.dl-page .dlb-list .dlb-item .dl-ico{height:42px;width:42px;border-radius:12px;background:var(--primary-soft);color:var(--primary)}
+.contact-grid .contact-aside{background:var(--primary-soft);border:var(--atlas-line);border-radius:var(--atlas-radius)}
+.contact-grid .contact-card{background:var(--surface);border:var(--atlas-line);border-radius:var(--atlas-radius)}
+:is(.loc-welcome,.method-pop,.modal){border-radius:var(--atlas-radius)}
+body .overlay .modal{background:var(--surface);border:var(--atlas-line);box-shadow:var(--shadow-lg)}
+body .rec-ov .rec-box{background:var(--surface);border:var(--atlas-line);border-block-start:4px solid var(--primary);padding:clamp(16px,4vw,32px);border-radius:24px}
+body .rec-ov .rec-box h3{font:600 clamp(28px,4vw,45px)/1.1 var(--atlas-serif);margin:0 0 8px}
+body .rec-ov .rec-btn:not(.sec){background:var(--primary);color:var(--on-primary)}
+body .rec-ov :is(.rec-btn,.rec-side,.rec-x){min-height:44px}
+body .rec-ov .rec-stage{justify-content:safe center}
+body .rec-ov .rec-panel{background:#12251d}
+body .rec-ov .rec-ayah{font-family:var(--font-quran)}
+.azan-screen .azan-inner{border-radius:110px 110px 24px 24px;border:1px solid #d5bd804d;background:#102e26;padding:clamp(20px,5vw,44px);width:min(620px,calc(100% - 22px));text-align:center}
+body .player{background:var(--surface);color:var(--text);border:var(--atlas-line);box-shadow:var(--shadow);border-radius:16px}
+body .player .pcbtn{min-width:36px;min-height:36px;border-radius:10px}
+@media(max-width:1080px) and (min-width:769px){.sb{width:68px}.sb-logo{margin:0 8px;padding:16px 0;display:grid;place-items:center}.sb-nav{padding-inline:7px}.nav-group-label{font-size:0!important;line-height:0;margin:2px 6px 6px;border-top:var(--atlas-line)}.sb .nav-item{justify-content:center;padding:8px 0}.sb-nav .nav-item.active::after{inset-inline-end:3px}}
+@media(max-width:960px){.calendar-workspace,.qibla-workspace,.dhikr-workspace,.names-workspace,.quran-workspace{grid-template-columns:minmax(0,1fr)}.quran-listen{display:none}.qt-listen .quran-listen{display:block}.names-workspace .name-hero{max-width:none;width:100%}.calendar-side .cal-day-panel .times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}.qibla-details{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){
+  .app .main{height:100dvh}
+  .app .topbar{padding-inline:12px;gap:5px;min-height:calc(52px + env(safe-area-inset-top));height:auto}
+  .app .topbar .tb-loc{max-width:none;min-width:0;margin-inline-start:auto}
+  .app .topbar :is(.tb-method,.tb-date){display:none}
+  .app .topbar .tb-spacer{display:none}
+  .app .topbar #langBtn{width:36px;height:36px;padding:0;flex:none}
+  .app .topbar .tb-loc{padding-inline:7px}
+  .app .topbar #atlasContext{display:none}
+  .mobile-brand{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;font-size:14px;font-weight:700}
+  .mobile-brand img{width:26px;height:26px;border-radius:8px;background:#142d25;padding:2px}
+  .content:has(>.page.active:not(.mhome):not(#page-prayers)){padding-block-start:4px}
+  .app .content{padding-block-end:calc(var(--atlas-dock-space) + env(safe-area-inset-bottom));scroll-padding-block-end:calc(var(--atlas-dock-space) + env(safe-area-inset-bottom))}
+  .atlas-head{min-height:auto;margin:0 0 16px;padding-block:8px 13px;gap:8px}
+  .atlas-head h1,.dl-page h1{font-size:clamp(31px,8.4vw,48px)}
+  .atlas-lead{font-size:12px;margin-top:5px}
+  .atlas-index{width:43px;height:43px;font-size:15px;margin-inline-end:3px}
+  .atlas-index::before,.atlas-index::after{inset:3px;border-radius:10px}
+  body .bnav{inset-inline:10px;bottom:calc(8px + env(safe-area-inset-bottom));padding:4px;border:var(--atlas-line);border-radius:17px;background:var(--surface);backdrop-filter:none;box-shadow:var(--shadow)}
+  body.web-mode .bnav{border:var(--atlas-line);border-radius:17px}
+  .bnav .bnav-inner{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+  .bnav .bbtn{min-width:0;min-height:46px;justify-content:center;padding:4px 1px;gap:0;border-radius:12px;line-height:1.25;font-size:10px;text-align:center}
+  .bnav .bbtn .bi{font-size:18px;margin-block-end:2px}
+  .bnav .bbtn.active{color:var(--on-primary);background:var(--primary)}
+  .bnav .bbtn.active :is(.bi,.t){color:inherit}
+  .msheet-overlay{align-items:flex-end}
+  .msheet{padding:10px 14px calc(15px + env(safe-area-inset-bottom));background:var(--surface);max-height:86dvh}
+  .msheet-grab{margin:0 auto 6px}
+  .msheet-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+  .msheet-head .msheet-title{font:600 30px/1.1 var(--atlas-serif);letter-spacing:0;text-transform:none;color:var(--text);margin:4px 0 0}
+  #mMoreClose{border:var(--atlas-line);font-size:24px;width:40px;height:40px}
+  .msheet .msheet-grid,.msheet .msheet-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .msheet .msq{display:flex;flex-direction:row;align-items:center;text-align:start;gap:7px;padding:7px;min-height:44px;min-width:0;border-radius:13px;background:var(--bg)}
+  .msheet .msq .msi{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:8px;color:var(--primary);background:var(--primary-soft);font-size:17px}
+  .msheet .msq[aria-current]{border-color:var(--primary)}
+  .msheet .msheet-theme{margin-top:9px;padding:8px 10px}
+  .msheet .msheet-theme .swatches{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+  .msheet .msheet-theme .sw{min-height:32px;min-width:0;padding:3px}
+  .msheet .msheet-theme .sw-dot{width:18px;height:18px}
+  .mhome .mquick .mq{min-height:49px;flex-direction:row;justify-content:center;gap:8px;padding:8px}
+  #page-quran .qtab{font-size:10px;flex-direction:column;gap:3px}
+  .stats-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .settings-workspace{grid-template-columns:minmax(0,1fr);gap:10px}
+  .settings-index{position:static;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px}
+  .settings-index .settings-tab{gap:4px;flex-direction:column;justify-content:center;text-align:center;line-height:1.2;padding:5px 2px;font-size:10px;min-height:49px}
+  .settings-index .settings-tab span:first-child{font-size:16px}
+  .dl-page .dlb-list{grid-template-columns:minmax(0,1fr)}
+  body .player{inset-inline:10px;width:auto;bottom:calc(67px + env(safe-area-inset-bottom));min-height:0;max-width:none}
+  body:has(.player.show) .app .content{padding-block-end:calc(158px + env(safe-area-inset-bottom))}
+}
+@media(max-width:410px){.qibla-details{grid-template-columns:1fr} .calendar-board .cal-title{font-size:24px}.calendar-board .cal-cell{padding-inline:0}.calendar-board .cal-dow{font-size:9px;letter-spacing:0}.calendar-board .cal-cell .hj{font-size:9px}.quran-listen{padding:9px}.atlas-head .atlas-index{display:none}.bnav .bbtn{font-size:9px}.stats-overview .set-card .card-h{font-size:12px!important}}
+@media(prefers-reduced-motion:reduce){.msheet,.bnav,.settings-tab,.rec-ov .rec-stage{scroll-behavior:auto;transition:none}}
+/* Atlas surrounds the Quran's independent paper edition; no verse/line changes. */
+#page-quran .mp-root .mp-seg{background:var(--surface);border:var(--atlas-line);border-radius:15px;padding:4px}
+#page-quran .mp-root .mp-seg button{min-height:44px;border-radius:10px;color:var(--text-muted)}
+#page-quran .mp-root .mp-seg button.on{background:var(--primary);color:var(--on-primary);box-shadow:none}
+#page-quran .mp-root .mp-tools{padding-block:5px;gap:6px;flex-wrap:wrap;justify-content:center}
+#page-quran .mp-root .mp-tools .mp-ib{min-height:44px;padding-inline:8px;background:var(--surface);border:var(--atlas-line);border-radius:10px;color:var(--text)}
+#page-quran .mp-root .mp-nav{border:var(--atlas-line);background:var(--surface);border-radius:12px;margin-block:5px 8px;padding:5px;gap:3px}
+#page-quran .mp-root .mp-nav button{min-height:36px;border-radius:8px}
+#page-quran .mp-root .mp-book{border-radius:7px;overflow:hidden}
+@media(max-width:768px){
+  #page-quran .mp-root .mp-tools .mp-ib{width:auto;min-width:36px;padding-inline:5px}
+  #page-quran .mp-root .mp-tools .mp-ib span:empty{display:none}
+}
