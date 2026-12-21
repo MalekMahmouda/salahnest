@@ -12,13 +12,12 @@
 /* ── The release the download cards point at ──────────────────────────────
    Verified against the v1.12.0 production-signed artifact:
      57.14 MB (59918687 bytes, as GitHub shows it) · minSdk 24 = Android 7.0
-   WHEN SHIPPING A RELEASE bump version + apk + mb here — the version text, the
+   WHEN SHIPPING A RELEASE bump version + apk here — the version text, the
    "Latest:" chip and the APK href all read from this object, so nothing else
    needs editing and no card can drift onto a file that does not exist. */
 const PT_RELEASE = {
-  version: '1.14.1',
-  apk: 'SalahNest-Android-1.14.1-production-signed.apk',
-  mb: '62.26',
+  version: '1.15.0',
+  apk: 'SalahNest-Android-1.15.0-production-signed.apk',
   available: true,
 };
 const PT_REPO = 'https://github.com/MalekMahmouda/salahnest';
@@ -256,8 +255,7 @@ function ptRadioInit() {
 function ptApplyRelease() {
   const elMeta = ptEl('dlAndroidMeta');
   if (elMeta) {
-    const size = PT_RELEASE.mb ? PT_RELEASE.mb + ' ' + t('dl.unitMB') : t('dl.sizePending');
-    elMeta.textContent = t('dl.verPrefix') + PT_RELEASE.version + ' · ' + size + ' · ' + t('dl.androidReq');
+    elMeta.textContent = t('dl.verPrefix') + PT_RELEASE.version + ' · ' + t('dl.androidReq');
   }
   const elBtn = ptEl('dlAndroidBtn');
   if (elBtn && PT_RELEASE.available) {
