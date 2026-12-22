@@ -14,8 +14,8 @@
    "Latest:" chip and the APK href all read from this object, so nothing else
    needs editing and no card can drift onto a file that does not exist. */
 const PT_RELEASE = {
-  version: '1.16.0',
-  apk: 'SalahNest-Android-1.16.0-production-signed.apk',
+  version: '1.16.1',
+  apk: 'SalahNest-Android-1.16.1-production-signed.apk',
   available: true,
 };
 const PT_REPO = 'https://github.com/MalekMahmouda/salahnest';

@@ -563,7 +563,9 @@ function hijriMonthDay(date, timeZone) {
   try {
     const options = { day: 'numeric', month: 'numeric', year: 'numeric' };
     if (timeZone) options.timeZone = timeZone;
-    const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', options).formatToParts(date);
+    const formatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', options);
+    if (formatter.resolvedOptions().calendar !== 'islamic-umalqura') return null;
+    const parts = formatter.formatToParts(date);
     const get = (t) => parts.find((p) => p.type === t).value;
     return { day: +get('day'), month: +get('month'), year: +get('year') };
   } catch (e) { return null; }
