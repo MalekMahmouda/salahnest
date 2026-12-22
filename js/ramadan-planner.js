@@ -123,6 +123,7 @@
   const LANG_NAMES = { ar:'العربية', en:'English', ur:'اردو', tr:'Türkçe', fa:'فارسی', bn:'বাংলা' };
   const BEAD_WORDS = ['سُبْحَانَ اللَّهِ','الْحَمْدُ لِلَّهِ','اللَّهُ أَكْبَرُ'];
   let planner, selection = null, renderedKey, seq = 0, lang, nf, msFormat;
+  let seasonMemo, renderedInRamadan;
   const tx = (k) => labels[k][LC.indexOf(lang)] || labels[k][0];
   const num = (n) => nf.format(n);
   const fmtClock = (n) => msFormat.format(new Date(n));
@@ -136,14 +137,21 @@
   function dayData(p, key) { return p.days[key] ||= {}; }
   function model() {
     const p = prefs(), now = new Date(), tz = resolveTz(), today = locationDateKey(now, tz);
+    // Match the existing Ramadan card's offline Umm al-Qura calendar. Use
+    // the current local day, never the date selected for editing planner logs.
+    if (!seasonMemo || seasonMemo.today !== today || seasonMemo.tz !== tz) {
+      seasonMemo = { today, tz, inRamadan: hijriMonthDay(now, tz)?.month === 9 };
+    }
+    const { inRamadan } = seasonMemo;
+    const mode = inRamadan ? p.mode : 'year';
     const day = selection || today, schedule = S.todaySchedule;
     const ready = !locIsDefault() && schedule?.date === today && schedule.instants && S.todayScheduleSettings ===
       scheduleSettingsKey({ ...S.cfg, lat:S.lat, lon:S.lon, tz });
     const clock = clockState(+now, today, ready ? schedule.instants.Fajr : null, ready ? schedule.instants.Maghrib : null,
       ready ? S.tomorrowFajr : null);
-    return { p, now, tz, today, day, clock, ready,
-      waterDay: p.mode === 'ramadan' && day === today ? clock.waterDay : day,
-      waterName: p.mode === 'ramadan' ? 'ramadanWater' : 'water' };
+    return { p, now, tz, today, day, clock, ready, mode, inRamadan,
+      waterDay: mode === 'ramadan' && day === today ? clock.waterDay : day,
+      waterName: mode === 'ramadan' ? 'ramadanWater' : 'water' };
   }
   function makeButton(label, action, fn, cls = 'pl-button') {
     const b = el('button', cls, label); b.type = 'button';
@@ -152,7 +160,10 @@
   }
   function save(fn) {
     const active = planner.contains(document.activeElement) ? document.activeElement.dataset.focus : '';
-    fn(model());
+    const current = model();
+    // Ignore an event queued after its seasonal screen stopped being valid.
+    if (current.mode !== planner.dataset.mode) { render(current); return; }
+    fn(current);
     DB3.prefs.planner = clean(prefs());
     save3(); render();
     if (active) [...planner.querySelectorAll('[data-focus]')].find((node) => node.dataset.focus === active)?.focus({ preventScroll:true });
@@ -199,41 +210,59 @@
     if (!planner?.closest('.page.active')) return;
     const m = model(), key = stamp(m);
     if (key !== renderedKey) {
-      // Don't throw away an unfinished typed entry during clock/schedule rollover.
+      // Keep unfinished inputs when updating the clock or date, but never
+      // leave the Ramadan controls visible past the month boundary.
       const active = document.activeElement;
-      if (!(planner.contains(active) && active.matches('input[type=text], input[type=number], input[type=date]'))) render(m);
-      else paintClock(m);
+      const changedSeason = m.inRamadan !== renderedInRamadan;
+      const editing = planner.contains(active) && active.matches('input[type=text], input[type=number], input[type=date]');
+      if (!editing || m.mode !== planner.dataset.mode) {
+        const restoreFocus = changedSeason && planner.contains(active);
+        render(m);
+        if (restoreFocus) planner.querySelector('#plannerTitle')?.focus({ preventScroll:true });
+      } else {
+        // Keep the shared year-round form mounted across the boundary.
+        // Remove or restore the mode buttons while leaving its input intact.
+        if (changedSeason) syncModeSwitch(planner.querySelector('.pl-hero-content'), m);
+        paintClock(m);
+      }
       return;
     }
     paintClock(m);
   }
-  function stamp(m) { return [m.today,m.day,m.clock.key,m.clock.at,m.waterDay,m.tz,m.p.mode].join('|'); }
+  function stamp(m) { return [m.today,m.day,m.clock.key,m.clock.at,m.waterDay,m.tz,m.mode,m.inRamadan].join('|'); }
   function paintClock(m) {
     const timer = planner.querySelector('time.pl-countdown'); if (!timer) return;
     const left = Number.isFinite(m.clock.at) && m.day === m.today ? Math.ceil((m.clock.at - m.now) / 1000) : -1;
     const val = left >= 0 ? [Math.floor(left / 3600),Math.floor(left / 60) % 60,left % 60].map((x) => String(x).padStart(2,'0')).join(':') : '–:––:––';
     if (timer.textContent !== val) { timer.textContent = val; if (left >= 0) timer.dateTime = `PT${left}S`; else timer.removeAttribute('datetime'); }
   }
+  function syncModeSwitch(heroContent, { mode, inRamadan }) {
+    renderedInRamadan = inRamadan;
+    if (!inRamadan) { heroContent.querySelector('.pl-mode')?.remove(); return; }
+    if (heroContent.querySelector('.pl-mode')) return;
+    const modes = el('div','pl-mode'); modes.setAttribute('role','group'); modes.setAttribute('aria-label',tx('title'));
+    for (const x of ['ramadan','year']) {
+      const b = makeButton(tx(x), `mode-${x}`, () => save(({p:s,inRamadan:allowed}) => { if (allowed) s.mode = x; }));
+      b.setAttribute('aria-pressed',String(mode === x)); modes.append(b);
+    }
+    heroContent.append(modes);
+  }
   function render(m = model()) {
-    const { p, today, day, clock, waterDay, waterName, tz } = m;
+    const { p, today, day, clock, waterDay, waterName, tz, mode } = m;
     lang = p.lang === 'auto' ? S.lang : p.lang;
     nf = new Intl.NumberFormat(lang);
     msFormat = new Intl.DateTimeFormat(lang, { ...(tz ? { timeZone:tz } : {}), hour:'numeric', minute:'2-digit', hour12:!S.cfg.h24 });
-    planner.lang = lang; planner.dir = ['ar','ur','fa'].includes(lang) ? 'rtl' : 'ltr'; planner.dataset.skin = p.theme; planner.dataset.mode = p.mode;
+    planner.lang = lang; planner.dir = ['ar','ur','fa'].includes(lang) ? 'rtl' : 'ltr'; planner.dataset.skin = p.theme; planner.dataset.mode = mode;
     renderedKey = stamp(m);
-    const row = p.days[day] || {}, night = p.mode === 'ramadan';
+    const row = p.days[day] || {}, night = mode === 'ramadan';
     const water = p.days[waterDay]?.[waterName] || [], waterMl = water.reduce((a,b) => a + b, 0), target = p.glasses * 250;
     const salah = Store3.historyGet(DB3, day), prayerTotal = Store3.PRAYERS.filter((x) => salah[x] === 'done').length;
     const hero = el('header','pl-hero');
     const sky = el('div','pl-sky'); sky.setAttribute('aria-hidden','true'); sky.innerHTML = '<svg viewBox="0 0 340 200" preserveAspectRatio="xMaxYMax meet"><use href="#salahnest-skyline"/></svg>';
     const heroContent = el('div','pl-hero-content'), heroEyebrow = el('p','pl-eyebrow',dateLabel(day));
-    const title = el('h1','pl-title',tx('title')); title.id = 'plannerTitle';
-    const mode = el('div','pl-mode'); mode.setAttribute('role','group'); mode.setAttribute('aria-label',tx('title'));
-    for (const x of ['ramadan','year']) {
-      const b = makeButton(tx(x), `mode-${x}`, () => save(({p:s}) => { s.mode = x; }));
-      b.setAttribute('aria-pressed',String(p.mode === x)); mode.append(b);
-    }
-    heroContent.append(heroEyebrow,title,el('p','pl-lead',tx(night ? 'ramadanLead' : 'yearLead')),mode);
+    const title = el('h1','pl-title',tx('title')); title.id = 'plannerTitle'; title.tabIndex = -1;
+    heroContent.append(heroEyebrow,title,el('p','pl-lead',tx(night ? 'ramadanLead' : 'yearLead')));
+    syncModeSwitch(heroContent, m);
     if (night) {
       const timing = el('div','pl-hero-clock');
       const label = tx(day === today ? clock.key : 'currentOnly');
