@@ -1,5 +1,10 @@
 # Changes — SalahNest
 
+## 1.16.1 (Android) / 1.10.1 (Windows): Ramadan planner visibility
+
+- The Ramadan planner now appears only during Ramadan. The everyday planner remains available year-round, and saved entries stay in place.
+- Android version code 36; the same application ID and signing key. The Windows x64 installer remains unsigned.
+
 ## 1.16.0 (Android) / 1.10.0 (Windows) - Ramadan and daily planner
 
 - Ramadan dashboard with a location-based iftar and Fajr countdown, fasting and Taraweeh check-ins, and prayer check-ins linked to the existing prayer record.
