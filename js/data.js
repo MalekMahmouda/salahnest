@@ -147,7 +147,7 @@ const HMA = ['محرم','صفر','ربيع الأول','ربيع الثاني','
 const T = {
   en: {
     appName: 'SalahNest', sub: 'Islamic Companion',
-    nav: { prayers: 'Prayers', calendar: 'Calendar', qibla: 'Qibla', quran: 'Quran', names: '99 Names', dhikr: 'Dhikr', stats: 'Stats', downloads: 'Download', contact: 'Help & Feedback', settings: 'Settings' },
+    nav: { prayers: 'Prayers', planner: 'Planner', calendar: 'Calendar', qibla: 'Qibla', quran: 'Quran', names: '99 Names', dhikr: 'Dhikr', stats: 'Stats', downloads: 'Download', contact: 'Help & Feedback', settings: 'Settings' },
     more: 'More', language: 'Language', location: 'Location',
     nextPrayer: 'Next Prayer', startsIn: 'Starts in', today: 'Today', miniIn: 'in',
     tomorrow: 'Tomorrow', next: 'NEXT', passed: 'Passed', current: 'Now',
@@ -258,7 +258,7 @@ const T = {
   },
   ar: {
     appName: 'SalahNest', sub: 'رفيق إسلامي',
-    nav: { prayers: 'الصلوات', calendar: 'التقويم', qibla: 'القبلة', quran: 'القرآن', names: 'أسماء الله', dhikr: 'الذكر', stats: 'الإحصاءات', downloads: 'تحميل التطبيق', contact: 'مساعدة وملاحظات', settings: 'الإعدادات' },
+    nav: { prayers: 'الصلوات', planner: 'المخطط', calendar: 'التقويم', qibla: 'القبلة', quran: 'القرآن', names: 'أسماء الله', dhikr: 'الذكر', stats: 'الإحصاءات', downloads: 'تحميل التطبيق', contact: 'مساعدة وملاحظات', settings: 'الإعدادات' },
     more: 'المزيد', language: 'اللغة', location: 'الموقع',
     nextPrayer: 'الصلاة القادمة', startsIn: 'تبدأ بعد', today: 'اليوم', miniIn: 'بعد',
     tomorrow: 'غداً', next: 'التالية', passed: 'انقضت', current: 'الآن',

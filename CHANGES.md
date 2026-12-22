@@ -1,5 +1,13 @@
 # Changes — SalahNest
 
+## 1.16.0 (Android) / 1.10.0 (Windows) - Ramadan and daily planner
+
+- Ramadan dashboard with a location-based iftar and Fajr countdown, fasting and Taraweeh check-ins, and prayer check-ins linked to the existing prayer record.
+- Quran by juz with a bookmark, morning and evening adhkar, a tasbih counter, and an iftar-to-Fajr water log.
+- Year-round tasks, habits, goals, sleep and hydration. The planner works offline and uses the existing backup system.
+- Three planner themes and support for Arabic, English, Urdu, Turkish, Persian and Bangla in the planner.
+- Android version code 35; same application ID and release signing key. The Windows x64 installer remains unsigned.
+
 ## 1.15.0 (Android) / 1.9.0 (Windows) - Redesigned SalahNest
 
 - New phone navigation dock and desktop sidebar, with a redesigned Today screen and prayer check-in.
