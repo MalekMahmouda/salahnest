@@ -23,6 +23,38 @@ const v = clean(raw);
 assert.deepEqual(v.days, {'2027-01-01':{fast:true,water:[500],ramadanWater:[250,500],sleep:375,tasks:[{id:'1',title:'Write',done:true}],checked:['a']}});
 assert.equal(v.lang,'auto'); assert.equal(v.mode,'year'); assert.equal(v.bookmark,30);
 assert.deepEqual(clean(v),v);
+// Exercise the actual model with the same offline calendar helper as the live UI.
+const plannerSource = fs.readFileSync(path.join(__dirname,'../js/ramadan-planner.js'),'utf8');
+const calendarSource = fs.readFileSync(path.join(__dirname,'../js/pages3.js'),'utf8');
+const modelFn = plannerSource.match(/^  function model\(\) \{[\s\S]*?^  \}/m)[0];
+const hijriFn = calendarSource.match(/^function hijriMonthDay\([\s\S]*?^\}/m)[0];
+let now = new Date('2027-02-07T20:59:59Z');
+let tz = 'Asia/Riyadh';
+const seasonalPrefs = clean({ mode:'ramadan', days:{ '2027-02-08':{ fast:true } } });
+const season = vm.createContext({
+  Date: class extends Date { constructor() { super(now); } },
+  prefs: () => seasonalPrefs, resolveTz: () => tz,
+  locationDateKey: (date, timeZone) => {
+    const parts = new Intl.DateTimeFormat('en-u-ca-gregory', { timeZone, year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(date);
+    return ['year','month','day'].map((key) => parts.find((p) => p.type === key).value).join('-');
+  },
+  selection:'2027-02-08', S:{}, locIsDefault:() => true, clockState,
+});
+vm.runInContext(`let seasonMemo; ${hijriFn}\n${modelFn}`, season);
+assert.equal(season.model().mode,'year','the selected date cannot make Ramadan mode available');
+assert.equal(season.model().waterName,'water','outside Ramadan use the regular water log');
+now = new Date('2027-02-07T21:00:00Z');
+assert.equal(season.model().mode,'ramadan','switch on at Riyadh midnight, despite the UTC date');
+assert.equal(season.model().waterName,'ramadanWater');
+tz = 'America/Los_Angeles';
+assert.equal(season.model().mode,'year','recheck after a location timezone change');
+tz = 'Asia/Riyadh';
+now = new Date('2027-03-08T21:00:00Z');
+assert.equal(season.model().mode,'year','switch off at the beginning of Shawwal');
+assert.equal(seasonalPrefs.mode,'ramadan');
+assert.equal(seasonalPrefs.days['2027-02-08'].fast,true);
+const unsupported = vm.runInNewContext(`(${hijriFn})`, {Intl:{DateTimeFormat:()=>({})}});
+assert.equal(unsupported(now,tz), null);
 const state = new Map();
 const context = vm.createContext({window:{PTPlanner:{clean}},localStorage:{getItem:(k)=>state.get(k),setItem:(k,x)=>state.set(k,x)},console});
 const root = (f) => path.join(__dirname,'..',f);
@@ -36,4 +68,4 @@ for (const pipeline of ['scripts/build-www.js','scripts/build-web.js']) {
   const code = fs.readFileSync(root(pipeline),'utf8');
   assert.match(code,/ramadan-planner\.css/); assert.match(code,/ramadan-planner\.js/);
 }
-console.log('PASS offline planner: Quran index, prayer-time boundaries, night log rollover, validation, backup, and build wiring');
+console.log('PASS offline planner: Hijri season and timezone, Quran index, prayer-time boundaries, night log rollover, validation, backup, and build wiring');
