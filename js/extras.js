@@ -10,14 +10,12 @@
  */
 
 /* ── The release the download cards point at ──────────────────────────────
-   Verified against the v1.12.0 production-signed artifact:
-     57.14 MB (59918687 bytes, as GitHub shows it) · minSdk 24 = Android 7.0
    WHEN SHIPPING A RELEASE bump version + apk here — the version text, the
    "Latest:" chip and the APK href all read from this object, so nothing else
    needs editing and no card can drift onto a file that does not exist. */
 const PT_RELEASE = {
-  version: '1.15.0',
-  apk: 'SalahNest-Android-1.15.0-production-signed.apk',
+  version: '1.16.0',
+  apk: 'SalahNest-Android-1.16.0-production-signed.apk',
   available: true,
 };
 const PT_REPO = 'https://github.com/MalekMahmouda/salahnest';
@@ -341,7 +339,7 @@ window.applyExtrasLang = applyExtrasLang;
 
    `#downloads` (the old anchor, with or without the slash) is still honoured
    and resolves to the Download page, so links already shared keep working. */
-const PT_ROUTE_PAGES = ['prayers', 'calendar', 'qibla', 'quran', 'names', 'dhikr', 'stats', 'downloads', 'contact', 'settings', 'mhome'];
+const PT_ROUTE_PAGES = ['prayers', 'planner', 'calendar', 'qibla', 'quran', 'names', 'dhikr', 'stats', 'downloads', 'contact', 'settings', 'mhome'];
 let ptRouterInstalled = false;
 let ptRouterOn = false;      // hash writes stay off until the app has booted
 let ptRouterQuiet = false;   // a navigation we started ourselves from the hash

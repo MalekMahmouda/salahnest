@@ -115,6 +115,8 @@ function validatePrefs(p) {
       imsakOffset: isNum(p.ramadan.imsakOffset) ? Math.min(30, Math.max(0, p.ramadan.imsakOffset)) : 10,
     };
   }
+  // Ramadan and year-round planner, included in the existing backup.
+  if (p.planner && typeof p.planner === 'object' && window.PTPlanner) out.planner = window.PTPlanner.clean(p.planner);
   // daily content toggle
   if (p.dailyContent === true || p.dailyContent === false) out.dailyContent = p.dailyContent;
   // dhikr library per-item progress counters
