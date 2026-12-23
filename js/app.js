@@ -37,7 +37,7 @@ const S = {
     reciter: 'ar.alafasy',
     adhanPerPrayer: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true },
     offsets: { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 },
-    desktop: { closeToTray: true, startWithWindows: false, overlay: true },
+    desktop: { closeToTray: true, startWithWindows: false, overlay: true, silentPrayerToasts: false },
     widget: false, mini: false,
     preMin: { Fajr: 10, Dhuhr: 10, Asr: 10, Maghrib: 10, Isha: 10 },
     adhanProfiles: {},   // { Fajr: {reciter, vol}, ... } — falls back to adhanType/adhanVol
@@ -70,6 +70,7 @@ function pushCfg() {
       madhab: S.cfg.madhab, offsets: S.cfg.offsets,
       notifMin: S.cfg.notifMin, notif: S.cfg.notif, beep: S.cfg.beep,
       iqamaMin: S.cfg.iqamaMin,
+      silentPrayerToasts: S.cfg.desktop.silentPrayerToasts === true,
       adhanEnabled, adhanPerPrayer: S.cfg.adhanPerPrayer,
       adhanType: S.cfg.adhanType, adhanVol: S.cfg.adhanVol,
       lang: S.lang,
@@ -1767,6 +1768,8 @@ function applyLang() {
   $('slAdjust').textContent = t('set.adjust');
   $('slNotif').textContent = t('set.notif');
   $('slNotifS').textContent = t('set.notifS');
+  const toastLabel = $('slSilentToast'); if (toastLabel) toastLabel.textContent = t('set.silentToast');
+  const toastDesc = $('slSilentToastS'); if (toastDesc) toastDesc.textContent = t('set.silentToastS');
   $('slMinBefore').textContent = t('set.minutesBefore');
   const slIqama = $('slIqama'); if (slIqama) slIqama.textContent = t('set.iqamaAfter');
   const slAs = $('slAutoSilent'); if (slAs) slAs.textContent = t('set.autoSilent');
