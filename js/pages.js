@@ -491,6 +491,7 @@ window.renderSettings = function renderSettings() {
   $('setVol').value = S.cfg.adhanVol != null ? S.cfg.adhanVol : 1;
   syncSettingsSwitch('tg24', S.cfg.h24);
   syncSettingsSwitch('tgNotif', S.cfg.notif);
+  syncSettingsSwitch('tgSilentToast', S.cfg.desktop.silentPrayerToasts === true);
   updateAndroidNotifStatus();
   syncSettingsSwitch('tgBeep', S.cfg.beep);
   syncSettingsSwitch('tgPulse', S.cfg.pulse !== false);
@@ -621,6 +622,11 @@ function wireSettings() {
   { const tgA = $('tgAutoTheme'); if (tgA) tgA.onclick = () => { S.cfg.autoTheme = !S.cfg.autoTheme; S._autoTheme = null; saveCfg(); autoThemeTick(); renderSettings(); }; }
   { const tgP = $('tgPulse'); if (tgP) tgP.onclick = () => { S.cfg.pulse = S.cfg.pulse === false; saveCfg(); renderSettings(); }; }
   $('tgBeep').onclick = () => { S.cfg.beep = !S.cfg.beep; saveCfg(); renderSettings(); };
+  const toastToggle = $('tgSilentToast');
+  if (toastToggle && IS_DESKTOP) toastToggle.onclick = () => {
+    S.cfg.desktop.silentPrayerToasts = S.cfg.desktop.silentPrayerToasts !== true;
+    saveCfg(); renderSettings();
+  };
   $('tgAdhan').onclick = async () => {
     if (!S.cfg.adhanEnabled) {
       unlockBrowserAudio();

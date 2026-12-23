@@ -131,12 +131,13 @@ if (!isPrimary) {
   // ────────────────────────────────────────────────────────────
   // Notifications
   // ────────────────────────────────────────────────────────────
-  function notify(title, body, onClick) {
+  function notify(title, body, onClick, { prayer = false } = {}) {
     if (!Notification.isSupported()) return;
     const n = new Notification({
       title,
       body,
       icon: APP_ICON,
+      silent: prayer && store.get('silentPrayerToasts', false) === true,
     });
     if (onClick) n.on('click', onClick);
     n.show();
@@ -150,7 +151,7 @@ if (!isPrimary) {
     const body = ar
       ? `تبدأ صلاة ${nm} بعد ${minutes} دقيقة`
       : `${prayer} starts in ${minutes} minute${minutes === 1 ? '' : 's'}`;
-    notify('SalahNest', body, () => showMainWindow('prayers'));
+    notify('SalahNest', body, () => showMainWindow('prayers'), { prayer: true });
   }
 
   function fireIqama({ prayer, minutes, lang }) {
@@ -161,7 +162,7 @@ if (!isPrimary) {
     const body = ar
       ? `مضى ${minutes} دقيقة على الأذان`
       : `${minutes} minute${minutes === 1 ? '' : 's'} since the adhan`;
-    notify(title, body, () => showMainWindow('prayers'));
+    notify(title, body, () => showMainWindow('prayers'), { prayer: true });
   }
 
   function firePrayerTime({ prayer, time, lang }) {
@@ -170,7 +171,7 @@ if (!isPrimary) {
     const nm = ar ? PRAYER_AR[prayer] : prayer;
     const title = ar ? `حان وقت صلاة ${nm}` : `It is time for ${prayer} (${time})`;
     const body = ar ? 'اللهم بارك لنا في اليوم' : 'May Allah accept your prayers';
-    notify(title, body, () => showMainWindow('prayers'));
+    notify(title, body, () => showMainWindow('prayers'), { prayer: true });
   }
 
   // Diagnostic: stat the resolved audio file so the log shows existence +
@@ -337,6 +338,10 @@ if (!isPrimary) {
     if (cfg && cfg.adhanVol != null) store.set('adhanVol', clampVolume(cfg.adhanVol, 1));
     const toScheduler = withLocationTimezone(cfg);
     const res = scheduler.updateConfig(toScheduler);
+    if (res.ok && win && !win.isDestroyed() && e.sender === win.webContents && typeof cfg?.silentPrayerToasts === 'boolean' &&
+        store.get('silentPrayerToasts', false) !== cfg.silentPrayerToasts) {
+      store.set('silentPrayerToasts', cfg.silentPrayerToasts);
+    }
     if (res.ok && store.get('adhanEnabled') !== toScheduler.adhanEnabled) {
       azlog('azan switch changed', { from: store.get('adhanEnabled'), to: toScheduler.adhanEnabled });
       store.set('adhanEnabled', toScheduler.adhanEnabled);
