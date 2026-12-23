@@ -32,6 +32,24 @@ for (const value of [false, true, 'true', undefined]) {
   ctx.notify('Tray hint','Still running',()=>{});
   assert.equal(calls.pop().opts.silent,false,'general tray hint unchanged');
 }
+// Test the real preload bridge; it only forwards explicitly allowed settings.
+let desktopBridge;
+const invocations = [];
+vm.runInNewContext(read('preload.js'), {
+  require(name) {
+    assert.equal(name, 'electron');
+    return {
+      contextBridge: { exposeInMainWorld(key, api) { assert.equal(key, 'ptDesktop'); desktopBridge = api; } },
+      ipcRenderer: { invoke(channel, payload) { invocations.push({channel, payload}); return Promise.resolve({ok:true}); } },
+    };
+  },
+});
+for (const value of [true, false, 'true', null]) {
+  desktopBridge.updateConfig({silentPrayerToasts:value});
+  const {channel, payload} = invocations.pop();
+  assert.equal(channel, 'pt:update-config');
+  assert.equal(payload.silentPrayerToasts, value === true);
+}
 assert.match(source,/e\.sender === win\.webContents && typeof cfg\?\.silentPrayerToasts === 'boolean'/);
 assert.doesNotMatch(pick('fireAdhanEvent'),/silentPrayerToasts|notify\(/);
 assert.match(read('prayer-times.html'),/class="row only-desktop" data-windows-toast-setting/);
