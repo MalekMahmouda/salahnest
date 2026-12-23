@@ -1,8 +1,8 @@
-# SalahNest · Offline Islamic Prayer Times, Quran, Dhikr & Qibla App · أوقات الصلاة
+# SalahNest Open Source: Offline Prayer Times, Adhan, Quran & Qibla
 
 <p align="center"><img src="assets/salahnest-mark.png" alt="SalahNest logo" width="120"></p>
 
-**SalahNest** is an offline-first Islamic companion app for Windows (Electron), Android, and Web/PWA featuring prayer times, Quran, Dhikr, and Qibla tools. It is created and maintained by **Malek Mahmoud Eissa** ([@MalekMahmouda](https://github.com/MalekMahmouda)).
+**SalahNest Open Source** is a free, ad-free Islamic app for Muslims who want prayer times, adhan, a Quran reader, adhkar and Qibla on Windows, Android or the web. It calculates prayer times on your device and needs no account. This is the project maintained by [Malek Mahmoud Eissa](https://github.com/MalekMahmouda) at [MalekMahmouda/salahnest](https://github.com/MalekMahmouda/salahnest).
 
 > 🇸🇦 العربية: [README.ar.md](README.ar.md)
 🌐 **Web app:** https://malekmahmouda.github.io/salahnest/ — installable PWA; its cached app shell is available offline after a successful service-worker install. Network-backed features such as city search and Quran audio still need internet.
@@ -19,6 +19,27 @@
 - **Free and open source.** Read the code, report bugs, send fixes.
 
 Feedback is welcome: [open an issue](https://github.com/MalekMahmouda/salahnest/issues) or star the repo if SalahNest is useful to you.
+
+## Compare SalahNest across platforms
+
+| Feature | Windows (x64) | Android | Web / PWA |
+| --- | --- | --- | --- |
+| Free, no ads, no account | Yes | Yes | Yes |
+| Source code under ISC | Yes | Yes | Yes |
+| Offline prayer times, Qibla and Quran text | Yes | Yes | After the first successful online setup |
+| 8 calculation methods including Umm al-Qura | Yes | Yes | Yes |
+| Adhan reminders in the background | Windows tray and notifications | Android alarms after setup and permissions | Depends on the browser, permissions and whether the app is running |
+| App updates | In-app check and installer confirmation | In-app check and Android install confirmation | Published through the web app |
+
+City search and streaming audio need internet. See [Privacy](#privacy) for other network-backed features, and [License](#license) for separate third-party content terms.
+
+## Screenshots
+
+<img src="docs/prayer-times-web.png" alt="SalahNest English web dashboard with the next prayer countdown and today's five prayer times" width="800">
+
+<img src="docs/prayer-times-mobile-web.png" alt="SalahNest Arabic mobile web dashboard with the prayer tracker and five daily prayer times" width="300">
+
+Screenshots show the web app on desktop and mobile; they are not native Windows or Android captures.
 
 ## Features of the SalahNest Islamic app
 
