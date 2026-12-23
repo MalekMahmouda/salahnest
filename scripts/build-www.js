@@ -47,7 +47,7 @@ cp(path.join(ROOT, 'styles', 'ramadan-planner.css'), path.join(WWW, 'styles', 'r
 cp(path.join(ROOT, 'styles', 'tv-mode.css'), path.join(WWW, 'styles', 'tv-mode.css'));
 fs.mkdirSync(path.join(WWW, 'fonts'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'fonts'))) {
-  if (f.endsWith('.woff2') || f.startsWith('OFL-') || f === 'OFL-README.md') cp(path.join(ROOT, 'fonts', f), path.join(WWW, 'fonts', f));
+  if ((f.endsWith('.woff2') || f.endsWith('.woff')) || f.startsWith('OFL-') || f === 'OFL-README.md') cp(path.join(ROOT, 'fonts', f), path.join(WWW, 'fonts', f));
 }
 for (const f of ['early-locale.js', 'web-alerts.js', 'cache-clear.js', 'app.js', 'motion.js', 'pages.js', 'pages3.js', 'reader.js', 'ramadan-planner.js', 'store3.js', 'data.js', 'search-utils.js', 'platform.js', 'overlay.js', 'widget.js', 'compass.js', 'stats.js', 'extras.js', 'recitation.js', 'tajweed.js', 'tafsir.js', 'words.js', 'mushaf.js', 'atlas.js', 'tv-mode.js']) {
   cp(path.join(ROOT, 'js', f), path.join(WWW, 'js', f));

@@ -256,7 +256,7 @@ const SHELL = [
   'data/quran.json', 'manifest.webmanifest',
   'assets/salahnest-mark.png', 'assets/social-preview.png',
   ...fs.readdirSync(path.join(ROOT, 'assets', 'adhans')).filter((f) => f.endsWith('.mp3')).map((f) => `adhans/${f}`),
-  ...fs.readdirSync(path.join(ROOT, 'fonts')).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`),
+  ...fs.readdirSync(path.join(ROOT, 'fonts')).filter((f) => (f.endsWith('.woff2') || f.endsWith('.woff'))).map((f) => `fonts/${f}`),
   ...fs.readdirSync(path.join(ROOT, 'assets')).filter((f) => /^icon-(16|32|48|64|128|192|256|512)\.png$/.test(f)).map((f) => `icons/${f}`),
 ];
 const versioned = new Map(entryAssets.map((url) => [url.split('?')[0], url]));
