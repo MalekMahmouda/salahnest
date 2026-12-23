@@ -165,15 +165,44 @@
 
   function renderMistakes(st) {
     const all = loadMist().slice().reverse();
-    body().innerHTML = `<h3>${T('أخطائي', 'My mistakes')}</h3>` + (all.length ? all.map((m) => {
+    const panel = body();
+    const element = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+    const heading = element('h3', '', T('أخطائي', 'My mistakes'));
+    panel.replaceChildren(heading);
+    if (!all.length) panel.append(element('div', 'rec-sub', T('لا توجد أخطاء مسجلة.', 'No mistakes recorded.')));
+    for (const m of all) {
       const sur = QURAN_DATA.surahs[m.s - 1];
-      return `<div class="rec-mis"><b>${esc(isAr() ? sur.ar : sur.en)} · ${T('آية', 'ayah')} ${m.a}</b><br>${m.words.map((w) => `<span dir="rtl" class="rec-w ${w.status}">${esc(w.word)}</span> <small>${label(w.status)}</small>`).join(' ')}
-        <div><button class="rec-btn sec" data-s="${m.s}" data-a="${m.a}">${T('أعد المحاولة', 'Practise again')}</button></div></div>`;
-    }).join('') : `<div class="rec-sub">${T('لا توجد أخطاء مسجلة.', 'No mistakes recorded.')}</div>`) +
-      `<div class="rec-row"><button class="rec-btn sec" id="recBack">${T('رجوع', 'Back')}</button></div>`;
-    $('recBack').onclick = () => renderSetup(st);
-    $('recBack').focus();
-    body().querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => { st.s = +b.dataset.s; st.a = +b.dataset.a; st.mode = 'memorize'; startSession(st); }; });
+      if (!sur || m.a > sur.ayahs.length) continue;
+      const row = element('div', 'rec-mis');
+      row.append(element('b', '', `${isAr() ? sur.ar : sur.en} · ${T('آية', 'ayah')} ${m.a}`), element('br'));
+      for (const w of m.words) {
+        if (!w || typeof w.word !== 'string' || typeof w.status !== 'string') continue;
+        const status = ['followed', 'vowel', 'added', 'wrong', 'unsure', 'missed'].includes(w.status) ? w.status : 'unsure';
+        const word = element('span', `rec-w ${status}`, w.word);
+        word.dir = 'rtl';
+        row.append(word, ' ', element('small', '', label(status)), ' ');
+      }
+      const retryRow = element('div');
+      const retry = element('button', 'rec-btn sec', T('أعد المحاولة', 'Practise again'));
+      retry.type = 'button';
+      retry.onclick = () => { st.s = m.s; st.a = m.a; st.mode = 'memorize'; startSession(st); };
+      retryRow.append(retry);
+      row.append(retryRow);
+      panel.append(row);
+    }
+    const actions = element('div', 'rec-row');
+    const back = element('button', 'rec-btn sec', T('رجوع', 'Back'));
+    back.id = 'recBack';
+    back.type = 'button';
+    back.onclick = () => renderSetup(st);
+    actions.append(back);
+    panel.append(actions);
+    back.focus();
   }
 
   async function startSession(st) {
