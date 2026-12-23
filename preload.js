@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld('ptDesktop', {
         notifMin: parseNotifMin(c.notifMin),
         notif: !!c.notif,
         beep: !!c.beep,
+        silentPrayerToasts: c.silentPrayerToasts === true,
         adhanEnabled: c.adhanEnabled === true,
         iqamaMin: parseNotifMin(c.iqamaMin, 0, 0, 60),
         adhanPerPrayer: c.adhanPerPrayer && typeof c.adhanPerPrayer === 'object' ? c.adhanPerPrayer : {},
