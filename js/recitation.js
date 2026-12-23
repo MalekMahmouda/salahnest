@@ -94,9 +94,6 @@
     document.head.appendChild(st);
   }
 
-  function surahOptions(sel) {
-    return QURAN_DATA.surahs.map((s) => `<option value="${s.n}"${s.n === sel ? ' selected' : ''}>${s.n}. ${esc(isAr() ? s.ar : s.en)}</option>`).join('');
-  }
 
   function open(surahN, ayahN) {
     if (typeof QURAN_DATA === 'undefined' || !QURAN_DATA) { if (window.showToast) showToast(T('نص القرآن لسه بيتحمّل…', 'Quran text still loading…')); return; }
@@ -137,20 +134,40 @@
   function renderSetup(st) {
     const sur = QURAN_DATA.surahs[st.s - 1];
     body().innerHTML = `
-      <h3>${T('تسميع القرآن بالصوت', 'Quran recitation')}</h3>
-      <div class="rec-sub">${T('اختار سورة وآية وابدأ القراءة. صلاة نست يتابع الكلمات بصوتك على جهازك من غير ما يرفع التسجيل.', 'Choose a surah and starting ayah, then recite. SalahNest follows on your device without uploading your audio.')}</div>
-      <div class="rec-row"><label>${T('السورة', 'Surah')} <select id="recS">${surahOptions(st.s)}</select></label>
-        <label>${T('من آية', 'From ayah')} <input id="recA" type="number" min="1" max="${sur.ayahs.length}" value="${st.a}" style="width:70px"></label></div>
-      <div class="rec-row"><label>${T('الوضع', 'Mode')} <select id="recM">
-        <option value="follow"${st.mode === 'follow' ? ' selected' : ''}>${T('الآية ظاهرة (متابعة)', 'Ayah visible (follow)')}</option>
-        <option value="memorize"${st.mode === 'memorize' ? ' selected' : ''}>${T('من الحفظ (الكلمات مخفية)', 'From memory (words hidden)')}</option>
-        <option value="next"${st.mode === 'next' ? ' selected' : ''}>${T('الآية التالية (اعرض السابقة بس)', 'Next ayah (previous shown only)')}</option></select></label></div>
-      <label class="rec-option"><input type="checkbox" id="recReviewHints"${st.showReviewHints ? ' checked' : ''}>${T('اقترح آيات أعيدها لو التتبّع مش أكيد (من غير تسجيل أخطاء)', 'Suggest ayahs to retry if the check is unsure (not saved as mistakes)')}</label>
-      <div class="rec-row"><button class="rec-btn" id="recGo">${T('ابدأ التسميع', 'Start')}</button>
-        <button class="rec-btn sec" id="recMis">${T('أخطائي', 'My mistakes')} (${loadMist().length})</button>
-        <button class="rec-btn sec" id="recX">${T('إغلاق', 'Close')}</button></div>
-      <div class="rec-note">${T('آلي وممكن يغلط، ومبيحكمش على طول المد ولا أحكام التجويد. مش بديل عن شيخ.', 'Automatic and can be wrong. It does not judge madd length or tajweed rules. Not a substitute for a teacher.')}</div>`;
-    const $ = (id) => document.getElementById(id);
+      <h3 id="recHead"></h3><div class="rec-sub" id="recIntro"></div>
+      <div class="rec-row"><label><span id="recSLabel"></span> <select id="recS"></select></label>
+        <label><span id="recALabel"></span> <input id="recA" type="number" min="1" style="width:70px"></label></div>
+      <div class="rec-row"><label><span id="recMLabel"></span> <select id="recM"></select></label></div>
+      <label class="rec-option"><input type="checkbox" id="recReviewHints"><span id="recHintsLabel"></span></label>
+      <div class="rec-row"><button class="rec-btn" id="recGo"></button>
+        <button class="rec-btn sec" id="recMis"></button><button class="rec-btn sec" id="recX"></button></div>
+      <div class="rec-note" id="recNote"></div>`;
+    const text = (id, ar, en) => { $(id).textContent = T(ar, en); };
+    text('recHead', 'تسميع القرآن بالصوت', 'Quran recitation');
+    text('recIntro', 'اختار سورة وآية وابدأ القراءة. صلاة نست يتابع الكلمات بصوتك على جهازك من غير ما يرفع التسجيل.', 'Choose a surah and starting ayah, then recite. SalahNest follows on your device without uploading your audio.');
+    text('recSLabel', 'السورة', 'Surah');
+    text('recALabel', 'من آية', 'From ayah');
+    text('recMLabel', 'الوضع', 'Mode');
+    text('recHintsLabel', 'اقترح آيات أعيدها لو التتبّع مش أكيد (من غير تسجيل أخطاء)', 'Suggest ayahs to retry if the check is unsure (not saved as mistakes)');
+    text('recGo', 'ابدأ التسميع', 'Start');
+    $('recMis').textContent = `${T('أخطائي', 'My mistakes')} (${loadMist().length})`;
+    text('recX', 'إغلاق', 'Close');
+    text('recNote', 'آلي وممكن يغلط، ومبيحكمش على طول المد ولا أحكام التجويد. مش بديل عن شيخ.', 'Automatic and can be wrong. It does not judge madd length or tajweed rules. Not a substitute for a teacher.');
+    const option = (value, title) => {
+      const node = document.createElement('option');
+      node.value = value;
+      node.textContent = title;
+      return node;
+    };
+    $('recS').append(...QURAN_DATA.surahs.map(s => option(String(s.n), `${s.n}. ${isAr() ? s.ar : s.en}`)));
+    $('recS').value = String(st.s);
+    $('recA').max = String(sur.ayahs.length);
+    $('recA').value = String(st.a);
+    $('recM').append(option('follow', T('الآية ظاهرة (متابعة)', 'Ayah visible (follow)')),
+      option('memorize', T('من الحفظ (الكلمات مخفية)', 'From memory (words hidden)')),
+      option('next', T('الآية التالية (اعرض السابقة بس)', 'Next ayah (previous shown only)')));
+    $('recM').value = st.mode;
+    $('recReviewHints').checked = st.showReviewHints;
     $('recS').onchange = () => {
       st.s = +$('recS').value; st.a = 1;
       $('recA').max = QURAN_DATA.surahs[st.s - 1].ayahs.length;
@@ -165,15 +182,44 @@
 
   function renderMistakes(st) {
     const all = loadMist().slice().reverse();
-    body().innerHTML = `<h3>${T('أخطائي', 'My mistakes')}</h3>` + (all.length ? all.map((m) => {
+    const panel = body();
+    const element = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+    const heading = element('h3', '', T('أخطائي', 'My mistakes'));
+    panel.replaceChildren(heading);
+    if (!all.length) panel.append(element('div', 'rec-sub', T('لا توجد أخطاء مسجلة.', 'No mistakes recorded.')));
+    for (const m of all) {
       const sur = QURAN_DATA.surahs[m.s - 1];
-      return `<div class="rec-mis"><b>${esc(isAr() ? sur.ar : sur.en)} · ${T('آية', 'ayah')} ${m.a}</b><br>${m.words.map((w) => `<span dir="rtl" class="rec-w ${w.status}">${esc(w.word)}</span> <small>${label(w.status)}</small>`).join(' ')}
-        <div><button class="rec-btn sec" data-s="${m.s}" data-a="${m.a}">${T('أعد المحاولة', 'Practise again')}</button></div></div>`;
-    }).join('') : `<div class="rec-sub">${T('لا توجد أخطاء مسجلة.', 'No mistakes recorded.')}</div>`) +
-      `<div class="rec-row"><button class="rec-btn sec" id="recBack">${T('رجوع', 'Back')}</button></div>`;
-    $('recBack').onclick = () => renderSetup(st);
-    $('recBack').focus();
-    body().querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => { st.s = +b.dataset.s; st.a = +b.dataset.a; st.mode = 'memorize'; startSession(st); }; });
+      if (!sur || m.a > sur.ayahs.length) continue;
+      const row = element('div', 'rec-mis');
+      row.append(element('b', '', `${isAr() ? sur.ar : sur.en} · ${T('آية', 'ayah')} ${m.a}`), element('br'));
+      for (const w of m.words) {
+        if (!w || typeof w.word !== 'string' || typeof w.status !== 'string') continue;
+        const status = ['followed', 'vowel', 'added', 'wrong', 'unsure', 'missed'].includes(w.status) ? w.status : 'unsure';
+        const word = element('span', `rec-w ${status}`, w.word);
+        word.dir = 'rtl';
+        row.append(word, ' ', element('small', '', label(status)), ' ');
+      }
+      const retryRow = element('div');
+      const retry = element('button', 'rec-btn sec', T('أعد المحاولة', 'Practise again'));
+      retry.type = 'button';
+      retry.onclick = () => { st.s = m.s; st.a = m.a; st.mode = 'memorize'; startSession(st); };
+      retryRow.append(retry);
+      row.append(retryRow);
+      panel.append(row);
+    }
+    const actions = element('div', 'rec-row');
+    const back = element('button', 'rec-btn sec', T('رجوع', 'Back'));
+    back.id = 'recBack';
+    back.type = 'button';
+    back.onclick = () => renderSetup(st);
+    actions.append(back);
+    panel.append(actions);
+    back.focus();
   }
 
   async function startSession(st) {
