@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="styles/companion.css">
 <link rel="stylesheet" href="styles/atlas.css">
 <link rel="stylesheet" href="styles/ramadan-planner.css">
+<link rel="stylesheet" href="styles/tv-mode.css">
 </head>
 <body data-theme="islamic">
 <svg class="prayer-symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
@@ -86,6 +87,7 @@
       <span class="tb-date" id="tbDate">—</span>
       <span class="tb-spacer"></span>
       <span class="badge-off" id="offBadge">Offline</span>
+      <button class="btn" id="tvModeOpen" type="button">TV mode</button>
       <button class="icon-btn" id="langBtn" title="Language / اللغة" aria-label="Language / اللغة"><span data-icon="globe"></span></button>
       <button class="icon-btn nav-jump" id="navSettingsJump" data-page="settings" title="Settings"><span data-icon="sliders"></span></button>
     </header>
@@ -735,6 +737,8 @@
           <div class="card set-card" data-setting-group="prayer">             <div class="card-h"><span data-icon="bell"></span><span id="shNotif">Notifications</span></div>
             <div class="row"><div><span class="lbl" id="slNotif">Prayer Alerts</span><div class="sub" id="slNotifS">Notify before each prayer</div></div>
               <button class="toggle" id="tgNotif" type="button" role="switch" aria-checked="false" aria-labelledby="slNotif"></button></div>
+            <div class="row only-desktop" data-windows-toast-setting><div><span class="lbl" id="slSilentToast">Silent Windows prayer notifications</span><div class="sub" id="slSilentToastS">Mute the Windows notification sound without changing the adhan.</div></div>
+              <button class="toggle" id="tgSilentToast" type="button" role="switch" aria-checked="false" aria-labelledby="slSilentToast" aria-describedby="slSilentToastS"></button></div>
             <div class="row"><span class="lbl" id="slMinBefore">Minutes before</span>
               <div class="stepper"><button id="nbMinus">−</button><div class="val" id="nbVal">10</div><button id="nbPlus">+</button></div></div>
             <div class="row only-iqama"><span class="lbl" id="slIqama">Iqama reminder (min after adhan)</span>
@@ -967,6 +971,25 @@
 </div>
 
 <!-- ══ AUDIO ══ -->
+<dialog id="tvMode" class="tv-mode" aria-labelledby="tvTitle">
+  <div class="tv-board">
+    <header class="tv-top"><h1 id="tvTitle">Mosque display</h1><div class="tv-actions">
+      <button id="tvFull" type="button">Full screen</button><button id="tvClose" type="button" autofocus>Close</button>
+    </div></header>
+    <div class="tv-main">
+      <div class="tv-card"><div class="tv-eyebrow" id="tvLocation"></div><bdi class="tv-time" id="tvClock"></bdi><div class="tv-note" id="tvDate"></div><div class="tv-note" id="tvMethod"></div></div>
+      <div class="tv-card"><div class="tv-eyebrow" id="tvNextCaption">Next prayer</div><div class="tv-next" id="tvNext"></div><bdi class="tv-note" id="tvTime"></bdi><bdi class="tv-countdown" id="tvCountdown"></bdi></div>
+    </div>
+    <ul class="tv-times">
+      <li class="tv-row"><span id="tvFajrName">Fajr</span><time id="tvFajrAt">—</time></li>
+      <li class="tv-row"><span id="tvDhuhrName">Dhuhr</span><time id="tvDhuhrAt">—</time></li>
+      <li class="tv-row"><span id="tvAsrName">Asr</span><time id="tvAsrAt">—</time></li>
+      <li class="tv-row"><span id="tvMaghribName">Maghrib</span><time id="tvMaghribAt">—</time></li>
+      <li class="tv-row"><span id="tvIshaName">Isha</span><time id="tvIshaAt">—</time></li>
+    </ul>
+  </div>
+</dialog>
+
 <div id="prayerAnnouncement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <audio id="adhanAudio" preload="none"></audio>
 <audio id="beepAudio" preload="none"></audio>
@@ -1002,6 +1025,7 @@
 <script src="js/stats.js"></script>
 <script src="js/vendor/hls.min.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/tv-mode.js"></script>
 <!-- overlay/widget pages load their own scripts: js/overlay.js, js/widget.js -->
 </body>
 </html>
