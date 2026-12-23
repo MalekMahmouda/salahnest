@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="styles/companion.css">
 <link rel="stylesheet" href="styles/atlas.css">
 <link rel="stylesheet" href="styles/ramadan-planner.css">
+<link rel="stylesheet" href="styles/tv-mode.css">
 </head>
 <body data-theme="islamic">
 <svg class="prayer-symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
@@ -86,6 +87,7 @@
       <span class="tb-date" id="tbDate">—</span>
       <span class="tb-spacer"></span>
       <span class="badge-off" id="offBadge">Offline</span>
+      <button class="btn" id="tvModeOpen" type="button">TV mode</button>
       <button class="icon-btn" id="langBtn" title="Language / اللغة" aria-label="Language / اللغة"><span data-icon="globe"></span></button>
       <button class="icon-btn nav-jump" id="navSettingsJump" data-page="settings" title="Settings"><span data-icon="sliders"></span></button>
     </header>
@@ -969,6 +971,65 @@
 </div>
 
 <!-- ══ AUDIO ══ -->
+<dialog id="tvMode" class="tv-mode" aria-labelledby="tvTitle">
+  <div class="tv-board">
+    <header class="tv-header">
+      <div class="tv-brand">
+        <svg viewBox="0 0 72 75" class="tv-mark" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 66h58M13 62V31l4-7 4 7v31m30 0V31l4-7 4 7v31M17 24v-7m38 7v-7M24 61V40c0-12 12-17 12-23 0 6 12 11 12 23v21M31 61V48c0-4 5-6 5-8 0 2 5 4 5 8v13M28 63h16"/>
+          <path d="M40 8a5 5 0 1 1-6-5 5 5 0 0 0 6 5zm-27 42h8m30 0h8"/>
+        </svg>
+        <div class="tv-brand-text"><h1 id="tvTitle">SalahNest Mosque Display</h1><p id="tvDate"></p><p id="tvHijri"></p></div>
+      </div>
+      <div class="tv-clockblock"><bdi class="tv-clock" id="tvClock"></bdi><p id="tvLocation"></p></div>
+    </header>
+    <div class="tv-layout">
+      <section class="tv-panel tv-focus" aria-labelledby="tvNext">
+        <h2 class="tv-next" id="tvNext"></h2>
+        <bdi class="tv-countdown" id="tvCountdown"></bdi>
+        <p class="tv-label tv-countdown-caption" id="tvNextCaption"></p>
+        <div class="tv-focus-times">
+          <div><p class="tv-label" id="tvAdhanLabel">Adhan</p><bdi class="tv-adhan" id="tvTime">—</bdi></div>
+          <span class="tv-diamond" aria-hidden="true">◇</span>
+          <div><p class="tv-label" id="tvIqamaLabel">Iqama</p><bdi class="tv-iqama" id="tvNextIqama">—</bdi></div>
+        </div>
+        <div class="tv-sun">
+          <div><p class="tv-label" id="tvSunriseLabel">Sunrise</p><bdi id="tvSunrise">—</bdi></div>
+          <div><p class="tv-label" id="tvSunsetLabel">Sunset</p><bdi id="tvSunset">—</bdi></div>
+        </div>
+      </section>
+      <section class="tv-panel tv-schedule" aria-labelledby="tvPrayerLabel">
+        <table><thead><tr><th scope="col" id="tvPrayerLabel">Prayer</th><th scope="col" id="tvColAdhan">Adhan</th><th scope="col" id="tvColIqama">Iqama</th></tr></thead>
+        <tbody>
+          <tr id="tvFajrRow"><th scope="row" id="tvFajrName">Fajr</th><td><bdi id="tvFajrAt">—</bdi></td><td><bdi id="tvFajrIqama">—</bdi></td></tr>
+          <tr id="tvDhuhrRow"><th scope="row" id="tvDhuhrName">Dhuhr</th><td><bdi id="tvDhuhrAt">—</bdi></td><td><bdi id="tvDhuhrIqama">—</bdi></td></tr>
+          <tr id="tvAsrRow"><th scope="row" id="tvAsrName">Asr</th><td><bdi id="tvAsrAt">—</bdi></td><td><bdi id="tvAsrIqama">—</bdi></td></tr>
+          <tr id="tvMaghribRow"><th scope="row" id="tvMaghribName">Maghrib</th><td><bdi id="tvMaghribAt">—</bdi></td><td><bdi id="tvMaghribIqama">—</bdi></td></tr>
+          <tr id="tvIshaRow"><th scope="row" id="tvIshaName">Isha</th><td><bdi id="tvIshaAt">—</bdi></td><td><bdi id="tvIshaIqama">—</bdi></td></tr>
+        </tbody></table>
+        <div class="tv-jummah-box"><span class="tv-label" id="tvFridayLabel">Jumu’ah</span><bdi id="tvFriday">—</bdi></div>
+      </section>
+    </div>
+    <footer class="tv-footer">
+      <p id="tvNotice"></p>
+      <div class="tv-actions"><button id="tvSettings" type="button" aria-controls="tvSetup" aria-expanded="false">Display settings</button><button id="tvFull" type="button">Full screen</button><button id="tvClose" type="button" autofocus>Close</button></div>
+    </footer>
+    <form id="tvSetup" class="tv-panel tv-setup" hidden>
+      <h2 id="tvSetupTitle">Mosque display settings</h2><p id="tvSetupHelp"></p>
+      <div class="tv-fields">
+        <label class="tv-mosque-field"><span id="tvNameSetting">Mosque name</span><input type="text" id="tvInputName" maxlength="64" autocomplete="off" dir="auto"></label>
+          <label><span id="tvFajrSetting">Fajr</span><input type="time" id="tvInputFajr"></label>
+          <label><span id="tvDhuhrSetting">Dhuhr</span><input type="time" id="tvInputDhuhr"></label>
+          <label><span id="tvAsrSetting">Asr</span><input type="time" id="tvInputAsr"></label>
+          <label><span id="tvMaghribSetting">Maghrib</span><input type="time" id="tvInputMaghrib"></label>
+          <label><span id="tvIshaSetting">Isha</span><input type="time" id="tvInputIsha"></label>
+        <label><span id="tvFridaySetting">Jumu’ah</span><input type="time" id="tvInputFriday"></label>
+      </div>
+      <div class="tv-actions"><button id="tvSave" type="submit">Save</button><button id="tvCancel" type="button">Cancel</button></div>
+    </form>
+  </div>
+</dialog>
+
 <div id="prayerAnnouncement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <audio id="adhanAudio" preload="none"></audio>
 <audio id="beepAudio" preload="none"></audio>
@@ -1004,6 +1065,7 @@
 <script src="js/stats.js"></script>
 <script src="js/vendor/hls.min.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/tv-mode.js"></script>
 <!-- overlay/widget pages load their own scripts: js/overlay.js, js/widget.js -->
 </body>
 </html>
