@@ -537,9 +537,9 @@
               </span>
               <span class="dlb-txt">
                 <span class="dlb-name" id="dlAndroidT">Android app</span>
-                <span class="dlb-meta" id="dlAndroidMeta">Version 1.16.1 · Android 7.0+</span>
+                <span class="dlb-meta" id="dlAndroidMeta">Version 1.16.2 · Android 7.0+</span>
               </span>
-              <a class="btn dlb-btn" id="dlAndroidBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.16.1/SalahNest-Android-1.16.1-production-signed.apk" rel="noopener noreferrer" target="_blank">
+              <a class="btn dlb-btn" id="dlAndroidBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.16.2/SalahNest-Android-1.16.2-production-signed.apk" rel="noopener noreferrer" target="_blank">
                 <svg class="dl-btni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/></svg><span id="dlAndroidBtnT">Download APK for Android</span>
               </a>
             </li>
@@ -551,9 +551,9 @@
               </span>
               <span class="dlb-txt">
                 <span class="dlb-name" id="dlWindowsT">Windows x64 installer</span>
-                <span class="dlb-meta" id="dlWindowsMeta">Version 1.10.1</span>
+                <span class="dlb-meta" id="dlWindowsMeta">Version 1.10.2</span>
               </span>
-              <a class="btn dlb-btn" id="dlWindowsBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.16.1/SalahNest-Setup-1.10.1.exe" rel="noopener noreferrer" target="_blank">
+              <a class="btn dlb-btn" id="dlWindowsBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.16.2/SalahNest-Setup-1.10.2.exe" rel="noopener noreferrer" target="_blank">
                 <svg class="dl-btni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/></svg><span id="dlWindowsBtnT">Download installer</span>
               </a>
             </li>
@@ -609,7 +609,7 @@
               </span>
               <span class="dlb-txt">
                 <span class="dlb-name" id="dlRelT">All versions</span>
-                <span class="dlb-meta" id="dlRelTag">Latest: v1.16.1</span>
+                <span class="dlb-meta" id="dlRelTag">Latest: v1.16.2</span>
               </span>
               <a class="btn dlb-btn" id="dlRelBtn" href="https://github.com/MalekMahmouda/salahnest/releases" rel="noopener noreferrer" target="_blank">
                 <svg class="dl-btni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg><span id="dlRelBtnT">View all releases</span>
@@ -971,8 +971,9 @@
 </div>
 
 <!-- ══ AUDIO ══ -->
-<dialog id="tvMode" class="tv-mode" aria-labelledby="tvTitle">
-  <div class="tv-board">
+<dialog id="tvMode" class="tv-mode" aria-labelledby="tvDialogLabel">
+  <span class="sr-only" id="tvDialogLabel">Mosque display</span>
+  <div class="tv-board" id="tvBoard">
     <header class="tv-header">
       <div class="tv-brand">
         <svg viewBox="0 0 72 75" class="tv-mark" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
@@ -983,7 +984,7 @@
       </div>
       <div class="tv-clockblock"><bdi class="tv-clock" id="tvClock"></bdi><p id="tvLocation"></p></div>
     </header>
-    <div class="tv-layout">
+    <div class="tv-layout" id="tvScheduleLayout">
       <section class="tv-panel tv-focus" aria-labelledby="tvNext">
         <h2 class="tv-next" id="tvNext"></h2>
         <bdi class="tv-countdown" id="tvCountdown"></bdi>
@@ -992,6 +993,10 @@
           <div><p class="tv-label" id="tvAdhanLabel">Adhan</p><bdi class="tv-adhan" id="tvTime">—</bdi></div>
           <span class="tv-diamond" aria-hidden="true">◇</span>
           <div><p class="tv-label" id="tvIqamaLabel">Iqama</p><bdi class="tv-iqama" id="tvNextIqama">—</bdi></div>
+        </div>
+        <div class="tv-iqama-count" id="tvIqamaCount" hidden>
+          <p class="tv-label" id="tvIqamaCaption">Time until iqama</p>
+          <bdi id="tvIqamaCountdown"></bdi>
         </div>
         <div class="tv-sun">
           <div><p class="tv-label" id="tvSunriseLabel">Sunrise</p><bdi id="tvSunrise">—</bdi></div>
@@ -1010,6 +1015,18 @@
         <div class="tv-jummah-box"><span class="tv-label" id="tvFridayLabel">Jumu’ah</span><bdi id="tvFriday">—</bdi></div>
       </section>
     </div>
+    <section class="tv-dhikr" id="tvDhikr" aria-labelledby="tvDhikrHeading" hidden>
+      <header class="tv-dhikr-header"><span id="tvDhikrKicker">After prayer</span><h2 id="tvDhikrHeading" lang="ar" dir="rtl">أذكار بعد الصلاة</h2><bdi id="tvDhikrPrayer"></bdi></header>
+      <!-- Text: Sahih Muslim 591, 593, 594 and 597a. The two Quran reminders name the passages rather than reprinting them. -->
+      <ol class="tv-dhikr-list" lang="ar" dir="rtl">
+        <li><div class="tv-dhikr-three"><span>أَسْتَغْفِرُ اللَّهَ</span><span>أَسْتَغْفِرُ اللَّهَ</span><span>أَسْتَغْفِرُ اللَّهَ</span></div><p>اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ</p></li>
+        <li><p>لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَلَا نَعْبُدُ إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلَّا اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ</p></li>
+        <li><p>اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ</p></li>
+        <li><div class="tv-dhikr-three"><span>سُبْحَانَ اللَّهِ <small>٣٣ مرة</small></span><span>الْحَمْدُ لِلَّهِ <small>٣٣ مرة</small></span><span>اللَّهُ أَكْبَرُ <small>٣٣ مرة</small></span></div><p>لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ</p></li>
+        <li><p>قراءة آية الكرسي</p><p>قراءة سورة الإخلاص وسورة الفلق وسورة الناس</p></li>
+      </ol>
+      <div class="tv-dhikr-clock"><bdi id="tvDhikrClock"></bdi></div>
+    </section>
     <footer class="tv-footer">
       <p id="tvNotice"></p>
       <div class="tv-actions"><button id="tvSettings" type="button" aria-controls="tvSetup" aria-expanded="false">Display settings</button><button id="tvFull" type="button">Full screen</button><button id="tvClose" type="button" autofocus>Close</button></div>
@@ -1018,13 +1035,20 @@
       <h2 id="tvSetupTitle">Mosque display settings</h2><p id="tvSetupHelp"></p>
       <div class="tv-fields">
         <label class="tv-mosque-field"><span id="tvNameSetting">Mosque name</span><input type="text" id="tvInputName" maxlength="64" autocomplete="off" dir="auto"></label>
-          <label><span id="tvFajrSetting">Fajr</span><input type="time" id="tvInputFajr"></label>
-          <label><span id="tvDhuhrSetting">Dhuhr</span><input type="time" id="tvInputDhuhr"></label>
-          <label><span id="tvAsrSetting">Asr</span><input type="time" id="tvInputAsr"></label>
-          <label><span id="tvMaghribSetting">Maghrib</span><input type="time" id="tvInputMaghrib"></label>
-          <label><span id="tvIshaSetting">Isha</span><input type="time" id="tvInputIsha"></label>
-        <label><span id="tvFridaySetting">Jumu’ah</span><input type="time" id="tvInputFriday"></label>
+        <label><span id="tvFridaySetting">Jumu’ah (display only)</span><input type="time" id="tvInputFriday"></label>
+        <label><span id="tvPrayerMinutesSetting">Black screen (minutes)</span><input type="number" min="1" max="60" step="1" required inputmode="numeric" id="tvPrayerMinutes"></label>
+        <label><span id="tvDhikrMinutesSetting">Adhkar (minutes)</span><input type="number" min="1" max="60" step="1" required inputmode="numeric" id="tvDhikrMinutes"></label>
       </div>
+      <table class="tv-setup-table">
+        <thead><tr><th scope="col" id="tvSetupPrayerLabel">Prayer</th><th scope="col" id="tvFixedSetting">Fixed iqama time</th><th scope="col" id="tvDelaySetting">Minutes after adhan</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" id="tvFajrSetting">Fajr</th><td><input type="time" id="tvInputFajr" aria-labelledby="tvFajrSetting tvFixedSetting"></td><td><input type="number" min="0" max="120" step="1" inputmode="numeric" id="tvDelayFajr" aria-labelledby="tvFajrSetting tvDelaySetting"></td></tr>
+          <tr><th scope="row" id="tvDhuhrSetting">Dhuhr</th><td><input type="time" id="tvInputDhuhr" aria-labelledby="tvDhuhrSetting tvFixedSetting"></td><td><input type="number" min="0" max="120" step="1" inputmode="numeric" id="tvDelayDhuhr" aria-labelledby="tvDhuhrSetting tvDelaySetting"></td></tr>
+          <tr><th scope="row" id="tvAsrSetting">Asr</th><td><input type="time" id="tvInputAsr" aria-labelledby="tvAsrSetting tvFixedSetting"></td><td><input type="number" min="0" max="120" step="1" inputmode="numeric" id="tvDelayAsr" aria-labelledby="tvAsrSetting tvDelaySetting"></td></tr>
+          <tr><th scope="row" id="tvMaghribSetting">Maghrib</th><td><input type="time" id="tvInputMaghrib" aria-labelledby="tvMaghribSetting tvFixedSetting"></td><td><input type="number" min="0" max="120" step="1" inputmode="numeric" id="tvDelayMaghrib" aria-labelledby="tvMaghribSetting tvDelaySetting"></td></tr>
+          <tr><th scope="row" id="tvIshaSetting">Isha</th><td><input type="time" id="tvInputIsha" aria-labelledby="tvIshaSetting tvFixedSetting"></td><td><input type="number" min="0" max="120" step="1" inputmode="numeric" id="tvDelayIsha" aria-labelledby="tvIshaSetting tvDelaySetting"></td></tr>
+        </tbody>
+      </table>
       <div class="tv-actions"><button id="tvSave" type="submit">Save</button><button id="tvCancel" type="button">Cancel</button></div>
     </form>
   </div>
