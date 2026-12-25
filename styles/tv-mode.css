@@ -76,3 +76,41 @@
 .tv-mode[dir=rtl] .tv-countdown,.tv-mode[dir=rtl] .tv-clock{font-weight:400;line-height:1.04}
 .tv-mode[dir=rtl] .tv-schedule tbody th{font-size:clamp(16px,3.3vmin,48px)}
 .tv-mode[dir=rtl] .tv-label,.tv-mode[dir=rtl] .tv-schedule thead th,.tv-mode[dir=rtl] .tv-header p{font-size:clamp(12px,1.9vmin,28px);font-weight:400}
+
+/* Prayer phases use the same modal and never cover the rest of the app with
+   a translucent layer. The entire top layer, including its backdrop, is black. */
+.tv-mode[data-phase=prayer],.tv-mode[data-phase=prayer]::backdrop{background:#000!important;color-scheme:dark;forced-color-adjust:none;overflow:hidden;cursor:none}
+.tv-mode[data-phase=prayer] *{cursor:none}
+.tv-mode[data-phase=dhikr],.tv-mode[data-phase=dhikr]::backdrop{background:#090e16;color:#dce9f7;color-scheme:dark}
+.tv-mode[data-phase=dhikr]{--tv-mute:#aebed2}
+.tv-mode[data-phase=dhikr] .tv-actions button{background:#131d2b;border-color:#42536c;color:#e0edf9}
+.tv-mode[data-phase=dhikr] .tv-actions button:focus-visible{outline-color:#9fc6f4}
+.tv-mode[data-phase=dhikr] .tv-header{display:none}
+.tv-iqama-count{display:grid;gap:2px;padding:.5em 1em;border-block-start:1px solid var(--tv-rule);color:var(--tv-gold)}
+.tv-iqama-count bdi{direction:ltr;font-size:clamp(25px,5.15vmin,85px);font-weight:660;line-height:1.05;font-variant-numeric:tabular-nums lining-nums}
+.tv-mode[dir=rtl] .tv-iqama-count bdi{font-weight:400}
+.tv-mode[data-phase=iqama] .tv-iqama-count bdi{font-size:clamp(46px,10.05vmin,172px)}
+.tv-setup-table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:start;font-size:clamp(13px,2vmin,24px)}
+.tv-setup-table th,.tv-setup-table td{text-align:start;padding:.35em .45em;border-block-end:1px solid var(--tv-rule)}
+.tv-setup-table thead th:first-child{width:25%}
+.tv-setup-table input{box-sizing:border-box}
+.tv-setup-table input[type=time]{padding-inline:3px}
+.tv-dhikr{box-sizing:border-box;flex:1;position:relative;display:flex;flex-direction:column;justify-content:safe center;min-width:0;max-width:1440px;width:100%;margin-inline:auto;padding:clamp(12px,2.5vmin,46px) clamp(10px,4vmin,76px);border:1px solid #435570;outline:1px solid #26384f;outline-offset:-5px;text-align:center}
+.tv-dhikr-header{display:grid;justify-items:center;gap:2px;padding-block-end:clamp(6px,1.1vmin,18px);color:#b7cbe3;font-size:clamp(12px,1.65vmin,24px)}
+.tv-dhikr-header h2{color:#eef5ff;margin:0;font:400 clamp(26px,5.4vmin,76px)/1.15 TVArefRuqaa,'Noto Naskh Arabic',serif}
+.tv-dhikr-list{list-style:none;padding:0;margin:0;display:grid;align-items:stretch;line-height:1.45;color:#d6e7fa;font:400 clamp(16px,3.65vmin,47px)/1.4 TVAmiri,'Noto Naskh Arabic',serif}
+.tv-dhikr-list li{display:grid;align-content:center;gap:2px;padding:clamp(4px,1vmin,15px) 2px;border-block-start:1px solid #34435a}
+.tv-dhikr-three{display:flex;justify-content:space-evenly;gap:2px}
+.tv-dhikr-three small{display:block;color:#b7cbe3;font-size:.68em}
+.tv-dhikr-clock{position:absolute;inset-block-start:clamp(8px,1.22vmin,20px);inset-inline-end:clamp(10px,2vmin,36px);color:#b7cbe3;font-size:clamp(11px,1.55vmin,24px);font-variant-numeric:tabular-nums}
+@media (orientation:landscape) and (min-width:900px){
+  .tv-dhikr-list{grid-template-columns:1fr 1fr;gap:0 clamp(18px,3.2vmin,55px);font-size:clamp(18px,3.95vmin,55px)}
+  .tv-dhikr-list li:nth-child(2){grid-row:span 2}
+  .tv-dhikr-list li:last-child{grid-column:1/-1}
+}
+@media (orientation:portrait) and (min-width:720px){
+  .tv-dhikr-list{font-size:clamp(32px,4.65vw,64px);line-height:1.48}
+}
+@media (orientation:portrait) and (max-width:719px){
+  .tv-dhikr-list{font-size:clamp(16px,4.35vw,30px);line-height:1.48}
+}
