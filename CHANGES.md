@@ -1,5 +1,11 @@
 # Changes — SalahNest
 
+## 1.16.2 (Android) / 1.10.2 (Windows): Mosque display
+
+- TV mode counts down to both adhan and iqama. At the configured iqama time it goes completely black for the configured prayer length, then shows an Arabic post-prayer adhkar board before returning to the schedule.
+- Each prayer accepts a fixed local iqama time or a delay after adhan. Set blackout and adhkar lengths in Display settings. These changes work offline and do not change prayer alerts; the Friday time is shown for reference only.
+- Android version code 37; unchanged app ID and existing release signing key. The Windows x64 installer remains unsigned.
+
 ## 1.16.1 (Android) / 1.10.1 (Windows): Ramadan planner visibility
 
 - The Ramadan planner now appears only during Ramadan. The everyday planner remains available year-round, and saved entries stay in place.
