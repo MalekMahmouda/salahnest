@@ -11,12 +11,12 @@
      all silently blocked (media-load 'URL safety check'). Explicit https:
      matches on both http(s) pages and file:// pages. -->
 <title>SalahNest | Prayer Times — أوقات الصلاة، مسبحة، قرآن، قبلة، تقويم هجري</title>
-<script src="js/early-locale.js?v=20261225192036565"></script>
-<link rel="stylesheet" href="styles/app.css?v=20261225192036565">
-<link rel="stylesheet" href="styles/motion.css?v=20261225192036565">
-<link rel="stylesheet" href="styles/fonts.css?v=20261225192036565">
-<link rel="stylesheet" href="styles/web.css?v=20261225192036565">
-<link rel="stylesheet" href="styles/contact.css?v=20261225192036565">
+<script src="js/early-locale.js?v=20261227120919269"></script>
+<link rel="stylesheet" href="styles/app.css?v=20261227120919269">
+<link rel="stylesheet" href="styles/motion.css?v=20261227120919269">
+<link rel="stylesheet" href="styles/fonts.css?v=20261227120919269">
+<link rel="stylesheet" href="styles/web.css?v=20261227120919269">
+<link rel="stylesheet" href="styles/contact.css?v=20261227120919269">
 <meta name="description" content="Free offline prayer times app: accurate Muslim prayer times with adhan notifications, Qibla compass, full Quran reader with mushaf verses, electronic tasbih (dhikr counter), Hijri calendar, and 99 Names of Allah. Works with no account — install or use right in the browser.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://malekmahmouda.github.io/salahnest/">
@@ -39,11 +39,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/icon-256.png">
 <link rel="icon" type="image/png" href="icons/icon-256.png">
-<link rel="stylesheet" href="styles/companion.css?v=20261225192036565">
-<link rel="stylesheet" href="styles/atlas.css?v=20261225192036565">
-<link rel="stylesheet" href="styles/ramadan-planner.css?v=20261225192036565">
-<link rel="stylesheet" href="styles/tv-mode.css?v=20261225192036565">
-<meta name="salahnest-build" content="20261225192036565">
+<link rel="stylesheet" href="styles/companion.css?v=20261227120919269">
+<link rel="stylesheet" href="styles/atlas.css?v=20261227120919269">
+<link rel="stylesheet" href="styles/ramadan-planner.css?v=20261227120919269">
+<link rel="stylesheet" href="styles/tv-mode.css?v=20261227120919269">
+<meta name="salahnest-build" content="20261227120919269">
 </head>
 <body data-theme="islamic">
 <svg class="prayer-symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
@@ -119,6 +119,8 @@
     </header>
 
     <main class="content" id="content">
+<h1 class="sr-only">SalahNest — prayer times, Qibla, Quran and dhikr</h1>
+
       <div class="mini-bar" id="miniBar"><span class="mini-dot" aria-hidden="true"></span><span id="miniTxt">—</span></div>
 
       <!-- ══════════ MOBILE HOME (phones only — Android / ≤768px viewport) ══════════ -->
@@ -975,7 +977,7 @@
 <!-- ══ LOCATION MODAL ══ -->
 <div class="overlay" id="locOverlay" inert aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="locTitle" tabindex="-1">
-    <div class="loc-welcome" id="locWelcome"><div class="loc-welcome-ic" aria-hidden="true"><span data-icon="pin"></span></div><h4 id="locWelcomeTitle">Prayer times where you are</h4><p id="locWelcomeText">One tap uses your device location. It stays on your device and is never tied to an account.</p></div>
+    <div class="loc-welcome" id="locWelcome"><div class="loc-welcome-ic" aria-hidden="true"><span data-icon="pin"></span></div><h3 id="locWelcomeTitle">Prayer times where you are</h3><p id="locWelcomeText">One tap uses your device location. It stays on your device and is never tied to an account.</p></div>
     <h3 id="locTitle">Set Location</h3>     <button class="btn primary loc-gps" id="btnGps2" style="width:100%;margin-bottom:11px"><span data-icon="pin"></span> <span id="locGpsLbl">Use GPS / Current Location</span></button>
     <div class="loc-or" id="locOrLbl">or search for your city</div>
     <div class="fgrp"><label id="lblCity" for="cityInp">City</label><input class="inp" id="cityInp" placeholder="e.g. Riyadh, Cairo, London…"></div>
@@ -1142,38 +1144,38 @@
      or the surah player, and stopping it can never stop a prayer alert. -->
 <video id="radioAudio" preload="none" playsinline aria-hidden="true" tabindex="-1" style="display:none"></video>
 
-<script src="js/pt-engine.js?v=20261225192036565"></script>
-<script src="js/data.js?v=20261225192036565"></script>
-<script src="js/search-utils.js?v=20261225192036565"></script>
-<script src="js/platform.js?v=20261225192036565"></script>
-<script src="js/ramadan-planner.js?v=20261225192036565"></script>
-<script src="js/store3.js?v=20261225192036565"></script>
-<script src="js/compass.js?v=20261225192036565"></script>
-<script src="js/motion.js?v=20261225192036565"></script>
-<script src="js/web-alerts.js?v=20261225192036565"></script>
-<script src="js/cache-clear.js?v=20261225192036565"></script>
-<script src="js/atlas.js?v=20261225192036565"></script>
-<script src="js/app.js?v=20261225192036565"></script>
-<script src="js/pages.js?v=20261225192036565"></script>
-<script src="js/pages3.js?v=20261225192036565"></script>
-<script src="js/reader.js?v=20261225192036565"></script>
-<script src="js/recitation-core.js?v=20261225192036565"></script>
-<script src="js/tajweed-mel.js?v=20261225192036565"></script>
-<script src="js/tajweed-core.js?v=20261225192036565"></script>
-<script src="js/tilawa-feedback.js?v=20261225192036565"></script>
-<script src="js/recitation.js?v=20261225192036565"></script>
-<script src="js/tajweed.js?v=20261225192036565"></script>
-<script src="js/tafsir.js?v=20261225192036565"></script>
-<script src="js/words.js?v=20261225192036565"></script>
-<script src="js/mushaf.js?v=20261225192036565"></script>
-<script src="js/stats.js?v=20261225192036565"></script>
-<script src="js/vendor/hls.min.js?v=20261225192036565"></script>
-<script src="js/extras.js?v=20261225192036565"></script>
-<script src="js/tv-mode.js?v=20261225192036565"></script>
+<script src="js/pt-engine.js?v=20261227120919269"></script>
+<script src="js/data.js?v=20261227120919269"></script>
+<script src="js/search-utils.js?v=20261227120919269"></script>
+<script src="js/platform.js?v=20261227120919269"></script>
+<script src="js/ramadan-planner.js?v=20261227120919269"></script>
+<script src="js/store3.js?v=20261227120919269"></script>
+<script src="js/compass.js?v=20261227120919269"></script>
+<script src="js/motion.js?v=20261227120919269"></script>
+<script src="js/web-alerts.js?v=20261227120919269"></script>
+<script src="js/cache-clear.js?v=20261227120919269"></script>
+<script src="js/atlas.js?v=20261227120919269"></script>
+<script src="js/app.js?v=20261227120919269"></script>
+<script src="js/pages.js?v=20261227120919269"></script>
+<script src="js/pages3.js?v=20261227120919269"></script>
+<script src="js/reader.js?v=20261227120919269"></script>
+<script src="js/recitation-core.js?v=20261227120919269"></script>
+<script src="js/tajweed-mel.js?v=20261227120919269"></script>
+<script src="js/tajweed-core.js?v=20261227120919269"></script>
+<script src="js/tilawa-feedback.js?v=20261227120919269"></script>
+<script src="js/recitation.js?v=20261227120919269"></script>
+<script src="js/tajweed.js?v=20261227120919269"></script>
+<script src="js/tafsir.js?v=20261227120919269"></script>
+<script src="js/words.js?v=20261227120919269"></script>
+<script src="js/mushaf.js?v=20261227120919269"></script>
+<script src="js/stats.js?v=20261227120919269"></script>
+<script src="js/vendor/hls.min.js?v=20261227120919269"></script>
+<script src="js/extras.js?v=20261227120919269"></script>
+<script src="js/tv-mode.js?v=20261227120919269"></script>
 <!-- overlay/widget pages load their own scripts: js/overlay.js, js/widget.js -->
-  <script src="js/adhan-bundle.js?v=20261225192036565"></script>
-  <script src="js/contact-config.js?v=20261225192036565"></script>
-  <script src="js/contact.js?v=20261225192036565"></script>
-  <script src="sw-reg.js?v=20261225192036565"></script>
+  <script src="js/adhan-bundle.js?v=20261227120919269"></script>
+  <script src="js/contact-config.js?v=20261227120919269"></script>
+  <script src="js/contact.js?v=20261227120919269"></script>
+  <script src="sw-reg.js?v=20261227120919269"></script>
 </body>
 </html>
