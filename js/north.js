@@ -177,6 +177,30 @@
         .map((b) => `<i class="${b === '1' ? 'on' : ''}"></i>`).join('') + '</span>';
     }).join('');
   }
+  /* The dot grid is built from a fixed --u, so on a narrow phone the row used
+     to run past the hero and the last digit was cut off. Measure what the row
+     needs in --u units and shrink the dots to whatever width is available. */
+  function baseUnit(el) {
+    const inline = el.style.getPropertyValue('--u');
+    if (inline) el.style.removeProperty('--u');
+    const v = parseFloat(getComputedStyle(el).getPropertyValue('--u'));
+    return Number.isFinite(v) && v > 0 ? v : 6;
+  }
+  function fitLed(el) {
+    if (!el || !el.children.length) return;
+    const n = el.children.length;
+    let digits = 0, seps = 0;
+    for (const ch of el.children) { if (ch.classList.contains('nh-led-sep')) seps++; else digits++; }
+    // one glyph = 5 columns + 4 inner gaps of .62u; a separator is .5u; outer gap 2.2u
+    const units = digits * (5 + 4 * 0.62) + seps * 0.5 + Math.max(0, n - 1) * 2.2;
+    const avail = el.clientWidth || (el.parentElement ? el.parentElement.clientWidth : 0);
+    if (!units || !avail) return;
+    const key = avail + ':' + units;      // same box, same digits: nothing to do
+    if (el.dataset.fit === key) return;
+    el.dataset.fit = key;
+    const u = Math.min(baseUnit(el), avail / units);
+    el.style.setProperty('--u', Math.max(2.4, u).toFixed(2) + 'px');
+  }
   function mirrorLed(srcId, dstId) {
     const src = $(srcId), dst = $(dstId);
     if (!src || !dst) return;
@@ -184,6 +208,7 @@
     if (!/^[\d:]{4,8}$/.test(txt) || txt === dst.dataset.v) return;
     dst.dataset.v = txt;
     dst.innerHTML = ledMarkup(txt);
+    fitLed(dst);
   }
   function mirrorText(srcId, dstId) {
     const src = $(srcId), dst = $(dstId);
@@ -230,27 +255,44 @@
       return `<span class="m ${cls}" style="left:${pct(at).toFixed(2)}%"></span>`;
     }).join('');
     const nowPct = pct(now);
-    // Keep every marker, but only print labels that do not run into each other:
-    // the first and last always stay, middle ones drop when they crowd.
-    const gap = host.id === 'nhMDayline' ? 19 : 12;
+    // Every marker stays; labels are printed for every prayer and then thinned
+    // out by their real measured width, so Arabic and English both fit a phone.
     const rows = DAY_PRAYERS.filter((p) => Number.isFinite(I[p])).map((p) => ({ p, left: pct(I[p]) }));
-    const keep = new Set();
-    if (rows.length) {
-      keep.add(0); keep.add(rows.length - 1);
-      let lastLeft = rows[0].left;
-      for (let i = 1; i < rows.length - 1; i++) {
-        if (rows[i].left - lastLeft >= gap) { keep.add(i); lastLeft = rows[i].left; }
-      }
-      if (rows[rows.length - 1].left - lastLeft < gap && rows.length > 2) keep.delete(rows.length - 2);
-    }
-    const labels = rows.map((row, i) => {
-      if (!keep.has(i)) return '';
+    const labels = rows.map((row) => {
       const left = row.left;
       const anchor = left < 8 ? 'left:0;transform:none' : left > 92 ? 'right:0;left:auto;transform:none' : `left:${left.toFixed(2)}%`;
-      return `<span style="${anchor}"><b>${pName(row.p)}</b><i>${clock(I[row.p])}</i></span>`;
+      const isNext = row.p === nextName ? ' data-next="1"' : '';
+      return `<span${isNext} style="${anchor}"><b>${pName(row.p)}</b><i>${clock(I[row.p])}</i></span>`;
     }).join('');
     host.innerHTML = `<div class="nh-line">${marks}<span class="now" style="left:${nowPct.toFixed(2)}%"></span></div>
       <div class="nh-labels">${labels}</div>`;
+    thinLabels(host.querySelector('.nh-labels'));
+  }
+
+  /* Prayer names under the dayline. The five of them do not fit one row on a
+     phone, so the row keeps its two ends and the next prayer, then adds any
+     middle name that still has room by its real measured width. */
+  function thinLabels(box) {
+    if (!box || !box.clientWidth) return;   // hidden page: nothing to measure
+    const spans = [...box.children];
+    if (!spans.length) return;
+    spans.forEach((s) => { s.style.visibility = ''; });
+    const origin = box.getBoundingClientRect().left;
+    const gap = 6;
+    const edges = spans.map((s) => {
+      const r = s.getBoundingClientRect();
+      return { l: r.left - origin, r: r.right - origin };
+    });
+    const hits = (a, b) => !(edges[b].l - edges[a].r >= gap || edges[a].l - edges[b].r >= gap);
+    const keep = new Set();
+    const fits = (i) => [...keep].every((k) => !hits(i, k));
+    const last = spans.length - 1;
+    const add = (i) => { if (i >= 0 && fits(i)) keep.add(i); };
+    add(0); add(last);
+    const nextIdx = spans.findIndex((s) => s.dataset.next === '1');
+    if (nextIdx > 0) add(nextIdx);
+    for (let i = 1; i < last; i++) add(i);
+    spans.forEach((s, i) => { s.style.visibility = keep.has(i) ? '' : 'hidden'; });
   }
 
   /* ── week grid (real prayer record) ───────────────────────────── */
@@ -430,6 +472,13 @@
   /* ── clock ────────────────────────────────────────────────────── */
   function frame() {
     if (!isOn()) return;
+    // the home can become visible after the digits were built (page switch,
+    // rotation, font swap): refit whenever the row is wider than its box.
+    const fitIfNeeded = (id) => {
+      const el = $(id);
+      if (el && el.children.length && el.clientWidth && el.scrollWidth > el.clientWidth + 1) fitLed(el);
+    };
+    fitIfNeeded('nhLed'); fitIfNeeded('nhMLed');
     mirrorLed('heroCd', 'nhLed');
     mirrorLed('mCd', 'nhMLed');
     mirrorText('heroNextLbl', 'nhNextLbl');
@@ -468,6 +517,17 @@
     frame(); slow();
     setInterval(frame, 500);
     setInterval(slow, 15000);
+    let refitT = 0;
+    const refit = () => {
+      clearTimeout(refitT);
+      refitT = setTimeout(() => {
+        if (!isOn()) return;
+        fitLed($('nhLed')); fitLed($('nhMLed'));
+        paintDayline($('nhDayline')); paintDayline($('nhMDayline'));
+      }, 120);
+    };
+    window.addEventListener('resize', refit);
+    window.addEventListener('orientationchange', refit);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { frame(); slow(); } });
     // The app repaints the dashboard on its own schedule; keep the derived
     // cards in step when the location or the timetable changes.

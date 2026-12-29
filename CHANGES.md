@@ -1,5 +1,11 @@
 # Changes — SalahNest
 
+## 1.17.1 (Android) / 1.11.1 (Windows): the calm home fits the phone screen
+
+- The dot-matrix countdown under the next prayer now measures the space it has and shrinks to fit, instead of running past the edge of the card and having its last digits cut off on phones. It refits when the screen rotates or the home comes back into view.
+- Prayer names under the prayer dayline no longer print on top of each other. Each name is measured and only the ones that would touch a neighbour are hidden, so الفجر/الظهر/العصر/العشاء stay readable on a phone; the next prayer keeps its gold dot either way.
+- Fixes the two layout problems Malek saw on his phone in 1.17.0. Android version code 39; same application ID and release signing key. The Windows x64 installer remains unsigned.
+
 ## 1.17.0 (Android) / 1.11.0 (Windows): Calm home screen and Quran meanings in 20 languages
 
 - Optional home screen, off by default: Settings > Appearance > "Calm home screen". A greeting, the next prayer with a dot-matrix countdown, a sky that moves with the day's prayers, a prayer dayline, and cards for the prayer tracker, Quran, Qibla, today's times and the past week. Three looks: Noir, Oasis, Plum. With the switch off, the app is exactly as before.

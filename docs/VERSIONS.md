@@ -1,13 +1,13 @@
 # SalahNest version sources
 
-Android is at 1.17.0 (version code 38) and desktop at 1.11.0, both released together as v1.17.0.
+Android is at 1.17.1 (version code 39) and desktop at 1.11.1, both released together as v1.17.1.
 
-Each platform keeps its own version number, while one GitHub release tag ships all platforms together. That is why release `v1.17.0` contains a Windows installer named `SalahNest-Setup-1.11.0.exe` (desktop version `1.11.0`) alongside `SalahNest-Android-1.17.0-production-signed.apk` (Android version `1.17.0`).
+Each platform keeps its own version number, while one GitHub release tag ships all platforms together. That is why release `v1.17.1` contains a Windows installer named `SalahNest-Setup-1.11.1.exe` (desktop version `1.11.1`) alongside `SalahNest-Android-1.17.1-production-signed.apk` (Android version `1.17.1`).
 
 | Build | Current source value | Source of truth | Notes |
 | --- | --- | --- | --- |
-| Windows desktop | `1.11.0` | `package.json` (`version`) | x64 NSIS installer; not Authenticode-signed. |
-| Android | `1.17.0` / version code `38` | `android/app/build.gradle` (`versionName` / `versionCode`) | Production-signed sideload APK; not submitted to Google Play. |
+| Windows desktop | `1.11.1` | `package.json` (`version`) | x64 NSIS installer; not Authenticode-signed. |
+| Android | `1.17.1` / version code `39` | `android/app/build.gradle` (`versionName` / `versionCode`) | Production-signed sideload APK; not submitted to Google Play. |
 | Web / PWA | No separate product version | Built from the web sources by `npm run web` | Published from the separate `gh-pages` branch; the site retains the `/salahnest/` path. |
 | Desktop runtime | Electron `45.2.3` | `package.json` (`devDependencies.electron`) | Node.js `22.12.0` or newer is required for development and packaging; CI uses Node.js 24. |
 
