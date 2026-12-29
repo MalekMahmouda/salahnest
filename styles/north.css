@@ -1,0 +1,337 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SalahNest — "North" home (v1.15)
+   A calmer dashboard: one sky that follows the day's prayers, a serif
+   greeting, a dot-matrix countdown, a prayer dayline and quiet glass cards.
+   Loaded after app.css; scoped to .nh so every other page is untouched.
+   ══════════════════════════════════════════════════════════════════════ */
+
+@font-face{font-family:'NH Serif';src:url('../fonts/tv-baskerville.woff') format('woff');font-weight:400 700;font-display:swap}
+@font-face{font-family:'NH Serif Ar';src:url('../fonts/tv-aref.woff') format('woff');font-weight:400 700;font-display:swap}
+
+.nh{
+  /* Look variants — three palettes, switched from the hero dots */
+  --nh-ink:#f6f1e6;
+  --nh-mut:rgba(246,241,230,.62);
+  --nh-faint:rgba(246,241,230,.34);
+  --nh-line:rgba(246,241,230,.13);
+  --nh-accent:#d9b169;
+  --nh-accent-2:#f0d9a6;
+  --nh-card:rgba(255,255,255,.055);
+  --nh-card-brd:rgba(255,255,255,.10);
+  --nh-shadow:0 34px 70px -34px rgba(3,6,14,.75);
+  /* Sky, repainted by js/north.js as the day moves */
+  --sky-1:#070a13;
+  --sky-2:#0c1322;
+  --sky-3:#1d2946;
+  --sky-glow:rgba(217,177,105,.16);
+  --sky-stars:0;
+  --nh-serif:'NH Serif',Georgia,'Times New Roman',serif;
+  --nh-r:24px;
+  --nh-pad:26px;
+}
+[dir="rtl"] .nh{--nh-serif:'Amiri','Noto Naskh Arabic',serif}
+/* Ruqaa is a display face: the big greeting and the prayer name only. */
+[dir="rtl"] .nh-greet,[dir="rtl"] .nh-prayer{font-family:'NH Serif Ar','Amiri',serif}
+
+/* ── palettes ── */
+.nh[data-variant="oasis"]{
+  --nh-ink:#eef4ea; --nh-mut:rgba(238,244,234,.62); --nh-faint:rgba(238,244,234,.34);
+  --nh-line:rgba(238,244,234,.14); --nh-accent:#bcd8a0; --nh-accent-2:#e3f0cf;
+  --nh-card:rgba(255,255,255,.055); --nh-card-brd:rgba(214,236,200,.14);
+  --sky-1:#050c09; --sky-2:#0a1712; --sky-3:#1b3b2c; --sky-glow:rgba(150,196,150,.16);
+}
+.nh[data-variant="plum"]{
+  --nh-ink:#f7edf0; --nh-mut:rgba(247,237,240,.62); --nh-faint:rgba(247,237,240,.34);
+  --nh-line:rgba(247,237,240,.14); --nh-accent:#e2a3b6; --nh-accent-2:#f7d3dd;
+  --nh-card:rgba(255,255,255,.055); --nh-card-brd:rgba(240,214,224,.15);
+  --sky-1:#0b060c; --sky-2:#160c18; --sky-3:#3b1f3a; --sky-glow:rgba(226,163,182,.16);
+}
+
+/* ── sky phases ── */
+.nh[data-sky="night"]{--sky-1:#04060d;--sky-2:#080d1a;--sky-3:#141d34;--sky-glow:rgba(150,175,235,.12);--sky-stars:1}
+.nh[data-sky="dawn"]{--sky-1:#0b0a16;--sky-2:#1d1730;--sky-3:#4a3145;--sky-glow:rgba(240,178,140,.30);--sky-stars:.45}
+.nh[data-sky="morning"]{--sky-1:#0a1420;--sky-2:#122b3a;--sky-3:#2b5a63;--sky-glow:rgba(255,224,178,.22);--sky-stars:0}
+.nh[data-sky="midday"]{--sky-1:#0b1a24;--sky-2:#123544;--sky-3:#1f5d6b;--sky-glow:rgba(255,236,196,.20);--sky-stars:0}
+.nh[data-sky="golden"]{--sky-1:#120e14;--sky-2:#2a1d24;--sky-3:#5c3a33;--sky-glow:rgba(255,178,110,.32);--sky-stars:0}
+.nh[data-sky="dusk"]{--sky-1:#0a0810;--sky-2:#1a1024;--sky-3:#3a2140;--sky-glow:rgba(214,150,170,.24);--sky-stars:.35}
+
+
+/* ══════════════════ MODE GATE ══════════════════
+   Off (default): the calm home is not rendered and the original dashboard is
+   untouched. On: the calm home takes over and the classic hero, tracker row,
+   sun strip and glance strip step aside. The tracker card and the today's-times
+   list are moved into the grid by js/north.js, not duplicated. */
+.nh-home-block{display:none}
+body.nh-on .nh-home-block{display:block}
+body.nh-on #page-prayers .day-heading,
+body.nh-on #page-prayers .prayer-top,
+body.nh-on #page-prayers #lblToday,
+body.nh-on #page-prayers #lblGlance,
+body.nh-on #page-prayers #glanceGrid,
+body.nh-on #page-prayers #lblSun,
+body.nh-on #page-prayers #sunGrid,
+body.nh-on #page-prayers .sun-arc[data-pt],
+body.nh-on #page-mhome .mhero{display:none !important}
+body.nh-on #page-mhome #lblSunM,
+body.nh-on #page-mhome #sunGridM,
+body.nh-on #page-mhome .sun-arc[data-pt]{display:none !important}
+body.nh-on #page-mhome .prayer-checkin.nh-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--nh-r);padding:16px 18px 18px}
+body.nh-on #page-mhome .prayer-checkin .check-head h2{font-family:var(--nh-serif);font-weight:400;font-size:19px}
+body.nh-on #page-mhome .prayer-checkin .check-caption{font-size:11.5px}
+.only-nh{display:none}
+body.nh-on .only-nh{display:flex}
+.nh-glass{display:flex;flex-direction:column;gap:8px;margin:16px 0 0;max-width:230px}
+.nh-iqama{margin-top:8px;font-size:12.5px;color:var(--nh-accent-2)}
+
+/* ══════════════════ HERO ══════════════════ */
+.nh-hero{
+  position:relative;overflow:hidden;isolation:isolate;
+  margin:-22px calc(var(--nh-pad) * -1) 20px;
+  padding:26px var(--nh-pad) 22px;
+  color:var(--nh-ink);
+  background:
+    radial-gradient(120% 150% at 82% -30%, var(--sky-3) 0%, transparent 58%),
+    radial-gradient(95% 120% at 8% 118%, var(--sky-glow) 0%, transparent 62%),
+    linear-gradient(168deg, var(--sky-1) 0%, var(--sky-2) 58%, var(--sky-1) 100%);
+  transition:background 1.6s ease;
+}
+.nh-hero::before{ /* stars */
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:var(--sky-stars);
+  transition:opacity 1.6s ease;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 22%, rgba(255,255,255,.9) 40%, transparent 41%),
+    radial-gradient(1.2px 1.2px at 28% 62%, rgba(255,255,255,.65) 40%, transparent 41%),
+    radial-gradient(1.6px 1.6px at 44% 16%, rgba(255,255,255,.8) 40%, transparent 41%),
+    radial-gradient(1.1px 1.1px at 58% 44%, rgba(255,255,255,.55) 40%, transparent 41%),
+    radial-gradient(1.5px 1.5px at 71% 26%, rgba(255,255,255,.85) 40%, transparent 41%),
+    radial-gradient(1.2px 1.2px at 84% 58%, rgba(255,255,255,.6) 40%, transparent 41%),
+    radial-gradient(1.3px 1.3px at 92% 12%, rgba(255,255,255,.75) 40%, transparent 41%),
+    radial-gradient(1.1px 1.1px at 36% 84%, rgba(255,255,255,.5) 40%, transparent 41%);
+}
+.nh-hero::after{ /* horizon glow */
+  content:'';position:absolute;left:50%;bottom:-42%;width:120%;height:70%;
+  transform:translateX(-50%);pointer-events:none;
+  background:radial-gradient(closest-side, var(--sky-glow), transparent 72%);
+  filter:blur(6px);
+}
+.nh-hero-in{position:relative;z-index:1}
+.nh-scene{position:absolute;inset-inline-end:-3%;bottom:-6%;width:min(44%,560px);height:auto;opacity:.14;pointer-events:none;z-index:0;color:var(--nh-ink)}
+[dir="rtl"] .nh-scene{inset-inline-end:auto;inset-inline-start:-3%;transform:scaleX(-1)}
+body.nh-on.nh-home .mini-bar{display:none}
+
+.nh-top{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.nh-date{font-size:12.5px;letter-spacing:.02em;color:var(--nh-mut);margin:0;font-variant-numeric:tabular-nums}
+.nh-date b{color:var(--nh-ink);font-weight:600}
+.nh-date .dot{opacity:.45;margin:0 7px}
+
+.nh-variants{display:flex;align-items:center;gap:9px}
+.nh-v{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.28);cursor:pointer;padding:0;background:transparent;position:relative;transition:transform .18s ease,border-color .18s ease}
+.nh-v:hover{transform:scale(1.1)}
+.nh-v::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--v)}
+.nh-v[aria-pressed="true"]{border-color:var(--nh-ink);box-shadow:0 0 0 2px rgba(255,255,255,.10)}
+.nh-v[data-nh-variant="noir"]{--v:linear-gradient(140deg,#2a2f3a,#0b0d13)}
+.nh-v[data-nh-variant="oasis"]{--v:linear-gradient(140deg,#3f7a55,#0d1f16)}
+.nh-v[data-nh-variant="plum"]{--v:linear-gradient(140deg,#8b4a68,#1b0f19)}
+
+.nh-greet{
+  font-family:var(--nh-serif);font-weight:400;
+  font-size:clamp(30px,4.4vw,54px);line-height:1.02;letter-spacing:-.015em;
+  margin:18px 0 0;color:var(--nh-ink);
+}
+.nh-greet em{font-style:italic;color:var(--nh-accent-2)}
+[dir="rtl"] .nh-greet{letter-spacing:0;line-height:1.28;font-size:clamp(28px,4vw,48px)}
+.nh-greet small{display:block;font-size:.42em;letter-spacing:.01em;color:var(--nh-mut);margin-top:10px;font-style:normal}
+
+/* ── next prayer ── */
+.nh-now{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;flex-wrap:wrap;margin-top:26px}
+.nh-now-l{min-width:0}
+.nh-kicker{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--nh-mut);font-weight:600}
+.nh-kicker b{color:var(--nh-accent-2);font-weight:600}
+.nh-prayer{font-family:var(--nh-serif);font-weight:400;font-size:clamp(34px,5vw,62px);line-height:1;margin:0 0 14px;color:var(--nh-ink);letter-spacing:-.01em}
+[dir="rtl"] .nh-prayer{font-size:clamp(30px,4.4vw,54px)}
+.nh-cd-src{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* dot-matrix countdown */
+.nh-led{display:flex;align-items:center;gap:calc(var(--u) * 2.2);--u:8px;--dot-off:rgba(255,255,255,.075);direction:ltr}
+.nh-led-ch{display:grid;grid-template-columns:repeat(5,var(--u));grid-template-rows:repeat(7,var(--u));gap:calc(var(--u) * .62)}
+.nh-led-ch i{width:calc(var(--u) * .78);height:calc(var(--u) * .78);justify-self:center;align-self:center;border-radius:50%;background:var(--dot-off);transition:background .3s ease,box-shadow .3s ease}
+.nh-led-ch i.on{background:var(--nh-accent);box-shadow:0 0 calc(var(--u) * .55) rgba(217,177,105,.55)}
+.nh[data-variant="oasis"] .nh-led-ch i.on{box-shadow:0 0 calc(var(--u) * .55) rgba(188,216,160,.5)}
+.nh[data-variant="plum"] .nh-led-ch i.on{box-shadow:0 0 calc(var(--u) * .55) rgba(226,163,182,.5)}
+.nh-led-sep{display:grid;grid-template-rows:repeat(7,var(--u));gap:calc(var(--u) * .62);width:calc(var(--u) * .5)}
+.nh-led-sep i{width:calc(var(--u) * .7);height:calc(var(--u) * .7);justify-self:center;border-radius:50%;background:transparent}
+.nh-led-sep i:nth-child(1){grid-row:2;background:var(--nh-accent)}
+.nh-led-sep i:nth-child(2){grid-row:5;background:var(--nh-accent)}
+
+.nh-now-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;text-align:end}
+.nh-loc{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--nh-ink);background:rgba(255,255,255,.08);border:1px solid var(--nh-card-brd);padding:7px 13px;border-radius:99px;cursor:pointer;transition:background .18s ease}
+.nh-loc:hover{background:rgba(255,255,255,.15)}
+.nh-loc svg{width:14px;height:14px}
+.nh .hero-glass{display:inline-flex;flex-direction:column;gap:7px;align-items:stretch;background:none;border:0;border-radius:0;padding:0;margin:18px 0 0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;width:190px;max-width:60vw;color:var(--nh-faint);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+/* companion.css styles the old glass box with an id selector; the new hero
+   only needs the thin interval line, so outrank it. */
+#page-prayers .nh .hero-glass{
+  min-width:0;max-width:60vw;width:190px;align-items:stretch;
+  background:none;border:0;border-radius:0;padding:0;margin:18px 0 0;
+  box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.nh .hero-glass .cd-arc{display:none}
+.nh .mh-prog{background:rgba(255,255,255,.13) !important;border-radius:99px;height:3px}
+.nh .mh-prog i{background:var(--nh-accent) !important;border-radius:99px}
+.nh .cd-interval-lbl{color:var(--nh-faint);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase}
+.nh .hero-glass .mh-prog{height:3px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;margin:0;width:100%}
+.nh .hero-glass .mh-prog i{display:block;height:100%;background:var(--nh-accent);border-radius:99px;box-shadow:none}
+.nh .hero-glass .cd-interval-lbl{font-size:9.5px;letter-spacing:.14em;text-align:start;color:var(--nh-faint);margin:0}
+.nh .hero-cd-lbl{display:none}
+.nh .hero-iqama{color:var(--nh-accent-2);font-size:13px;margin:0}
+
+/* ── dayline ── */
+.nh-dayline{margin-top:30px;position:relative}
+.nh-line{position:relative;height:5px;border-radius:99px;background:
+  linear-gradient(90deg,#0b1224 0%,#241a34 11%,#6d4340 20%,#2b4b60 32%,#35707c 50%,#7a5138 68%,#3b2340 80%,#0b1224 100%)}
+.nh-line .m{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 0 3px rgba(6,9,16,.55)}
+.nh-line .m.past{background:rgba(255,255,255,.45)}
+.nh-line .m.next{background:var(--nh-accent);box-shadow:0 0 0 3px rgba(6,9,16,.55),0 0 14px var(--nh-accent)}
+.nh-line .now{position:absolute;top:-7px;bottom:-7px;width:2px;border-radius:2px;background:var(--nh-accent-2);box-shadow:0 0 12px rgba(255,255,255,.5);transform:translateX(-50%)}
+.nh-labels{position:relative;height:34px;margin-top:10px;font-size:10.5px;color:var(--nh-mut);letter-spacing:.06em}
+.nh-labels span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.35}
+.nh-labels span b{display:block;font-weight:600;color:var(--nh-ink);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+.nh-labels span i{font-style:normal;font-variant-numeric:tabular-nums}
+[dir="rtl"] .nh-labels span{transform:translateX(50%)}
+
+/* ══════════════════ CARDS ══════════════════ */
+.nh-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;align-items:start}
+.nh-card{
+  grid-column:span 4;min-width:0;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--nh-r);
+  padding:18px 20px 20px;position:relative;
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 18px 34px -30px rgba(0,0,0,.5);
+}
+.nh-card.span-6{grid-column:span 6}
+.nh-card.span-5{grid-column:span 5}
+.nh-card.span-7{grid-column:span 7}
+.nh-c-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.nh-c-head h3{font-family:var(--nh-serif);font-size:19px;font-weight:400;margin:0;letter-spacing:.01em;color:var(--text)}
+[dir="rtl"] .nh-c-head h3{font-size:20px}
+.nh-c-head .tag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);font-weight:600}
+.nh-c-head .tag b{color:var(--primary)}
+
+/* prayer tracker inside a card */
+.nh-card .prayer-checkin{background:none;border:0;padding:0;box-shadow:none;margin:0}
+.nh-card .check-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.nh-card .check-head h2{font-family:var(--nh-serif);font-size:19px;font-weight:400;margin:0}
+.nh-card .check-caption{font-size:11.5px;color:var(--text-muted);margin:3px 0 0}
+.nh-card .check-streak{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--primary);background:var(--primary-soft);border-radius:99px;padding:5px 11px;white-space:nowrap}
+.nh-card .check-streak svg{width:13px;height:13px}
+.nh-card .check-progress{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 12px}
+.nh-card .check-progress i{height:5px;border-radius:99px;background:var(--surface2);position:relative;overflow:hidden}
+.nh-card .check-progress i[data-state="done"]{background:var(--primary)}
+.nh-card .check-progress i[data-state="missed"]{background:var(--danger,#c2453a);opacity:.55}
+.nh-card .check-summary{font-size:12.5px;color:var(--text-muted);margin:0 0 14px}
+.nh-card .check-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nh-card .check-primary{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:99px;border:0;background:var(--primary);color:var(--on-primary);font-weight:650;font-size:13px;cursor:pointer;padding:0 16px}
+.nh-card .check-primary[aria-disabled="true"]{opacity:.55;cursor:default}
+.nh-card .check-primary svg{width:16px;height:16px}
+.nh-card .check-primary[data-checked="true"]{background:var(--primary-soft);color:var(--primary)}
+.nh-card .check-secondary{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:99px;min-height:42px;padding:0 14px;font-size:12.5px;cursor:pointer}
+.nh-card .check-secondary:hover{background:var(--surface2)}
+
+/* prayer times list */
+body.nh-on .prayer-cards{display:block}
+body.nh-on .pcard{
+  display:grid;grid-template-columns:22px 1fr auto;column-gap:11px;row-gap:1px;align-items:center;
+  background:none;border:0;border-radius:12px;padding:9px 4px;text-align:start;box-shadow:none;
+  position:relative;overflow:visible;
+}
+body.nh-on .pcard:hover{transform:none;background:var(--surface2);box-shadow:none}
+body.nh-on .pcard::before{display:none}
+body.nh-on .pcard .ic{grid-column:1;grid-row:1 / span 2;font-size:17px;color:var(--text-muted);align-self:center}
+body.nh-on .pcard .nm{grid-column:2;grid-row:1;font-size:13.5px;font-weight:600;margin:0;color:var(--text)}
+body.nh-on .pcard .nm-ar{grid-column:2;grid-row:2;font-size:11px;color:var(--text-muted);margin:0;font-family:var(--font-ar)}
+body.nh-on .pcard .tm{grid-column:3;grid-row:1 / span 2;font-size:13.5px;font-weight:650;margin:0;font-variant-numeric:tabular-nums;color:var(--text);align-self:center}
+body.nh-on .pcard .sr{grid-column:2 / span 2;grid-row:3;font-size:10.5px;color:var(--text-muted);border:0;padding:0;margin:2px 0 0}
+body.nh-on .pcard .ribbon{display:none}
+body.nh-on .pcard.next{background:var(--primary-soft);box-shadow:none;border:0}
+body.nh-on .pcard.next .ic,body.nh-on .pcard.next .tm{color:var(--primary)}
+body.nh-on .pcard.next .nm::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--primary);margin-inline-start:7px;vertical-align:middle}
+body.nh-on .pcard.past{opacity:.62}
+body.nh-on .prayer-cards .pcard + .pcard{border-top:1px solid var(--border)}
+
+/* week dots */
+.nh-week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.nh-wd{text-align:center;min-width:0}
+.nh-wd .dow{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px}
+.nh-wd .col{display:grid;gap:5px}
+.nh-wd .col{justify-items:center}
+.nh-wd .col i{width:100%;max-width:24px;aspect-ratio:1;border-radius:6px;background:var(--surface2);display:block}
+.nh-wd .col i[data-s="done"]{background:var(--primary)}
+.nh-wd .col i[data-s="missed"]{background:var(--danger,#c2453a);opacity:.5}
+.nh-wd.today .dow{color:var(--primary);font-weight:700}
+.nh-week-foot{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:11.5px;color:var(--text-muted)}
+.nh-week-foot b{color:var(--text);font-weight:650}
+
+/* quran card */
+.nh-q{display:flex;flex-direction:column;gap:14px}
+.nh-q-surah{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.nh-q-surah .n{font-family:var(--nh-serif);font-size:22px;line-height:1.2;color:var(--text)}
+.nh-q-surah .a{font-family:var(--font-ar);font-size:15px;color:var(--text-muted)}
+.nh-q-meta{font-size:11.5px;color:var(--text-muted)}
+.nh-q-bar{height:5px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.nh-q-bar i{display:block;height:100%;background:var(--primary);border-radius:99px}
+.nh-q-actions{display:flex;gap:8px;flex-wrap:wrap}
+.nh-btn{display:inline-flex;align-items:center;gap:7px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:12.5px;font-weight:600;padding:9px 14px;cursor:pointer;min-height:38px}
+.nh-btn:hover{background:var(--surface2)}
+.nh-btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.nh-btn svg{width:15px;height:15px}
+
+/* qibla card */
+.nh-qibla{display:flex;align-items:center;gap:16px}
+.nh-compass{width:84px;height:84px;border-radius:50%;position:relative;flex:0 0 auto;background:
+  radial-gradient(circle at 50% 50%, var(--surface2) 0 58%, transparent 59%),
+  conic-gradient(from 0deg, var(--border) 0 1deg, transparent 1deg 89deg, var(--border) 89deg 91deg, transparent 91deg 179deg, var(--border) 179deg 181deg, transparent 181deg 269deg, var(--border) 269deg 271deg, transparent 271deg 360deg);
+  border:1px solid var(--border)}
+.nh-compass .needle{position:absolute;left:50%;top:50%;width:2px;height:34px;background:var(--primary);transform-origin:50% 100%;border-radius:2px;transition:transform .5s var(--ease,ease)}
+.nh-compass .kaaba{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:2px;background:var(--primary);opacity:.35}
+.nh-compass .n{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.1em;color:var(--text-muted)}
+.nh-qibla-txt .deg{font-family:var(--nh-serif);font-size:30px;line-height:1;color:var(--text)}
+.nh-qibla-txt .sub{font-size:11.5px;color:var(--text-muted);margin-top:6px}
+
+/* glance strip */
+body.nh-on .glance{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+body.nh-on .gcell{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:13px 14px;display:flex;gap:10px;align-items:center}
+body.nh-on .gcell .gi{font-size:16px;color:var(--primary)}
+body.nh-on .gcell .gv{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+body.nh-on .gcell .gl{font-size:10.5px;color:var(--text-muted);margin-top:1px}
+body.nh-on .gcell .gi svg{width:16px;height:16px}
+
+/* section label inside the new home */
+.nh-sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 2px 12px}
+.nh-sec h2{font-family:var(--nh-serif);font-size:22px;font-weight:400;margin:0;color:var(--text)}
+[dir="rtl"] .nh-sec h2{font-size:23px}
+.nh-sec .hint{font-size:11.5px;color:var(--text-muted)}
+
+/* legacy section labels that survive below the fold */
+body.nh-on .sec-lbl{font-family:var(--nh-serif);font-size:19px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--text);margin:24px 2px 10px}
+
+/* ── mobile ── */
+@media(max-width:768px){
+  .nh{--nh-pad:14px}
+  .nh-hero{margin:-14px -14px 14px;padding:20px 16px 18px;border-radius:0 0 24px 24px}
+  .nh-greet{font-size:clamp(26px,7.4vw,36px);margin-top:14px}
+  .nh-now{margin-top:20px;gap:16px;align-items:flex-start}
+  .nh-prayer{font-size:38px;margin-bottom:10px}
+  .nh-led{--u:4.4px}
+  .nh-now-side{width:100%;align-items:flex-start;text-align:start}
+  .nh-dayline{margin-top:22px}
+  .nh-labels{font-size:9px;height:30px}
+  .nh-labels span b{font-size:8.5px;letter-spacing:.04em}
+  .nh-scene{width:60%;opacity:.12}
+  .nh-led{--u:6px}
+  .nh-grid{grid-template-columns:1fr;gap:12px}
+  .nh-card,.nh-card.span-5,.nh-card.span-6,.nh-card.span-7{grid-column:auto;padding:16px}
+  .nh .glance{grid-template-columns:repeat(2,1fr)}
+  .nh-week{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nh-hero,.nh-hero::before{transition:none}
+}

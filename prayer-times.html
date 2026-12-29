@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/companion.css">
 <link rel="stylesheet" href="styles/atlas.css">
+<link rel="stylesheet" href="styles/north.css">
 <link rel="stylesheet" href="styles/ramadan-planner.css">
 <link rel="stylesheet" href="styles/tv-mode.css">
 </head>
@@ -99,6 +100,33 @@
 
       <!-- ══════════ MOBILE HOME (phones only — Android / ≤768px viewport) ══════════ -->
       <section class="page mhome" id="page-mhome">
+        <!-- Calm home (optional mode) — mobile hero -->
+        <div class="nh nh-home-block" id="nhHomeM">
+          <div class="nh-hero">
+            <svg class="nh-scene" viewBox="0 0 340 200" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false"><use href="#salahnest-skyline"/></svg>
+            <div class="nh-hero-in">
+              <div class="nh-top">
+                <button class="nh-loc mh-loc" id="nhMLoc" type="button"><span data-icon="pin"></span> <span id="nhMLocName">—</span></button>
+                <span class="nh-date"><span id="nhMHijri">—</span></span>
+              </div>
+              <h1 class="nh-greet" id="nhGreetM">Good morning.</h1>
+              <div class="nh-now">
+                <div class="nh-now-l">
+                  <p class="nh-kicker"><b id="nhMNextLbl">Next Prayer</b><span id="nhMTime">—</span></p>
+                  <h2 class="nh-prayer" id="nhMName">—</h2>
+                  <div class="nh-led" id="nhMLed" aria-hidden="true"></div>
+                  <div class="hero-glass nh-glass" id="nhMGlass">
+                    <div class="mh-prog"><i id="nhMProg"></i></div>
+                    <div class="cd-interval-lbl" id="nhMIntLbl">—</div>
+                  </div>
+                  <div class="nh-iqama" id="nhMIqama" hidden></div>
+                </div>
+              </div>
+              <div class="nh-dayline" id="nhMDayline"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="mhero">
           <svg class="prayer-landscape" viewBox="0 0 340 200" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false"><use href="#salahnest-skyline"/></svg>
           <div class="mh-top">
@@ -210,6 +238,61 @@
               <button type="button" class="check-secondary" data-check-undo hidden>Undo</button>
             </div>
           </section>
+        </div>
+
+
+        <!-- ══════════ CALM HOME (optional mode — Settings › Appearance) ══════════ -->
+        <div class="nh nh-home-block" id="nhHome">
+          <div class="nh-hero">
+            <svg class="nh-scene" viewBox="0 0 340 200" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false"><use href="#salahnest-skyline"/></svg>
+            <div class="nh-hero-in">
+              <div class="nh-top">
+                <p class="nh-date"><b id="nhGreg">—</b><span class="dot">·</span><span id="nhHijri">—</span></p>
+                <div class="nh-variants" role="group" aria-label="Look">
+                  <button class="nh-v" type="button" data-nh-variant="noir" aria-label="Noir" title="Noir" aria-pressed="true"></button>
+                  <button class="nh-v" type="button" data-nh-variant="oasis" aria-label="Oasis" title="Oasis" aria-pressed="false"></button>
+                  <button class="nh-v" type="button" data-nh-variant="plum" aria-label="Plum" title="Plum" aria-pressed="false"></button>
+                </div>
+              </div>
+              <h1 class="nh-greet" id="nhGreet">Your day, <em>around the prayers.</em></h1>
+              <div class="nh-now">
+                <div class="nh-now-l">
+                  <p class="nh-kicker"><b id="nhNextLbl">Next Prayer</b><span id="nhTime">—</span></p>
+                  <h2 class="nh-prayer" id="nhName">—</h2>
+                  <div class="nh-led" id="nhLed" aria-hidden="true"></div>
+                  <div class="hero-glass nh-glass" id="nhGlass">
+                    <div class="mh-prog"><i id="nhProg"></i></div>
+                    <div class="cd-interval-lbl" id="nhIntLbl">—</div>
+                  </div>
+                  <div class="nh-iqama" id="nhIqama" hidden></div>
+                </div>
+                <div class="nh-now-side">
+                  <button class="nh-loc" id="nhLoc" type="button"><span data-icon="pin"></span> <span id="nhLocName">—</span></button>
+                </div>
+              </div>
+              <div class="nh-dayline" id="nhDayline"></div>
+            </div>
+          </div>
+
+          <div class="nh-grid">
+            <section class="nh-card" id="nhTrackerSlot" aria-label="Prayer tracker"></section>
+            <section class="nh-card">
+              <div class="nh-c-head"><h3 data-nh-label="quran">Quran</h3><span class="tag" data-nh-tag="reading">READING</span></div>
+              <div id="nhQuran"></div>
+            </section>
+            <section class="nh-card">
+              <div class="nh-c-head"><h3 data-nh-label="qibla">Qibla</h3><span class="tag" data-nh-tag="direction">DIRECTION</span></div>
+              <div id="nhQibla"></div>
+            </section>
+            <section class="nh-card span-6">
+              <div class="nh-c-head"><h3 data-nh-label="times">Today’s times</h3><span class="tag" id="nhMethodTag"></span></div>
+              <div id="nhTimesSlot"></div>
+            </section>
+            <section class="nh-card span-6">
+              <div class="nh-c-head"><h3 data-nh-label="week">This week</h3><span class="tag" data-nh-tag="record">PRAYER RECORD</span></div>
+              <div id="nhWeek"></div>
+            </section>
+          </div>
         </div>
 
         <h2 class="sec-lbl" id="lblToday">Today’s Prayers</h2>
@@ -539,9 +622,9 @@
               </span>
               <span class="dlb-txt">
                 <span class="dlb-name" id="dlAndroidT">Android app</span>
-                <span class="dlb-meta" id="dlAndroidMeta">Version 1.16.2 · Android 7.0+</span>
+                <span class="dlb-meta" id="dlAndroidMeta">Version 1.17.0 · Android 7.0+</span>
               </span>
-              <a class="btn dlb-btn" id="dlAndroidBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.16.2/SalahNest-Android-1.16.2-production-signed.apk" rel="noopener noreferrer" target="_blank">
+              <a class="btn dlb-btn" id="dlAndroidBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.17.0/SalahNest-Android-1.17.0-production-signed.apk" rel="noopener noreferrer" target="_blank">
                 <svg class="dl-btni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/></svg><span id="dlAndroidBtnT">Download APK for Android</span>
               </a>
             </li>
@@ -555,7 +638,7 @@
                 <span class="dlb-name" id="dlWindowsT">Windows x64 installer</span>
                 <span class="dlb-meta" id="dlWindowsMeta">Version 1.10.2</span>
               </span>
-              <a class="btn dlb-btn" id="dlWindowsBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.16.2/SalahNest-Setup-1.10.2.exe" rel="noopener noreferrer" target="_blank">
+              <a class="btn dlb-btn" id="dlWindowsBtn" href="https://github.com/MalekMahmouda/salahnest/releases/download/v1.17.0/SalahNest-Setup-1.11.0.exe" rel="noopener noreferrer" target="_blank">
                 <svg class="dl-btni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/></svg><span id="dlWindowsBtnT">Download installer</span>
               </a>
             </li>
@@ -611,7 +694,7 @@
               </span>
               <span class="dlb-txt">
                 <span class="dlb-name" id="dlRelT">All versions</span>
-                <span class="dlb-meta" id="dlRelTag">Latest: v1.16.2</span>
+                <span class="dlb-meta" id="dlRelTag">Latest: v1.17.0</span>
               </span>
               <a class="btn dlb-btn" id="dlRelBtn" href="https://github.com/MalekMahmouda/salahnest/releases" rel="noopener noreferrer" target="_blank">
                 <svg class="dl-btni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg><span id="dlRelBtnT">View all releases</span>
@@ -725,6 +808,10 @@
               <button class="toggle" id="tgAutoTheme" type="button" role="switch" aria-checked="false" aria-labelledby="slAutoTheme"></button></div>
             <div class="row"><span class="lbl" id="sl24">24-Hour Format</span>
               <button class="toggle" id="tg24" type="button" role="switch" aria-checked="false" aria-labelledby="sl24"></button></div>
+            <div class="row"><div><span class="lbl" id="slNhHome">Calm home screen</span><div class="sub" id="slNhHomeS">A quieter dashboard: sky, dot-matrix countdown and a prayer dayline. Off keeps your current home screen exactly as it is.</div></div>
+              <button class="toggle" id="tgNhHome" type="button" role="switch" aria-checked="false" aria-labelledby="slNhHome" aria-describedby="slNhHomeS"></button></div>
+            <div class="row only-nh"><span class="lbl" id="slNhLook">Calm home look</span>
+              <select class="select" id="setNhLook"><option value="noir">Noir</option><option value="oasis">Oasis</option><option value="plum">Plum</option></select></div>
           </div>
 
           <div class="card set-card" data-setting-group="prayer">             <div class="card-h"><span data-icon="chart"></span><span id="shCalc">Prayer Calculation</span></div>
@@ -1086,6 +1173,8 @@
 <script src="js/recitation.js"></script>
 <script src="js/tajweed.js"></script>
 <script src="js/tafsir.js"></script>
+<script src="js/translations.js"></script>
+<script src="js/north.js"></script>
 <script src="js/words.js"></script>
 <script src="js/mushaf.js"></script>
 <script src="js/stats.js"></script>

@@ -1067,3 +1067,19 @@ button.tb-method:hover{border-color:var(--primary);color:var(--text)}
   .ptog-miss{width:44px;height:44px}
   .btn{min-height:44px}
 }
+
+
+/* ══ Quran meaning language (js/translations.js) ══ */
+.mushaf-trs-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);font-weight:600}
+.msh-link{background:none;border:0;color:var(--primary);font:inherit;font-size:11px;letter-spacing:.06em;text-transform:none;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+.mushaf-tr.rtl{direction:rtl;text-align:right;font-family:var(--font-ar);font-size:16px;line-height:1.9}
+.mp-ay-tx.rtl{direction:rtl;text-align:right;font-family:var(--font-ar)}
+.tr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:52vh;overflow:auto;margin:6px 0 12px}
+.tr-item{display:flex;align-items:baseline;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:start;color:var(--text)}
+.tr-item:hover{background:var(--surface2)}
+.tr-item.on{border-color:var(--primary);background:var(--primary-soft)}
+.tr-item .tr-nm{font-size:14px;font-weight:600}
+.tr-item .tr-en{font-size:10.5px;color:var(--text-muted);letter-spacing:.04em}
+.tr-item .tr-st{margin-inline-start:auto;font-size:12px;color:var(--primary)}
+
+.mp-trh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);font-weight:600}

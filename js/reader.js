@@ -242,10 +242,19 @@ function quranOpenPlain(surahN, ayahN) {
     <span class="ayah-inline${bookmarks.has(ay.n) ? ' marked' : ''}" id="ayah-${sur.n}-${ay.n}" data-s="${sur.n}" data-a="${ay.n}" role="button" tabindex="0">${ay.ar}<span class="ayah-medal" aria-label="${ay.n}">${arNum(ay.n)}</span></span>${prefs.tr ? '' : ' '}`).join('');
   html += `</div>`;
 
-  // Translation blocks (optional, inserted after the flow)
+  // Meaning blocks (optional, inserted after the flow). The language comes from
+  // PTTr; until that pack is downloaded the bundled English is shown instead.
   if (prefs.tr) {
-    html += `<div class="mushaf-trs">` + sur.ayahs.map((ay) => `
-      <div class="mushaf-tr"><span class="mtr-n">${sur.n}:${ay.n}</span> ${escHtml(ay.en)}</div>`).join('') + `</div>`;
+    const tl = (window.PTTr && PTTr.current()) || 'en';
+    const tlang = window.PTTr ? PTTr.langOf(tl) : null;
+    const rtlTr = !!(tlang && tlang.rtl);
+    html += `<div class="mushaf-trs-h"><span>${escHtml(tlang ? tlang.native : 'English')}</span>
+      <button class="msh-link" id="mshTrPick">${L ? 'تغيير اللغة' : 'Change language'}</button></div>`;
+    html += `<div class="mushaf-trs">` + sur.ayahs.map((ay) => {
+      const txt = (window.PTTr && PTTr.ayah(sur.n, ay.n)) || ay.en;
+      return `
+      <div class="mushaf-tr${rtlTr ? ' rtl' : ''}"><span class="mtr-n">${sur.n}:${ay.n}</span> ${escHtml(txt)}</div>`;
+    }).join('') + `</div>`;
   }
 
   rd.innerHTML = html;
@@ -259,6 +268,15 @@ function quranOpenPlain(surahN, ayahN) {
   if (pageBtn) pageBtn.onclick = () => { if (window.PTMushaf) PTMushaf.open(surahN, ayahN || 1); };
   const recite = $('mshRecite');
   if (recite) recite.onclick = () => { if (window.PTRecitationUI) PTRecitationUI.open(surahN, ayahN || 1); };
+  const trPick = $('mshTrPick');
+  if (trPick) trPick.onclick = () => { if (window.PTTr) PTTr.openPicker(() => quranOpenPlain(surahN, ayahN)); };
+  // A chosen language that is still downloading: fill it in as soon as it lands.
+  if (prefs.tr && window.PTTr) {
+    const want = PTTr.current();
+    if (want !== 'en' && !PTTr.ready(want)) {
+      PTTr.ensure(want).then(() => { if (rdSurah === surahN && document.getElementById('reader') === rd) quranOpenPlain(surahN, ayahN); }).catch(() => {});
+    }
+  }
 
   // Tap any verse → popover with actions
   rd.querySelectorAll('.ayah-inline').forEach((el) => {

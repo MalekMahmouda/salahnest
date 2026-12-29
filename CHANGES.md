@@ -1,5 +1,11 @@
 # Changes — SalahNest
 
+## 1.17.0 (Android) / 1.11.0 (Windows): Calm home screen and Quran meanings in 20 languages
+
+- Optional home screen, off by default: Settings > Appearance > "Calm home screen". A greeting, the next prayer with a dot-matrix countdown, a sky that moves with the day's prayers, a prayer dayline, and cards for the prayer tracker, Quran, Qibla, today's times and the past week. Three looks: Noir, Oasis, Plum. With the switch off, the app is exactly as before.
+- Quran meanings in 20 languages. English is bundled; the other 19 (Urdu, Indonesian, Turkish, Persian, French, Spanish, German, Russian, Bengali, Hindi, Chinese, Malay, Tamil, Portuguese, Swahili, Thai, Japanese, Korean, Dutch) download once from Tanzil editions served by AlQuran Cloud and then work offline. Choose the language from the meaning block in the reader or from the Translation card in the mushaf view.
+- Android version code 38; same application ID and release signing key. The Windows x64 installer remains unsigned.
+
 ## 1.16.2 (Android) / 1.10.2 (Windows): Mosque display
 
 - TV mode counts down to both adhan and iqama. At the configured iqama time it goes completely black for the configured prayer length, then shows an Arabic post-prayer adhkar board before returning to the schedule.

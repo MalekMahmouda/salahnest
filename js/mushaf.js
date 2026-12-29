@@ -393,8 +393,16 @@ body .mushaf-ctl.mp-ctl #rdFontMinus,body .mushaf-ctl.mp-ctl #rdFontPlus,body .m
         return;
       }
     }
-    const rows = sur.ayahs.map((ay, i) => `<div class="mp-ay" data-a="${i + 1}"><div class="mp-ay-ar">${esc(i === 0 && c.s !== 1 && c.s !== 9 ? stripBism(ay.ar) : ay.ar)}<span class="mp-ay-n">${toAr(i + 1)}</span></div><div class="mp-ay-tx${en ? ' en' : ''}">${esc(en ? ay.en : (texts[c.s - 1][i] || ''))}</div></div>`).join('');
-    cd.innerHTML = banner + `<div class="mp-card">${bism}${rows}</div>`;
+    const tl = en && window.PTTr ? PTTr.langOf(PTTr.current()) : null;
+    const trHead = en ? `<div class="mp-trh"><span>${esc(tl ? tl.native : 'English')}</span><button type="button" class="msh-link" id="mpTrPick">${T('تغيير اللغة', 'Change language')}</button></div>` : '';
+    const rows = sur.ayahs.map((ay, i) => {
+      const meaning = en ? ((window.PTTr && PTTr.ayah(c.s, i + 1)) || ay.en) : (texts[c.s - 1][i] || '');
+      const rtl = en && tl && tl.rtl ? ' rtl' : '';
+      return `<div class="mp-ay" data-a="${i + 1}"><div class="mp-ay-ar">${esc(i === 0 && c.s !== 1 && c.s !== 9 ? stripBism(ay.ar) : ay.ar)}<span class="mp-ay-n">${toAr(i + 1)}</span></div><div class="mp-ay-tx${en ? ' en' : ''}${rtl}">${esc(meaning)}</div></div>`;
+    }).join('');
+    cd.innerHTML = banner + `<div class="mp-card">${trHead}${bism}${rows}</div>`;
+    const trPick = document.getElementById('mpTrPick');
+    if (trPick) trPick.onclick = () => { if (window.PTTr) PTTr.openPicker(() => renderCards()); };
     window.scrollTo && cd.scrollIntoView && cd.scrollIntoView({ block: 'start' });
   }
   function cur() { const k = sel || lastFirst; const [s, a] = k.split(':').map(Number); return { s, a }; }

@@ -496,6 +496,8 @@ window.renderSettings = function renderSettings() {
   syncSettingsSwitch('tgBeep', S.cfg.beep);
   syncSettingsSwitch('tgPulse', S.cfg.pulse !== false);
   syncSettingsSwitch('tgAutoTheme', !!S.cfg.autoTheme);
+  syncSettingsSwitch('tgNhHome', !!(S.cfg && S.cfg.nhHome));
+  { const nl = $('setNhLook'); if (nl && window.PTNorth) nl.value = PTNorth.variant(); }
   syncSettingsSwitch('tgAdhan', S.cfg.adhanEnabled);
   syncSettingsSwitch('tgOverlay', S.cfg.desktop.overlay);
   syncSettingsSwitch('tgSww', S.cfg.desktop.startWithWindows);
@@ -621,6 +623,7 @@ function wireSettings() {
   };
   { const tgA = $('tgAutoTheme'); if (tgA) tgA.onclick = () => { S.cfg.autoTheme = !S.cfg.autoTheme; S._autoTheme = null; saveCfg(); autoThemeTick(); renderSettings(); }; }
   { const tgP = $('tgPulse'); if (tgP) tgP.onclick = () => { S.cfg.pulse = S.cfg.pulse === false; saveCfg(); renderSettings(); }; }
+  { const tgN = $('tgNhHome'); if (tgN) tgN.onclick = () => { const on = !S.cfg.nhHome; if (window.PTNorth) PTNorth.setEnabled(on); else { S.cfg.nhHome = on; saveCfg(); } renderSettings(); }; }
   $('tgBeep').onclick = () => { S.cfg.beep = !S.cfg.beep; saveCfg(); renderSettings(); };
   const toastToggle = $('tgSilentToast');
   if (toastToggle && IS_DESKTOP) toastToggle.onclick = () => {
