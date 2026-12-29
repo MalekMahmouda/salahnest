@@ -1777,6 +1777,10 @@ function applyLang() {
   const slAsM = $('slAutoSilentMin'); if (slAsM) slAsM.textContent = t('set.autoSilentMin');
   $('slBeep').textContent = t('set.beep');
   const slAt = $('slAutoTheme'); if (slAt) slAt.textContent = t('set.autoTheme');
+  const slNh = $('slNhHome'); if (slNh) slNh.textContent = t('set.nhHome');
+  const slNhS = $('slNhHomeS'); if (slNhS) slNhS.textContent = t('set.nhHomeS');
+  const slNhL = $('slNhLook'); if (slNhL) slNhL.textContent = t('set.nhLook');
+  { const sel = $('setNhLook'); if (sel) { const o = sel.options; if (o[0]) o[0].textContent = t('set.nhNoir'); if (o[1]) o[1].textContent = t('set.nhOasis'); if (o[2]) o[2].textContent = t('set.nhPlum'); } }
   const slPu = $('slPulse'); if (slPu) slPu.textContent = t('set.pulse');
   $('slAdhan').textContent = t('set.adhanSound');
   $('slReciter').textContent = t('set.reciter');
