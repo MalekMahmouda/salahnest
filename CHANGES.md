@@ -1,5 +1,11 @@
 # Changes — SalahNest
 
+## Unreleased — the calm home's sky moves between the prayers
+
+- The sky behind the calm home no longer jumps between six fixed moods. It is blended continuously from the city's own times — Fajr, sunrise, Dhuhr, Maghrib and Isha — so the hero's colour matches the minute it is, not the block it is in. Stars fade in and out with the same curve.
+- A sun and a moon walk the day on a faint dotted arc above the type: the sun from sunrise to Maghrib, the moon from Isha round to Fajr. They sit behind the text, never over it, and the arc is dropped when the system asks for reduced motion.
+- No new setting. The calm home keeps its off-by-default switch and its three looks (Noir, Oasis, Plum); the disc and the blended sky follow whichever look is on.
+
 ## 1.17.1 (Android) / 1.11.1 (Windows): the calm home fits the phone screen
 
 - The dot-matrix countdown under the next prayer now measures the space it has and shrinks to fit, instead of running past the edge of the card and having its last digits cut off on phones. It refits when the screen rotates or the home comes back into view.
