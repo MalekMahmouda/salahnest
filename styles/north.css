@@ -115,6 +115,35 @@ body.nh-on .only-nh{display:flex}
   filter:blur(6px);
 }
 .nh-hero-in{position:relative;z-index:1}
+
+/* ── the sun and the moon on their arc ──
+   One disc walks the day: the sun from sunrise to Maghrib, the moon from Isha
+   round to Fajr. js/north.js sets --orb position by percentage; everything
+   here is size, light and the faint dotted path it travels. */
+.nh-orb-arc{
+  position:absolute;left:10%;right:10%;top:32px;height:92px;border-radius:50%;
+  border-top:1px dashed rgba(255,255,255,.14);
+  pointer-events:none;z-index:0;
+}
+.nh-orb{
+  position:absolute;width:var(--orb,34px);height:var(--orb,34px);border-radius:50%;
+  transform:translate(-50%,-50%);pointer-events:none;z-index:0;
+  transition:left 1.4s ease,top 1.4s ease,background .9s ease,box-shadow .9s ease;
+}
+.nh-orb.sun{
+  background:radial-gradient(circle at 42% 36%,#fff8e6,#ffd79a 56%,#f0a153);
+  box-shadow:0 0 24px 7px rgba(255,193,120,.34),0 0 80px 34px rgba(255,168,88,.14);
+}
+.nh-orb.moon{
+  background:radial-gradient(circle at 40% 34%,#fdfdff,#dde4f6 60%,#c2cee6);
+  box-shadow:inset -7px -4px 0 -1px rgba(9,12,22,.82),0 0 20px 5px rgba(198,212,255,.24),0 0 66px 26px rgba(150,172,225,.12);
+}
+@media(max-width:768px){
+  .nh-orb{--orb:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nh-orb{transition:none}
+}
 .nh-scene{position:absolute;inset-inline-end:-3%;bottom:-6%;width:min(44%,560px);height:auto;opacity:.14;pointer-events:none;z-index:0;color:var(--nh-ink)}
 [dir="rtl"] .nh-scene{inset-inline-end:auto;inset-inline-start:-3%;transform:scaleX(-1)}
 body.nh-on.nh-home .mini-bar{display:none}
