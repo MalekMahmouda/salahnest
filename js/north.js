@@ -148,9 +148,189 @@
     return 'night';
   }
   function paintSky() {
-    const phase = skyOf(Date.now(), instantMap());
+    const I = instantMap();
+    const phase = skyOf(Date.now(), I);
     document.querySelectorAll('.nh').forEach((el) => {
       if (el.dataset.sky !== phase) el.dataset.sky = phase;
+    });
+    blendSky(I);
+    paintOrb(I);
+  }
+
+  /* ── the sky, between the phases ─────────────────────────────────
+     The six phases above are the moods; a mood that snaps every ninety
+     minutes is not the sky moving with the prayer times. So the palettes
+     are read once from the CSS phase rules (the CSS stays the source of
+     truth, and each look keeps its own ink and accent) and then blended between
+     anchors taken from the city's own times: Fajr, sunrise, Dhuhr,
+     Maghrib and Isha. Every slow tick repaints the hero with the colour
+     of the minute it is, not the colour of the block it is in. */
+  const VARIANTS = ['noir', 'oasis', 'plum'];
+  const PHASES = ['night', 'dawn', 'morning', 'midday', 'golden', 'dusk'];
+  let PAL = null;
+
+  function parseColor(str) {
+    const v = String(str || '').trim();
+    if (!v) return null;
+    const m = v.match(/^rgba?\(([^)]+)\)$/);
+    if (m) {
+      const n = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+      if (n.length >= 3) return [n[0], n[1], n[2], n.length > 3 ? n[3] : 1];
+    }
+    const h = v.match(/^#([0-9a-f]{3,8})$/i);
+    if (h) {
+      const x = h[1];
+      const g = x.length <= 4 ? x.split('').map((c) => c + c) : [x.slice(0, 2), x.slice(2, 4), x.slice(4, 6), x.slice(6, 8) || 'ff'];
+      return [parseInt(g[0], 16), parseInt(g[1], 16), parseInt(g[2], 16), g[3] ? parseInt(g[3], 16) / 255 : 1];
+    }
+    return null;
+  }
+
+  function readPalettes() {
+    const host = document.querySelector('.nh');
+    if (!host) return null;
+    const probe = document.createElement('div');
+    probe.className = 'nh';
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:absolute;left:-9999px;top:0;width:0;height:0;overflow:hidden;pointer-events:none';
+    document.body.appendChild(probe);
+    const out = {};
+    for (const v of VARIANTS) {
+      probe.dataset.variant = v;
+      out[v] = {};
+      for (const p of PHASES) {
+        probe.dataset.sky = p;
+        const cs = getComputedStyle(probe);
+        out[v][p] = {
+          s1: parseColor(cs.getPropertyValue('--sky-1')),
+          s2: parseColor(cs.getPropertyValue('--sky-2')),
+          s3: parseColor(cs.getPropertyValue('--sky-3')),
+          glow: parseColor(cs.getPropertyValue('--sky-glow')),
+          stars: parseFloat(cs.getPropertyValue('--sky-stars')) || 0,
+        };
+      }
+    }
+    probe.remove();
+    return out;
+  }
+
+  const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const rgb = (c) => `rgb(${Math.round(c[0])} ${Math.round(c[1])} ${Math.round(c[2])})`;
+  const rgba = (c, a) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a.toFixed(3)})`;
+  const smooth = (t) => t * t * (3 - 2 * t);
+
+  /* Anchors, in milliseconds, for the day around now. Each one names the
+     phase the sky is at that moment; between two of them we blend. */
+  function skyAnchors(I, now) {
+    const day = new Date(now);
+    day.setHours(0, 0, 0, 0);
+    const t0 = +day;
+    const t1 = t0 + 864e5;
+    const min = 60e3;
+    const A = [{ t: t0, k: 'night' }];
+    if (I) {
+      const sunrise = Number.isFinite(I.Sunrise) ? I.Sunrise : I.Fajr + 75 * min;
+      const isha = Number.isFinite(I.Isha) ? I.Isha : I.Maghrib + 80 * min;
+      A.push({ t: I.Fajr - 35 * min, k: 'night' });
+      A.push({ t: I.Fajr + 4 * min, k: 'dawn' });
+      A.push({ t: sunrise + 12 * min, k: 'morning' });
+      A.push({ t: I.Dhuhr, k: 'midday' });
+      A.push({ t: I.Maghrib - 55 * min, k: 'golden' });
+      A.push({ t: I.Maghrib + 10 * min, k: 'dusk' });
+      A.push({ t: isha + 30 * min, k: 'night' });
+    }
+    A.push({ t: t1, k: 'night' });
+    A.sort((a, b) => a.t - b.t);
+    return A;
+  }
+
+  function paletteAt(variant, I, now) {
+    if (!PAL) PAL = readPalettes();
+    if (!PAL || !PAL[variant]) return null;
+    const A = skyAnchors(I, now);
+    let i = 0;
+    while (i < A.length - 1 && now > A[i + 1].t) i++;
+    const a = A[i], b = A[Math.min(i + 1, A.length - 1)];
+    const span = b.t - a.t;
+    const t = span > 0 ? smooth(Math.max(0, Math.min(1, (now - a.t) / span))) : 0;
+    const pa = PAL[variant][a.k], pb = PAL[variant][b.k];
+    if (!pa || !pb) return null;
+    const out = {};
+    for (const key of ['s1', 's2', 's3']) {
+      if (!pa[key] || !pb[key]) continue;
+      out[key] = rgb(mixc(pa[key], pb[key], t));
+    }
+    if (pa.glow && pb.glow) out.glow = rgba(mixc(pa.glow, pb.glow, t), pa.glow[3] + (pb.glow[3] - pa.glow[3]) * t);
+    out.stars = (pa.stars + (pb.stars - pa.stars) * t).toFixed(2);
+    return out;
+  }
+
+  function blendSky(I) {
+    if (!I) return;              // no timetable yet: keep the CSS phase
+    const now = Date.now();
+    document.querySelectorAll('.nh').forEach((el) => {
+      const v = el.dataset.variant && VARIANTS.includes(el.dataset.variant) ? el.dataset.variant : 'noir';
+      const pal = paletteAt(v, I, now);
+      if (!pal) return;
+      if (pal.s1) el.style.setProperty('--sky-1', pal.s1);
+      if (pal.s2) el.style.setProperty('--sky-2', pal.s2);
+      if (pal.s3) el.style.setProperty('--sky-3', pal.s3);
+      if (pal.glow) el.style.setProperty('--sky-glow', pal.glow);
+      el.style.setProperty('--sky-stars', pal.stars);
+    });
+  }
+
+  /* ── the sun and the moon ────────────────────────────────────────
+     One disc that walks the arc of the day: the sun from sunrise to
+     Maghrib, the moon from Isha round to Fajr. It sits behind the type,
+     so the hero reads the way the reference does without covering a word. */
+  function orbPhase(I, now) {
+    if (!I) return null;
+    const sunrise = Number.isFinite(I.Sunrise) ? I.Sunrise : I.Fajr + 75 * 60e3;
+    const isha = Number.isFinite(I.Isha) ? I.Isha : I.Maghrib + 80 * 60e3;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    if (now >= sunrise && now < I.Maghrib) return { kind: 'sun', p: clamp01((now - sunrise) / (I.Maghrib - sunrise)) };
+    // The night arc runs Isha -> next Fajr; before dawn it is the same length,
+    // measured back from today's Fajr, so the moon keeps a steady pace.
+    const nightLen = Math.max(1, (I.Fajr + 864e5) - isha);
+    if (now >= I.Maghrib) return { kind: 'moon', p: clamp01((now - isha) / nightLen) };
+    if (now < I.Fajr) return { kind: 'moon', p: clamp01(1 - (I.Fajr - now) / nightLen) };
+    return { kind: 'moon', p: 1 };   // Fajr -> sunrise: the moon is setting
+  }
+
+  function paintOrb(I) {
+    const now = Date.now();
+    const ph = orbPhase(I, now);
+    document.querySelectorAll('.nh-hero').forEach((hero) => {
+      let orb = hero.querySelector('.nh-orb');
+      let arc = hero.querySelector('.nh-orb-arc');
+      if (!arc) {
+        arc = document.createElement('div');
+        arc.className = 'nh-orb-arc';
+        arc.setAttribute('aria-hidden', 'true');
+        hero.insertBefore(arc, hero.firstChild);
+      }
+      if (!orb) {
+        orb = document.createElement('div');
+        orb.className = 'nh-orb';
+        orb.setAttribute('aria-hidden', 'true');
+        hero.insertBefore(orb, hero.firstChild);
+      }
+      if (!ph) { orb.hidden = true; arc.hidden = true; return; }
+      orb.hidden = false;
+      arc.hidden = false;
+      const p = Math.max(0, Math.min(1, ph.p));
+      const rtl = document.documentElement.dir === 'rtl' || document.body.dir === 'rtl';
+      // The disc keeps to the upper band: it reads as sky above the type,
+      // and it never lands on the countdown or the prayer name.
+      const x = rtl ? 90 - 80 * p : 10 + 80 * p;
+      // A pixel band, not a percentage: the hero grows with the greeting, and
+      // the disc has to stay in the sky strip above the type either way.
+      const y = 78 - 46 * Math.sin(Math.PI * p);
+      orb.style.top = y.toFixed(1) + 'px';
+      orb.style.left = x.toFixed(2) + '%';
+      orb.classList.toggle('sun', ph.kind === 'sun');
+      orb.classList.toggle('moon', ph.kind === 'moon');
     });
   }
 
@@ -413,7 +593,6 @@
   }
 
   /* ── look variants ────────────────────────────────────────────── */
-  const VARIANTS = ['noir', 'oasis', 'plum'];
   function variant() {
     const c = cfg();
     if (c && VARIANTS.includes(c.nhVariant)) return c.nhVariant;
